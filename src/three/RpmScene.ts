@@ -634,6 +634,44 @@ export class RpmScene {
     return this.currentStats
   }
 
+  /**
+   * Render the current scene at a publication-scale square resolution.
+   * The DOM canvas is restored immediately, leaving the live view untouched.
+   */
+  capturePng(size = 2400): string | null {
+    if (this.disposed || !this.sim) return null
+    const target = Math.max(256, Math.round(size))
+    const previousSize = this.renderer.getSize(new THREE.Vector2())
+    const previousPixelRatio = this.renderer.getPixelRatio()
+    const previousAspect = this.camera.aspect
+    const previousResolution = this.pathMaterial.resolution.clone()
+    const previousLinewidth = this.pathMaterial.linewidth
+    const previousOpacity = this.pathMaterial.opacity
+
+    this.updateFromTime(this.timeSource(), true)
+    // A publication image needs the trajectory to remain legible at 2400 px;
+    // the on-screen dual line is intentionally faint at display resolution.
+    this.pathMaterial.linewidth = this.accent === 0x5dd8ca ? 3.6 : 4.8
+    this.pathMaterial.opacity = 0.95
+    this.renderer.setPixelRatio(1)
+    this.renderer.setSize(target, target, false)
+    this.camera.aspect = 1
+    this.camera.updateProjectionMatrix()
+    this.pathMaterial.resolution.set(target, target)
+    this.renderer.render(this.scene, this.camera)
+    const dataUrl = this.renderer.domElement.toDataURL('image/png')
+
+    this.renderer.setPixelRatio(previousPixelRatio)
+    this.renderer.setSize(previousSize.x, previousSize.y, true)
+    this.camera.aspect = previousAspect
+    this.camera.updateProjectionMatrix()
+    this.pathMaterial.resolution.copy(previousResolution)
+    this.pathMaterial.linewidth = previousLinewidth
+    this.pathMaterial.opacity = previousOpacity
+    this.renderer.render(this.scene, this.camera)
+    return dataUrl
+  }
+
   private findSnapshot(index: number): { grid: Float32Array; index: number } {
     const sim = this.sim!
     for (let i = sim.snapshotIndices.length - 1; i >= 0; i -= 1) {

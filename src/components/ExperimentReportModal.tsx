@@ -370,6 +370,7 @@ export function ExperimentReportModal({
               <li>{t('experiment.assumptionNoBio')}</li>
               <li>{t('experiment.assumptionSmg')}</li>
               <li>{t('experiment.assumptionCoverage')}</li>
+              <li>{t('experiment.assumptionOffset')}</li>
             </ul>
             <p className="experiment-baseline-note">{t('experiment.baselineNote')}</p>
             <p className="experiment-baseline-note">{t('experiment.literatureNote')}</p>

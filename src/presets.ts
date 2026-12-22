@@ -20,6 +20,8 @@ export const DEFAULT_DUAL: DualConfig = {
   speedMode: 'ratio',
   omega1: 120 * DEG,
   ratio: Math.SQRT2,
+  ratioX: 1,
+  ratioY: Math.SQRT2,
   omega2: 120 * Math.SQRT2 * DEG,
 }
 

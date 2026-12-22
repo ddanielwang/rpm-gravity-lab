@@ -16,7 +16,6 @@ import type {
   GlobalConfig,
   LayerState,
   LiveStats,
-  PresetDefinition,
   SingleConfig,
   SpeedOption,
   StageMode,
@@ -210,28 +209,6 @@ export default function App() {
     [stopForEdit],
   )
 
-  const handlePreset = useCallback(
-    (preset: PresetDefinition) => {
-      pendingPlayRef.current = true
-      setPlaying(false)
-      setGlobalCfg((prev) => ({
-        ...prev,
-        duration: preset.config.duration ?? prev.duration,
-        dt: preset.config.dt ?? prev.dt,
-        eccentricityMm: preset.config.eccentricityMm ?? prev.eccentricityMm,
-        neighborhoodDeg: preset.config.neighborhoodDeg ?? prev.neighborhoodDeg,
-      }))
-      if (preset.config.single) {
-        setSingleCfg((prev) => ({ ...prev, ...preset.config.single }))
-      }
-      if (preset.config.dual) {
-        setDualCfg((prev) => ({ ...prev, ...preset.config.dual }))
-      }
-      showToast(t('control.presetApplied', { name: t(preset.labelKey) }))
-    },
-    [showToast, t],
-  )
-
   const handleReset = useCallback(() => {
     pendingPlayRef.current = true
     setPlaying(false)
@@ -360,7 +337,6 @@ export default function App() {
           onGlobalChange={handleGlobalChange}
           onSingleChange={handleSingleChange}
           onDualChange={handleDualChange}
-          onPreset={handlePreset}
           onReset={handleReset}
         />
 

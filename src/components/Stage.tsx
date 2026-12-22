@@ -5,15 +5,13 @@ import type { RpmScene } from '../three/RpmScene'
 import type {
   LayerState,
   LiveStats,
-  SpeedOption,
   StageMode,
   ViewPreset,
 } from '../types'
 import { Icon } from './Icon'
-import { Segmented, ToggleChip } from './ui'
+import { RangeField, Segmented, ToggleChip } from './ui'
 import { SphereView } from './SphereView'
 
-const SPEEDS: SpeedOption[] = [0.25, 1, 5, 20, 50]
 const ZERO_STATS: LiveStats = { coverage: 0, maxDwell: 0, peakMean: 0 }
 
 interface StageProps {
@@ -23,7 +21,7 @@ interface StageProps {
   currentTime: number
   timeRef: MutableRefObject<number>
   playing: boolean
-  speed: SpeedOption
+  speed: number
   stageMode: StageMode
   view: ViewPreset
   layers: LayerState
@@ -33,7 +31,7 @@ interface StageProps {
   onPause: () => void
   onReplay: () => void
   onSeek: (value: number) => void
-  onSpeed: (value: SpeedOption) => void
+  onSpeed: (value: number) => void
   onStageMode: (mode: StageMode) => void
   onView: (view: ViewPreset) => void
   onLayers: (layers: LayerState) => void
@@ -284,19 +282,18 @@ export function Stage({
           </div>
 
           <div className="speed-control">
-            <span className="speed-label">{t('stage.speed')}</span>
-            <div className="speed-options" role="group" aria-label={t('stage.speed')}>
-              {SPEEDS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={`speed-chip ${speed === option ? 'active' : ''}`}
-                  onClick={() => onSpeed(option)}
-                >
-                  {option}×
-                </button>
-              ))}
-            </div>
+            <RangeField
+              compact
+              label={t('stage.speed')}
+              value={speed}
+              min={0.1}
+              max={1000}
+              step={0.1}
+              unit="×"
+              digits={2}
+              onChange={onSpeed}
+              accent="amber"
+            />
           </div>
         </div>
 

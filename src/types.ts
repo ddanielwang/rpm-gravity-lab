@@ -6,7 +6,7 @@ export type DualSpeedMode = 'ratio' | 'independent'
 export type AngularUnit = 'deg' | 'rpm' | 'rad'
 export type ViewPreset = 'oblique' | 'front' | 'side' | 'north' | 'south'
 export type StageMode = 'compare' | 'single' | 'dual'
-export type SpeedOption = 0.25 | 1 | 5 | 20 | 50
+export type SpeedOption = number
 
 export interface GlobalConfig {
   duration: number
@@ -26,8 +26,10 @@ export interface SingleConfig {
 
 export interface DualConfig {
   speedMode: DualSpeedMode
-  omega1: number // outer Z, canonical rad/s
-  ratio: number // omega2 / omega1
+  omega1: number // outer X, canonical rad/s
+  ratio: number // omega2 / omega1 (inner / outer)
+  ratioX?: number // display ratio outer component x in x:y
+  ratioY?: number // display ratio inner component y in x:y
   omega2: number // inner Y, canonical rad/s (independent mode)
 }
 

@@ -141,9 +141,11 @@ export function buildWarnings(
   const effectiveInnerOmega =
     dualCfg.speedMode === 'ratio' ? dualCfg.omega1 * effectiveRatio : dualCfg.omega2
   if (Math.abs(effectiveInnerOmega) < 1e-9) {
+    // In the Workbench/Wadhwa frame, a stationary inner axis still leaves a
+    // valid horizontal single-axis rotation about the outer X shaft.
     warnings.push({
-      code: 'zeroInnerRate',
-      severity: 'critical',
+      code: 'innerStationary',
+      severity: 'info',
       params: {},
     })
   } else {

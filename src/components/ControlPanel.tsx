@@ -2,7 +2,6 @@ import { memo, useMemo } from 'react'
 import { useI18n } from '../i18n'
 import { DEG, ONE_TURN } from '../physics/math'
 import {
-  PRESETS,
   fromRadPerSec,
   toRadPerSec,
   turnsToDegrees,
@@ -12,7 +11,6 @@ import type {
   AngularUnit,
   DualConfig,
   GlobalConfig,
-  PresetDefinition,
   SingleConfig,
 } from '../types'
 import { Icon } from './Icon'
@@ -20,6 +18,7 @@ import { Badge, PanelSection, RangeField, Segmented } from './ui'
 
 const SPEED_MIN = 0.1 * DEG
 const SPEED_MAX = 400 * DEG
+const DURATION_MAX = 604800
 
 interface ControlPanelProps {
   global: GlobalConfig
@@ -33,20 +32,17 @@ interface ControlPanelProps {
   onGlobalChange: (patch: Partial<GlobalConfig>) => void
   onSingleChange: (patch: Partial<SingleConfig>) => void
   onDualChange: (patch: Partial<DualConfig>) => void
-  onPreset: (preset: PresetDefinition) => void
   onReset: () => void
 }
 
 function speedStep(unit: AngularUnit): number {
-  if (unit === 'deg') return 0.1
-  if (unit === 'rpm') return 0.01
-  return 0.001
+  if (unit === 'deg') return 0.001
+  if (unit === 'rpm') return 0.0001
+  return 0.00001
 }
 
-function speedDigits(unit: AngularUnit): number {
-  if (unit === 'deg') return 1
-  if (unit === 'rpm') return 2
-  return 3
+function speedDigits(_unit: AngularUnit): number {
+  return 6
 }
 
 function ControlPanelBase({
@@ -61,7 +57,6 @@ function ControlPanelBase({
   onGlobalChange,
   onSingleChange,
   onDualChange,
-  onPreset,
   onReset,
 }: ControlPanelProps) {
   const { t, num } = useI18n()
@@ -76,6 +71,8 @@ function ControlPanelBase({
     unit,
   )
   const singleOmegaDisplay = fromRadPerSec(single.omega, unit)
+  const ratioX = dual.ratioX ?? 1
+  const ratioY = dual.ratioY ?? dual.ratio
   const targetAngleRad =
     single.inputMode === 'angle' ? single.turns * ONE_TURN : single.omega * single.activeDuration
   const activeTime =
@@ -112,42 +109,13 @@ function ControlPanelBase({
       </div>
 
       <div className="control-scroll">
-        <PanelSection
-          icon="spark"
-          title={t('control.presets')}
-          subtitle={t('control.presetsSub')}
-          className="presets-section"
-        >
-          <div className="preset-grid">
-            {PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={`preset-card target-${preset.target}`}
-                onClick={() => onPreset(preset)}
-                title={`${t(preset.labelKey)} — ${t(preset.detailKey)}`}
-              >
-                <span className="preset-target">
-                  {preset.target === 'single'
-                    ? t('common.single')
-                    : preset.target === 'dual'
-                      ? t('common.dual')
-                      : t('common.single') + ' + ' + t('common.dual')}
-                </span>
-                <span className="preset-name">{t(preset.labelKey)}</span>
-                <span className="preset-detail">{t(preset.detailKey)}</span>
-              </button>
-            ))}
-          </div>
-        </PanelSection>
-
         <PanelSection icon="sliders" title={t('control.global')}>
           <RangeField
             label={t('control.duration')}
             help={t('control.durationHelp')}
             value={global.duration}
             min={1}
-            max={1800}
+            max={DURATION_MAX}
             step={1}
             unit="s"
             digits={0}
@@ -299,7 +267,7 @@ function ControlPanelBase({
                 help={t('control.spinDurationHelp')}
                 value={single.activeDuration}
                 min={1}
-                max={1800}
+                max={DURATION_MAX}
                 step={1}
                 unit="s"
                 digits={0}
@@ -350,7 +318,7 @@ function ControlPanelBase({
 
           <RangeField
             label={t('control.outerOmega')}
-            help={t('control.ratioHelp')}
+            help={t('control.outerOmegaHelp')}
             value={omega1Display}
             min={speedMin}
             max={speedMax}
@@ -362,22 +330,53 @@ function ControlPanelBase({
           />
 
           {dual.speedMode === 'ratio' ? (
-            <RangeField
-              label={t('control.ratio')}
-              help={t('control.ratioHelp')}
-              value={dual.ratio}
-              min={-5}
-              max={5}
-              step={0.001}
-              unit=": 1"
-              digits={4}
-              onChange={(value) => onDualChange({ ratio: value })}
-              accent="teal"
-            />
+            <div className="field-block">
+              <div className="field-label">{t('control.ratio')}</div>
+              <div className="ratio-pair">
+                <RangeField
+                  compact
+                  label={t('control.ratioX')}
+                  value={ratioX}
+                  min={0.000001}
+                  max={1000}
+                  step={0.000001}
+                  unit=""
+                  digits={6}
+                  onChange={(value) =>
+                    onDualChange({
+                      ratioX: value,
+                      ratioY,
+                      ratio: value !== 0 ? ratioY / value : dual.ratio,
+                    })
+                  }
+                  accent="teal"
+                />
+                <span className="ratio-colon">:</span>
+                <RangeField
+                  compact
+                  label={t('control.ratioY')}
+                  value={ratioY}
+                  min={-1000}
+                  max={1000}
+                  step={0.000001}
+                  unit=""
+                  digits={6}
+                  onChange={(value) =>
+                    onDualChange({
+                      ratioX,
+                      ratioY: value,
+                      ratio: ratioX !== 0 ? value / ratioX : dual.ratio,
+                    })
+                  }
+                  accent="teal"
+                />
+              </div>
+              <p className="field-help">{t('control.ratioHelp')}</p>
+            </div>
           ) : (
             <RangeField
               label={t('control.innerOmega')}
-              help={t('control.ratioHelp')}
+              help={t('control.innerOmegaHelp')}
               value={omega2Display}
               min={speedMin}
               max={speedMax}
@@ -394,6 +393,9 @@ function ControlPanelBase({
               ω₂ = <strong>{num(omega2Display, digits)}</strong> {unitLabel(unit)}
               {dual.speedMode === 'ratio' && dual.ratio < 0 ? ` · ${t('control.counterRotating')}` : ''}
             </span>
+            {dual.speedMode === 'ratio' ? (
+              <span>{t('control.gamma', { value: num(dual.ratio, 6) })}</span>
+            ) : null}
             <span>
               {t('common.outerAxis')} {num((dual.omega1 * 180) / Math.PI, 1)}°/s ·{' '}
               {t('common.innerAxis')}{' '}

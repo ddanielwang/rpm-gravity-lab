@@ -79,6 +79,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return (value: number, digits = 1) => {
       if (!Number.isFinite(value)) return '–'
       const abs = Math.abs(value)
+      if (abs !== 0 && abs < 1e-6) {
+        return new Intl.NumberFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
+          notation: 'scientific',
+          maximumSignificantDigits: 2,
+        }).format(value)
+      }
       if (abs !== 0 && abs < 10 ** -digits) {
         return new Intl.NumberFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
           maximumSignificantDigits: 2,

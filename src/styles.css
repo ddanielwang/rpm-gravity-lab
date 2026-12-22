@@ -842,6 +842,44 @@ button:disabled {
 .range-field.compact .range-head {
   min-height: 20px;
 }
+.ratio-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+.ratio-pair .range-field {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.ratio-pair .range-label {
+  font-size: 9.5px;
+}
+.ratio-pair .range-number-input {
+  width: 100%;
+}
+.ratio-colon {
+  align-self: flex-start;
+  padding-top: 15px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.speed-control .range-field {
+  width: 150px;
+  margin-bottom: 0;
+}
+.speed-control .range-label {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.speed-control .range-value {
+  height: 22px;
+}
 
 .field-block {
   margin-bottom: 11px;
@@ -993,7 +1031,10 @@ button:disabled {
 }
 .axis-formula code {
   align-self: flex-start;
+  max-width: 100%;
   padding: 4px 7px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   border-radius: 5px;
   background: rgba(4, 9, 14, 0.6);
   color: var(--teal);
@@ -1284,6 +1325,37 @@ button:disabled {
 .sphere-now-unit {
   color: var(--faint);
   font-size: 8px;
+}
+.sphere-head-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+.sphere-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(5, 10, 15, 0.58);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 7.4px;
+  letter-spacing: 0.02em;
+  transition: 140ms ease;
+}
+.sphere-export:hover {
+  border-color: rgba(255, 180, 93, 0.38);
+  color: var(--amber);
+}
+.sphere-card.dual .sphere-export:hover {
+  border-color: rgba(93, 216, 202, 0.38);
+  color: var(--teal);
 }
 .sphere-stage {
   position: relative;

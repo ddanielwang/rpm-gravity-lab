@@ -441,16 +441,27 @@ export function classificationNote(
 }
 
 export function formatSmgParts(value: number, i18n: I18nValue) {
+  const verySmall = value > 0 && value < 1e-6
   const digits = value > 0 && value < 0.01 ? 8 : 4
-  const main = `${i18n.num(value, digits)} g`
-  const mg = value * 1000
   const scientific = value === 0 ? '0' : value.toExponential(2)
+  const mg = value * 1000
   const mgText = i18n.num(mg, mg >= 1 ? 2 : 4)
+  const main = verySmall
+    ? `${scientific} g`
+    : `${i18n.num(value, digits)} g`
+  const sub =
+    value === 0
+      ? '0 mg'
+      : verySmall
+        ? `${scientific} g · ${mg.toExponential(2)} mg`
+        : value < 0.01
+          ? `${scientific} g · ${mgText} mg`
+          : `${mgText} mg`
   return {
     main,
-    sub: value > 0 && value < 0.01 ? `${scientific} g · ${mgText} mg` : `${mgText} mg`,
+    sub,
     scientific,
-    mg: mgText,
+    mg: verySmall ? mg.toExponential(2) : mgText,
   }
 }
 
@@ -588,6 +599,7 @@ export function buildExperimentReportExtension(
       t('experiment.assumptionNoBio'),
       t('experiment.assumptionSmg'),
       t('experiment.assumptionCoverage'),
+      t('experiment.assumptionOffset'),
     ],
     reference: t('experiment.reference'),
     baseline_note: t('experiment.baselineNote'),
@@ -633,6 +645,7 @@ export function buildExperimentReportMarkdown(
     t('experiment.assumptionNoBio'),
     t('experiment.assumptionSmg'),
     t('experiment.assumptionCoverage'),
+    t('experiment.assumptionOffset'),
   ]) {
     lines.push(`- ${item}`)
   }

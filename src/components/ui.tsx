@@ -68,6 +68,14 @@ interface RangeFieldProps {
   compact?: boolean
 }
 
+function fieldNumber(value: number, digits: number): string {
+  if (!Number.isFinite(value)) return ''
+  const fixed = value.toFixed(Math.min(20, Math.max(0, digits)))
+  return fixed.includes('.')
+    ? fixed.replace(/0+$/, '').replace(/\.$/, '')
+    : fixed
+}
+
 export function RangeField({
   label,
   help,
@@ -82,23 +90,22 @@ export function RangeField({
   accent = 'neutral',
   compact = false,
 }: RangeFieldProps) {
-  const { num } = useI18n()
-  const [draft, setDraft] = useState<string>(() => num(value, digits))
+  const [draft, setDraft] = useState<string>(() => fieldNumber(value, digits))
   const focusedRef = useRef(false)
 
   useEffect(() => {
-    if (!focusedRef.current) setDraft(num(value, digits))
-  }, [value, digits, num])
+    if (!focusedRef.current) setDraft(fieldNumber(value, digits))
+  }, [value, digits])
 
   const commit = (raw: string) => {
-    const parsed = Number.parseFloat(raw.replace(',', '.'))
+    const parsed = Number.parseFloat(raw.trim().replace(/\s/g, '').replace(/,/g, ''))
     if (!Number.isFinite(parsed)) {
-      setDraft(num(value, digits))
+      setDraft(fieldNumber(value, digits))
       return
     }
     const clamped = Math.min(max, Math.max(min, parsed))
     onChange(clamped)
-    setDraft(num(clamped, digits))
+    setDraft(fieldNumber(clamped, digits))
   }
 
   const percent = max > min ? ((value - min) / (max - min)) * 100 : 0

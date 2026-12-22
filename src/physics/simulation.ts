@@ -3,10 +3,8 @@ import {
   clamp,
   DEG,
   G0,
-  matMul,
   ONE_TURN,
   rotY,
-  rotZ,
 } from './math'
 import type {
   AxisMode,
@@ -238,9 +236,33 @@ function prepareSamples(duration: number, requestedDt: number) {
   return { n, dt: duration / (n - 1), capped: true }
 }
 
-function recordResidual(prefix: Float64Array, index: number): number {
+function recordResidual(
+  prefix: Float64Array,
+  positions: Float32Array,
+  index: number,
+): number {
+  // Trapezoidal time average over [0, t_index] (Workbench/Wadhwa convention).
+  // The prefix stores raw sums; half-weight the two endpoints and divide by the
+  // number of intervals. At t=0 the vector is the instantaneous unit gravity.
+  if (index <= 0) {
+    return Math.sqrt(
+      positions[0] ** 2 + positions[1] ** 2 + positions[2] ** 2,
+    )
+  }
   const base = index * 3
-  return Math.sqrt(prefix[base] ** 2 + prefix[base + 1] ** 2 + prefix[base + 2] ** 2) / (index + 1)
+  const sx =
+    prefix[base] -
+    0.5 * positions[0] -
+    0.5 * positions[base]
+  const sy =
+    prefix[base + 1] -
+    0.5 * positions[1] -
+    0.5 * positions[base + 1]
+  const sz =
+    prefix[base + 2] -
+    0.5 * positions[2] -
+    0.5 * positions[base + 2]
+  return Math.sqrt(sx * sx + sy * sy + sz * sz) / index
 }
 
 function finalize(
@@ -265,7 +287,7 @@ function finalize(
     heatSnapshots: snapshots,
     snapshotIndices,
     finalStats,
-    finalResidual: recordResidual(prefix, meta.sampleCount - 1),
+    finalResidual: recordResidual(prefix, positions, meta.sampleCount - 1),
     meta,
     kernel,
   }
@@ -364,10 +386,10 @@ export function buildDualSimulation(input: BuildInput): SimulationData {
   const snapshotIndices: number[] = [-1]
   const stride = Math.max(1, Math.ceil(n / SNAPSHOT_TARGET))
   const omega1 = Math.max(1e-6, cfg.omega1)
-  const signedRatio =
-    cfg.ratio === 0
-      ? 0
-      : Math.sign(cfg.ratio) * Math.max(1e-5, Math.abs(cfg.ratio))
+  // Preserve the exact signed inner/outer ratio (including zero and very
+  // small values). The old 1e-5 floor was an arbitrary limit and made x:y
+  // ratios disagree with the displayed value.
+  const signedRatio = cfg.ratio
   const omega2 = cfg.speedMode === 'ratio' ? omega1 * signedRatio : cfg.omega2
   let sx = 0
   let sy = 0
@@ -376,8 +398,21 @@ export function buildDualSimulation(input: BuildInput): SimulationData {
 
   for (let i = 0; i < n; i += 1) {
     const t = i * dt
-    const rotation = matMul(rotZ(omega1 * t), rotY(omega2 * t))
-    const g = applyMat(rotation, G0)
+    // Workbench/Wadhwa two-frame convention: active body-to-lab
+    // R = Rx(outer) Ry(inner), gravity in the sample frame is R^T g0.
+    // g0 is kept at +Z so the app's coordinate convention (and initial top
+    // marker) remains unchanged; this is the antipode of the -Z form and has
+    // the same time-averaged magnitude.
+    const a = omega1 * t
+    const b = omega2 * t
+    const ca = Math.cos(a)
+    const sa = Math.sin(a)
+    const cb = Math.cos(b)
+    const sb = Math.sin(b)
+    const nx = -ca * sb
+    const ny = sa
+    const nz = ca * cb
+    const g: [number, number, number] = [nx, ny, nz]
     const off = i * 3
     positions[off] = g[0]
     positions[off + 1] = g[1]
@@ -430,11 +465,15 @@ export function indexAtTime(sim: SimulationData, t: number): number {
 
 export function residualAtTime(sim: SimulationData, t: number): number {
   const index = indexAtTime(sim, t)
-  return recordResidual(sim.prefix, index)
+  return recordResidual(sim.prefix, sim.positions, index)
 }
 
 export function residualAtIndex(sim: SimulationData, index: number): number {
-  return recordResidual(sim.prefix, clamp(index, 0, sim.sampleCount - 1))
+  return recordResidual(
+    sim.prefix,
+    sim.positions,
+    clamp(index, 0, sim.sampleCount - 1),
+  )
 }
 
 export function turnsAtTime(

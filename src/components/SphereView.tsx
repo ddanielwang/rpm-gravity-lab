@@ -71,6 +71,20 @@ export function SphereView({
     sceneRef.current?.setLayers(layers)
   }, [layers, sceneRef])
 
+  const exportGvt = () => {
+    const scene = sceneRef.current
+    if (!scene) return
+    const dataUrl = scene.capturePng(2400)
+    if (!dataUrl) return
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+    const anchor = document.createElement('a')
+    anchor.href = dataUrl
+    anchor.download = `rpm-gvt-${mode}-${stamp}.png`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+  }
+
   const residual = residualAtTime(sim, currentTime)
   const turns = turnsAtTime(sim, currentTime)
   const maxDwell = sim.finalStats.maxDwell
@@ -87,10 +101,22 @@ export function SphereView({
           <h3>{isSingle ? t('stage.singleTitle') : t('stage.dualTitle')}</h3>
           <p>{isSingle ? t('stage.singleSub') : t('stage.dualSub')}</p>
         </div>
-        <div className="sphere-now">
-          <span className="sphere-now-label">{t('stage.residualLive')}</span>
-          <strong>{num(residual, 3)}</strong>
-          <span className="sphere-now-unit">g</span>
+        <div className="sphere-head-actions">
+          <div className="sphere-now">
+            <span className="sphere-now-label">{t('stage.residualLive')}</span>
+            <strong>{num(residual, 3)}</strong>
+            <span className="sphere-now-unit">g</span>
+          </div>
+          <button
+            type="button"
+            className="sphere-export"
+            onClick={exportGvt}
+            title={t('stage.exportGvtHint')}
+            aria-label={t('stage.exportGvtHint')}
+          >
+            <Icon name="download" size={12} />
+            {t('stage.exportGvt')}
+          </button>
         </div>
       </div>
 
