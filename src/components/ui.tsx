@@ -11,7 +11,7 @@ import { useI18n } from '../i18n'
 
 export function InfoTip({ text }: { text: string }) {
   return (
-    <span className="info-tip" data-tip={text} title={text} aria-label={text} role="img">
+    <span className="info-tip" data-tip={text} aria-label={text} role="img">
       i
     </span>
   )

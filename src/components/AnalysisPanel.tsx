@@ -4,6 +4,7 @@ import {
   centrifugalForDual,
   centrifugalForSingle,
   residualAtTime,
+  tailResidualMean,
   type SimulationData,
 } from '../physics/simulation'
 import { buildWarnings, getVerdict, localizeWarning } from '../warnings'
@@ -48,6 +49,13 @@ export function AnalysisPanel({
   const dualLiveStats = atEnd ? dual.finalStats : liveStats.dual
   const singleResidual = atEnd ? single.finalResidual : residualAtTime(single, currentTime)
   const dualResidual = atEnd ? dual.finalResidual : residualAtTime(dual, currentTime)
+  const singleTail = useMemo(() => tailResidualMean(single), [single])
+  const dualTail = useMemo(() => tailResidualMean(dual), [dual])
+  const tailStatus = [singleTail, dualTail].some((tail) => tail.status === 'short')
+    ? t('analysis.tailShort')
+    : [singleTail, dualTail].some((tail) => tail.status === 'no-period')
+      ? t('analysis.tailNoPeriod')
+      : t('analysis.tailOk')
   const singleCentrifuge = centrifugalForSingle(singleConfig, global.eccentricityMm)
   const dualCentrifuge = centrifugalForDual(dualConfig, global.eccentricityMm)
   const dualResidualAboveSingle = dual.finalResidual > single.finalResidual + 5e-4
@@ -249,6 +257,20 @@ export function AnalysisPanel({
                 {finalValue(`${num(dual.finalResidual, 3)} g`)}
               </div>
             </div>
+          </div>
+
+          <div className="tail-metric" aria-label={t('analysis.tailMean')}>
+            <div className="tail-head">
+              <span>{t('analysis.tailMean')}</span>
+              <InfoTip text={t('analysis.tailHelp')} />
+            </div>
+            <div className="tail-values">
+              <span className="single-dot" />
+              <strong>{singleTail.value === null ? '—' : `${num(singleTail.value * 1000, 2)} mg`}</strong>
+              <span className="dual-dot" />
+              <strong>{dualTail.value === null ? '—' : `${num(dualTail.value * 1000, 2)} mg`}</strong>
+            </div>
+            <span className="tail-status">{tailStatus}</span>
           </div>
 
           <div className="micro-stats">

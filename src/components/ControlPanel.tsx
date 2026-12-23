@@ -398,6 +398,8 @@ function ControlPanelBase({
 
         </PanelSection>
 
+        <div className="control-divider" aria-hidden="true" />
+
         <div className="control-footer">
           <button type="button" className="reset-button" onClick={onReset}>
             <Icon name="replay" size={15} />

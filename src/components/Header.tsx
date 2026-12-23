@@ -19,6 +19,7 @@ function HeaderBase({
 }: HeaderProps) {
   const { t, locale, setLocale } = useI18n()
   const [labAvailable, setLabAvailable] = useState(false)
+  const staticLabLinks = typeof window !== 'undefined' && window.location.pathname.startsWith('/design')
 
   useEffect(() => {
     let mounted = true
@@ -45,7 +46,7 @@ function HeaderBase({
         </div>
       </div>
 
-      {labAvailable ? (
+      {labAvailable || staticLabLinks ? (
         <nav className="header-lab-links" aria-label="Laboratory modules">
           <a href="/">Home</a>
           <a href="/measure/">Measurement</a>

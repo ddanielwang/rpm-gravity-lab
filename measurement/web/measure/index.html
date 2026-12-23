@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Measurement · RPM Gravity Laboratory</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./light.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell" data-engine="spatial">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-copy">
+          <h1><span data-i18n="brand.title">RPM Gravity Laboratory</span> <em data-i18n="brand.module">MEASUREMENT</em></h1>
+          <p>IM600-V3.13 <span class="sep">/</span> BLE <code>935847FC-9ADE-E35D-4409-8D314AD77DFE</code></p>
+        </div>
+      </div>
+
+      <nav class="lab-links" aria-label="Laboratory modules">
+        <a href="../" data-i18n="lab.home">Home</a>
+        <a href="../design/" data-i18n="lab.design">Design</a>
+        <a href="./studio.html" data-i18n="lab.figures">Figures</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="selector-group">
+          <span class="selector-label" data-i18n="nav.mode">Mode</span>
+          <div class="mode-switch" role="tablist" aria-label="Platform mode" data-i18n-aria-label="nav.modeAria">
+            <button id="engine-spatial" class="mode-btn" role="tab" type="button" aria-selected="true" data-i18n-title="mode.spatialTitle">
+              <span data-i18n="mode.spatial">Spatial</span>
+            </button>
+            <button id="engine-rpm" class="mode-btn" role="tab" type="button" aria-selected="false" data-i18n-title="mode.rpmTitle">
+              <span data-i18n="mode.rpm">RPM</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <span class="selector-label" data-i18n="nav.source">Source</span>
+          <div class="mode-switch" role="tablist" aria-label="Data source" data-i18n-aria-label="nav.sourceAria">
+            <button id="mode-live" class="mode-btn" role="tab" type="button" aria-selected="true" data-i18n-title="source.liveTitle">
+              <span class="mode-dot"></span><span data-i18n="source.live">Live</span>
+            </button>
+            <button id="mode-replay" class="mode-btn" role="tab" type="button" aria-selected="false" data-i18n-title="source.replayTitle">
+              <span class="mode-dot mode-dot--replay"></span><span data-i18n="source.replay">Replay</span>
+            </button>
+            <button id="mode-demo" class="mode-btn" role="tab" type="button" aria-selected="false" data-i18n-title="source.demoTitle">
+              <span class="mode-dot mode-dot--demo"></span><span data-i18n="source.demo">Demo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="conn-pill" class="conn-pill is-scan" role="status" aria-live="polite">
+          <span class="conn-dot"></span><span id="conn-label">Connecting</span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.label">
+          <button id="lang-en" class="lang-btn" type="button" aria-pressed="true">EN</button>
+          <button id="lang-zh" class="lang-btn" type="button" aria-pressed="false">ZH</button>
+        </div>
+        <button id="report-open" class="report-btn" type="button" data-i18n-title="report.openTitle">
+          <span class="report-icon" aria-hidden="true"></span><span data-i18n="report.open">Report</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="static-demo-banner" class="static-demo-banner" role="status" hidden>
+      <span data-i18n="static.banner">Static demo mode: Live BLE, CSV replay/import and publication figures require the local Python backend. Use Demo here, or run locally for other sensor CSV mapping.</span>
+    </div>
+
+    <div class="lab-toolbar" role="toolbar" aria-label="Recording and data import">
+      <div class="lab-toolbar-group">
+        <button id="record-start" class="record-btn" type="button" data-i18n-title="record.startTitle"><span class="record-dot" aria-hidden="true"></span><span data-i18n="record.start">Start recording</span></button>
+        <button id="record-stop" class="record-btn record-btn--stop" type="button" disabled data-i18n-title="record.stopTitle"><span class="record-square" aria-hidden="true"></span><span data-i18n="record.stop">Stop</span></button>
+        <span id="record-status" class="record-status" role="status">Not recording</span>
+      </div>
+      <div class="lab-toolbar-group lab-toolbar-group--right">
+        <label class="import-button" id="import-button"><span data-i18n="import.button">Import CSV</span><input id="import-csv" type="file" accept=".csv,text/csv" hidden></label>
+        <a class="toolbar-link" href="./studio.html" data-i18n="lab.analysis">Figures &amp; reports</a>
+      </div>
+      <div id="import-progress" class="lab-progress" hidden>
+        <div class="lab-progress-track"><span id="import-progress-fill"></span></div>
+        <span id="import-progress-text"></span>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <div class="left-stack">
+        <section class="viewport-panel" aria-label="Three-dimensional view" data-i18n-aria-label="viewport.aria">
+          <div id="viewport" class="viewport" role="img" aria-label="Three-dimensional view" data-i18n-aria-label="viewport.aria"></div>
+
+          <div class="viewport-overlay viewport-top-left">
+            <div id="source-badge" class="source-badge" data-source="live" data-i18n="source.live">LIVE</div>
+            <div class="source-meta">
+              <span id="source-name">Connecting…</span>
+              <span class="sep">·</span>
+              <span id="time-readout" class="mono">T+00:00.0</span>
+            </div>
+            <div class="wcs-note">
+              <span class="engine-spatial-only" data-i18n="viewport.spatialNote">WCS · Z-UP · unit: m</span>
+              <span class="engine-rpm-only" data-i18n="viewport.rpmNote">BODY FRAME · TRANSLATION LOCKED · unit: m/s²</span>
+            </div>
+            <div class="lock-badge engine-rpm-only" data-i18n="rpm.locked">Translation locked (0,0,0)</div>
+          </div>
+
+          <div class="viewport-overlay viewport-top-right">
+            <div class="hud-chip"><span data-i18n="hud.render">Render</span><b id="fps-readout">--</b><small>fps</small></div>
+            <div class="hud-chip"><span data-i18n="hud.sample">Sample</span><b id="rate-readout">--</b><small>Hz</small></div>
+            <div class="hud-chip"><span data-i18n="hud.trail">Trail</span><b id="points-readout">0</b></div>
+          </div>
+
+          <div class="viewport-overlay axis-gizmo engine-spatial-only" aria-hidden="true">
+            <svg viewBox="0 0 100 100" role="presentation">
+              <line id="gizmo-x" x1="50" y1="50" x2="78" y2="50" stroke="#ff8b82" stroke-width="2.4" stroke-linecap="round"/>
+              <line id="gizmo-y" x1="50" y1="50" x2="50" y2="22" stroke="#7fe6b0" stroke-width="2.4" stroke-linecap="round"/>
+              <line id="gizmo-z" x1="50" y1="50" x2="50" y2="78" stroke="#73ccff" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="2.2" fill="#9fe9ff"/>
+              <text id="gizmo-x-label" x="84" y="53" fill="#ff8b82">X</text>
+              <text id="gizmo-y-label" x="50" y="16" fill="#7fe6b0">Y</text>
+              <text id="gizmo-z-label" x="50" y="91" fill="#73ccff">Z</text>
+            </svg>
+            <span>WCS</span>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <div class="empty-orb" aria-hidden="true"><span></span><i></i></div>
+            <p class="empty-kicker" id="empty-kicker">LIVE ACQUISITION</p>
+            <h2 id="empty-title">Connecting to live stream</h2>
+            <p id="empty-detail">Waiting for the first telemetry frame.</p>
+            <div class="empty-actions">
+              <button id="empty-fallback" class="btn btn-primary" type="button" data-i18n="empty.fallback">Open historical replay</button>
+              <button id="empty-retry" class="btn btn-ghost" type="button">Reconnect live</button>
+            </div>
+            <p id="empty-foot" class="empty-foot">BLE is only occupied while a live subscriber is attached. Switching to replay or closing all live pages releases it after about 2 seconds.</p>
+          </div>
+
+          <div id="drop-flash" class="drop-flash" aria-live="polite"></div>
+
+          <div id="legend-spatial" class="viewport-overlay legend engine-spatial-only">
+            <div class="legend-title" data-i18n="legend.spatial.title">Trail colour</div>
+            <div class="legend-items">
+              <span><i style="--c:#38bdf8"></i><span data-i18n="legend.spatial.motion">Motion</span></span>
+              <span><i style="--c:#94a3b8"></i><span data-i18n="legend.spatial.stationary">Stationary / ZUPT</span></span>
+              <span><i style="--c:#ef4444"></i><span data-i18n="legend.spatial.impact">Impact</span></span>
+              <span><i style="--c:#facc15"></i><span data-i18n="legend.spatial.drop">Drop gap</span></span>
+            </div>
+          </div>
+
+          <div id="legend-rpm" class="viewport-overlay legend engine-rpm-only">
+            <div class="legend-title" data-i18n="legend.rpm.title">Vector sphere</div>
+            <div class="legend-items">
+              <span><i style="--c:#ff3b30"></i><span data-i18n="legend.rpm.trail">Vector trail</span></span>
+              <span><i style="--c:#38bdf8"></i><span data-i18n="legend.rpm.heatmap">Density</span></span>
+              <span><i style="--c:#7dd3fc"></i><span data-i18n="legend.rpm.ring">Guide ring</span></span>
+            </div>
+          </div>
+
+          <div class="viewport-overlay view-tools">
+            <button id="reset-view" class="tool-btn" type="button" data-i18n-title="view.resetTitle"><span data-i18n="view.reset">Reset view</span></button>
+            <button id="toggle-follow" class="tool-btn is-active engine-spatial-only" type="button" aria-pressed="true" data-i18n-title="view.followTitle"><span data-i18n="view.follow">Follow</span></button>
+          </div>
+        </section>
+
+        <section class="chart-panel" aria-label="Time-series telemetry" data-i18n-aria-label="chart.aria">
+          <div class="chart-head">
+            <div class="chart-title-wrap">
+              <div class="eyebrow" data-i18n="chart.eyebrow">Telemetry</div>
+              <h2 data-i18n="chart.title">Acceleration & angular rate vs. time</h2>
+            </div>
+            <div class="chart-legend">
+              <span><i style="--c:#fb7185"></i>AX</span>
+              <span><i style="--c:#34d399"></i>AY</span>
+              <span><i style="--c:#60a5fa"></i>AZ</span>
+              <span><i style="--c:#e2e8f0"></i>|A|</span>
+              <span><i style="--c:#fbbf24"></i>|gyro|</span>
+            </div>
+            <div class="chart-window-group">
+              <label class="chart-window-field" for="chart-window-input">
+                <span class="selector-label" data-i18n="chart.window">Window</span>
+                <input id="chart-window-input" class="window-input" type="number" min="1" max="3600" step="1" value="60" inputmode="numeric" aria-label="Chart window" data-i18n-aria-label="chart.windowAria">
+                <span class="window-unit">s</span>
+              </label>
+            </div>
+            <span id="flow-chip" class="flow-chip" data-i18n-title="chart.flowTitle">SSE 30 Hz → rAF ≤ 60</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="telemetry-chart" role="img" aria-label="Tri-axial acceleration and angular rate time series" data-i18n-aria-label="chart.canvasAria"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+          <p class="chart-note" data-i18n="chart.note">AX/AY/AZ preserve gravity; |A| and |gyro| are computed per sample. The same buffered frame stream feeds live and replay.</p>
+        </section>
+
+        <section class="chart-panel smg-panel engine-rpm-only" aria-label="Cumulative taSMG" data-i18n-aria-label="smg.aria">
+          <div class="chart-head">
+            <div class="chart-title-wrap">
+              <div class="eyebrow" data-i18n="smg.eyebrow">CUMULATIVE TA-SMG</div>
+              <h2 data-i18n="smg.title">Session-mean residual gravity</h2>
+            </div>
+            <div class="smg-scale-group" role="group" aria-label="Scale" data-i18n-aria-label="smg.scaleAria">
+              <span class="selector-label" data-i18n="smg.scale">Scale</span>
+              <button class="smg-btn is-active" type="button" data-smg-scale="linear" data-i18n="smg.linear">Linear</button>
+              <button class="smg-btn" type="button" data-smg-scale="log" data-i18n="smg.log">Log</button>
+            </div>
+            <div class="smg-current-wrap">
+              <span class="smg-current-label" data-i18n="smg.current">Current</span>
+              <strong id="smg-current" class="smg-current">—</strong>
+              <span id="smg-current-g" class="smg-current-g">—</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="smg-chart" role="img" aria-label="Cumulative taSMG time series" data-i18n-aria-label="smg.canvasAria"></canvas>
+            <div id="smg-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+          <p class="chart-note" data-i18n="smg.note">Cumulative taSMG = ‖mean(A_body)‖ from the start of the current replay/live session. It is computed from every valid frame and does not reset while the rolling window advances. Long sessions are decimated for display; exact custom ranges and publication figures are available in Figures &amp; reports.</p>
+        </section>
+      </div>
+
+      <aside class="sidebar" aria-label="Telemetry and diagnostics" data-i18n-aria-label="sidebar.aria">
+        <section id="spatial-raw-card" class="card engine-card engine-spatial-only">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="spatial.eyebrow">SPATIAL MOTION</div>
+              <h2 data-i18n="spatial.raw.title">Raw & derived parameters</h2>
+            </div>
+            <span id="sp-zupt" class="mini-badge">ZUPT idle</span>
+          </div>
+
+          <div class="vector-block">
+            <div class="vector-label"><span data-i18n="spatial.raw.accel">Acceleration (gravity preserved)</span><span class="vector-unit">m/s²</span></div>
+            <div class="xyz-values">
+              <span><i>AX</i><b id="sp-ax">--</b></span>
+              <span><i>AY</i><b id="sp-ay">--</b></span>
+              <span><i>AZ</i><b id="sp-az">--</b></span>
+            </div>
+          </div>
+          <div class="vector-block">
+            <div class="vector-label"><span data-i18n="spatial.raw.gyro">Gyroscope</span><span class="vector-unit">deg/s</span></div>
+            <div class="xyz-values">
+              <span><i>gX</i><b id="sp-gx">--</b></span>
+              <span><i>gY</i><b id="sp-gy">--</b></span>
+              <span><i>gZ</i><b id="sp-gz">--</b></span>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric"><span>|A|</span><strong id="sp-abs-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span>|gyro|</span><strong id="sp-abs-g">--</strong><small>deg/s</small></div>
+            <div class="metric"><span>p95 |A|</span><strong id="sp-p95-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span>p95 |gyro|</span><strong id="sp-p95-g">--</strong><small>deg/s</small></div>
+            <div class="metric"><span data-i18n="spatial.raw.sampling">Sampling</span><strong id="sp-rate">--</strong><small>Hz</small></div>
+            <div class="metric"><span data-i18n="spatial.raw.gaps">Packet gaps</span><strong id="sp-gaps">--</strong><small data-i18n="unit.events">events</small></div>
+          </div>
+
+          <div class="stat-row stat-row--wrap">
+            <span>t_rel <b id="sp-trel">--</b> s</span>
+            <span>dev_ms <b id="sp-devs">--</b></span>
+            <span data-i18n="spatial.raw.expected">Expected</span> <b id="sp-rate-exp">--</b> Hz
+          </div>
+          <p class="card-note" data-i18n="spatial.raw.note">AX/AY/AZ preserve gravity; aX/aY/aZ are gravity-compensated. p95 values use a 10 s window. ZUPT is a stationarity indicator, not a translation fix.</p>
+        </section>
+
+        <section id="spatial-pose-card" class="card engine-card engine-spatial-only">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="spatial.pose.eyebrow">ORIENTATION & TRAJECTORY</div>
+              <h2 data-i18n="spatial.pose.title">Relative pose</h2>
+            </div>
+            <span id="qnorm-badge" class="mini-badge">‖q‖ --</span>
+          </div>
+
+          <div class="quat-grid" aria-label="Quaternion">
+            <div><span>q<sub>w</sub></span><b id="q-w">--</b></div>
+            <div><span>q<sub>x</sub></span><b id="q-x">--</b></div>
+            <div><span>q<sub>y</sub></span><b id="q-y">--</b></div>
+            <div><span>q<sub>z</sub></span><b id="q-z">--</b></div>
+          </div>
+
+          <div class="xyz-grid">
+            <div><span>X</span><b id="pos-x">--</b></div>
+            <div><span>Y</span><b id="pos-y">--</b></div>
+            <div><span>Z</span><b id="pos-z">--</b></div>
+          </div>
+
+          <div class="stat-row">
+            <span data-i18n="spatial.pose.speed">Speed</span> <b id="speed-readout">--</b> m/s
+            <span data-i18n="spatial.pose.path">Path</span> <b id="path-readout">--</b> m
+            <span data-i18n="spatial.pose.disp">Displacement</span> <b id="disp-readout">--</b> m
+          </div>
+          <p class="card-note" data-i18n="spatial.pose.note">q is normalized and sign-continuous per sample. Coordinates are world-frame dead reckoning relative to the session origin, not surveyed positions.</p>
+        </section>
+
+        <section id="rpm-engine-card" class="card engine-card engine-rpm-only">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="rpm.eyebrow">RPM MODE</div>
+              <h2 data-i18n="rpm.engine.title">Residual gravity engine</h2>
+            </div>
+            <span id="rpm-window-badge" class="mini-badge">10 s window</span>
+          </div>
+
+          <label class="inline-field" for="lever-arm">
+            <span data-i18n="rpm.engine.lever">Lever arm r</span>
+            <span class="input-unit"><input id="lever-arm" type="number" min="0" max="10" step="0.01" value="0.10" inputmode="decimal"><em>m</em></span>
+          </label>
+
+          <div class="metric-grid">
+            <div class="metric"><span data-i18n="rpm.engine.residual">Residual ‖mean(A)‖</span><strong id="rpm-residual">--</strong><small>m/s²</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.residualPct">Residual / g</span><strong id="rpm-residual-pct">--</strong><small>%g</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.instantA">Instant |A|</span><strong id="rpm-instant-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.covWindow">Window coverage</span><strong id="rpm-cov-window">--</strong><small>%</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.covSession">Session coverage</span><strong id="rpm-cov-session">--</strong><small>%</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.centrifugal">Centrifugal p95</span><strong id="rpm-centrifugal">--</strong><small>m/s²</small></div>
+          </div>
+
+          <div class="badge-row">
+            <span class="risk-badge" id="rpm-regime-badge">--</span>
+            <span class="risk-badge" id="rpm-residual-badge">--</span>
+            <span class="risk-badge" id="rpm-coverage-badge">--</span>
+            <span class="risk-badge" id="rpm-centrifugal-badge">--</span>
+          </div>
+
+          <div class="stat-row stat-row--wrap">
+            <span>|gyro| <b id="rpm-gyro-current">--</b> deg/s</span>
+            <span data-i18n="rpm.engine.mean">mean</span> <b id="rpm-gyro-mean">--</b>
+            <span>p95 <b id="rpm-gyro-p95">--</b></span>
+            <span data-i18n="rpm.engine.max">max</span> <b id="rpm-gyro-max">--</b>
+            <span><span data-i18n="rpm.engine.acCurrent">a_c current</span> <b id="rpm-ac-current">--</b> m/s²</span>
+          </div>
+          <div class="stat-row stat-row--wrap">
+            <span data-i18n="rpm.engine.sessionResidual">Session residual</span> <b id="rpm-session-residual">--</b> m/s²
+          </div>
+          <div class="stat-row stat-row--wrap">
+            <span data-i18n="rpm.engine.window">Window</span> <b id="rpm-window-duration">--</b> s
+            <span data-i18n="rpm.engine.samples">Samples</span> <b id="rpm-window-samples">--</b>
+            <span data-i18n="rpm.engine.centrifugalSource">Centrifugal uses p95 |gyro|</span>
+          </div>
+          <p class="card-note" data-i18n="rpm.engine.note">Residual gravity is ‖mean(A_body)‖ over the window; coverage is area-weighted over an 18×36 sphere grid. Centrifugal estimate uses a_c = ω² r with p95 ω. RPM mode never integrates translation.</p>
+        </section>
+
+        <section id="rpm-range-card" class="card engine-card engine-rpm-only">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="range.eyebrow">RANGE ANALYSIS</div>
+              <h2 data-i18n="range.title">Selected time range</h2>
+            </div>
+            <span id="range-mode-badge" class="mini-badge" data-i18n="range.replayBadge">Replay</span>
+          </div>
+          <p class="card-copy" data-i18n="range.copy">Analyze any interval of the selected replay session. Range residual, coverage, gyro and centrifugal metrics use the same RPM engine as the card above; the end window is the final 10 s of the range.</p>
+          <p id="range-session-note" class="card-note"></p>
+          <div class="range-fields">
+            <label for="range-start"><span data-i18n="range.start">Start (s)</span><input id="range-start" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></label>
+            <label for="range-end"><span data-i18n="range.end">End (s)</span><input id="range-end" type="number" min="0" step="0.1" inputmode="decimal" placeholder="60"></label>
+          </div>
+          <div class="range-presets" role="group" aria-label="Range presets" data-i18n-aria-label="range.presetsAria">
+            <button id="range-full" class="range-preset" type="button" data-i18n="range.full">Full session</button>
+            <button id="range-last-10m" class="range-preset" type="button" data-i18n="range.last10m">Last 10 min</button>
+            <button id="range-last-10s" class="range-preset" type="button" data-i18n="range.last10s">Last 10 s</button>
+          </div>
+          <button id="range-analyze" class="btn btn-primary btn-wide" type="button" data-i18n="range.analyze">Analyze range</button>
+          <p class="card-note" data-i18n="range.leverNote">Centrifugal values use the lever arm r from the engine card above.</p>
+          <p id="range-status" class="card-note range-status" role="status"></p>
+          <div id="range-progress" class="range-progress" hidden>
+            <div class="lab-progress-track"><span id="range-progress-fill"></span></div>
+            <span id="range-progress-text"></span>
+          </div>
+          <div id="range-results" hidden></div>
+          <div class="range-actions">
+            <button id="range-export-csv" class="btn btn-ghost" type="button" disabled data-i18n="range.exportCsv">Metrics CSV</button>
+            <button id="range-export-json" class="btn btn-ghost" type="button" disabled data-i18n="range.exportJson">Metrics JSON</button>
+          </div>
+        </section>
+
+        <section id="rpm-inspection-card" class="card engine-card engine-rpm-only">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="rpm.inspect.eyebrow">VECTOR SPHERE</div>
+              <h2 data-i18n="rpm.inspect.title">Inspection & attitude</h2>
+            </div>
+            <span class="mini-badge" data-i18n="rpm.inspect.lockShort">Translation locked</span>
+          </div>
+
+          <div class="control-label" data-i18n="rpm.inspect.inspection">Inspection</div>
+          <div class="segmented" role="group" aria-label="Inspection mode" data-i18n-aria-label="rpm.inspect.inspectionAria">
+            <button id="inspect-3d" class="seg-btn is-active" type="button" data-inspect="3d" data-i18n="rpm.inspect.3d">3D</button>
+            <button id="inspect-single" class="seg-btn" type="button" data-inspect="single" data-i18n="rpm.inspect.single">Single-axis</button>
+            <button id="inspect-dual" class="seg-btn" type="button" data-inspect="dual" data-i18n="rpm.inspect.dual">Dual-axis</button>
+          </div>
+
+          <div id="single-axis-row" class="axis-row" hidden>
+            <span class="control-label" data-i18n="rpm.inspect.axis">Guide axis</span>
+            <div class="axis-buttons" role="group" aria-label="Single guide axis" data-i18n-aria-label="rpm.inspect.axisAria">
+              <button class="axis-btn is-active" type="button" data-axis="x">X</button>
+              <button class="axis-btn" type="button" data-axis="y">Y</button>
+              <button class="axis-btn" type="button" data-axis="z">Z</button>
+            </div>
+          </div>
+          <div id="dual-axis-row" class="axis-row" hidden>
+            <span class="control-label" data-i18n="rpm.inspect.pair">Guide plane</span>
+            <div class="axis-buttons" role="group" aria-label="Dual guide axes" data-i18n-aria-label="rpm.inspect.pairAria">
+              <button class="axis-btn is-active" type="button" data-pair="xy">XY</button>
+              <button class="axis-btn" type="button" data-pair="xz">XZ</button>
+              <button class="axis-btn" type="button" data-pair="yz">YZ</button>
+            </div>
+          </div>
+
+          <div class="control-label" data-i18n="rpm.inspect.background">Sphere background</div>
+          <div class="segmented" role="group" aria-label="Sphere background" data-i18n-aria-label="rpm.inspect.backgroundAria">
+            <button class="seg-btn is-active" type="button" data-rpm-bg="white" data-i18n="rpm.inspect.white">White</button>
+            <button class="seg-btn" type="button" data-rpm-bg="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
+          </div>
+
+          <p class="card-note" data-i18n="rpm.inspect.note">Guide rings are reference circles only; the vector trail is never filtered. The sphere is body-fixed and world axes rotate opposite q.</p>
+
+          <div class="quat-grid quat-grid--rpm" aria-label="Quaternion">
+            <div><span>q<sub>w</sub></span><b id="rpm-q-w">--</b></div>
+            <div><span>q<sub>x</sub></span><b id="rpm-q-x">--</b></div>
+            <div><span>q<sub>y</sub></span><b id="rpm-q-y">--</b></div>
+            <div><span>q<sub>z</sub></span><b id="rpm-q-z">--</b></div>
+          </div>
+        </section>
+
+        <section id="diagnostics-card" class="card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="diag.eyebrow">LINK DIAGNOSTICS</div>
+              <h2 data-i18n="diag.title">Data quality</h2>
+            </div>
+            <span id="quality-badge" class="mini-badge" data-i18n="quality.waiting">Waiting for frames</span>
+          </div>
+
+          <div class="diag-grid">
+            <div><span data-i18n="diag.valid">Valid frames</span><b id="diag-valid">0</b></div>
+            <div><span data-i18n="diag.invalid">Invalid frames</span><b id="diag-invalid" class="warn-value">0</b></div>
+            <div><span data-i18n="diag.gaps">Gap events</span><b id="diag-gaps">0</b></div>
+            <div><span data-i18n="diag.missing">Estimated missing</span><b id="diag-missing" class="warn-value">0</b></div>
+            <div><span data-i18n="diag.quat">Quaternion rejects</span><b id="diag-qreject">0</b></div>
+            <div><span data-i18n="diag.reconnects">Reconnects</span><b id="diag-reconnects">0</b></div>
+            <div><span data-i18n="diag.queue">Queue drops</span><b id="diag-queuedrop">0</b></div>
+            <div><span data-i18n="diag.dev">dev_ms resets</span><b id="diag-devreset">0</b></div>
+          </div>
+
+          <div class="stat-row stat-row--wrap">
+            <span data-i18n="diag.rateActual">Measured</span> <b id="diag-rate-actual">--</b> Hz
+            <span data-i18n="diag.rateExpected">Expected</span> <b id="diag-rate-expected">--</b> Hz
+            <span data-i18n="diag.battery">Battery</span> <b id="diag-battery">--</b>
+            <span data-i18n="diag.temp">Temperature</span> <b id="diag-temp">--</b>
+          </div>
+          <p id="quality-note" class="card-note" data-i18n="quality.note">Only ctl=0x0fff complete 73-byte frames enter the metric calculators; fragments and dev_ms holes are counted separately.</p>
+        </section>
+
+        <section id="live-card" class="card source-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="live.eyebrow">LIVE ACQUISITION</div>
+              <h2 data-i18n="live.title">Low-occupancy BLE</h2>
+            </div>
+            <span id="live-state-chip" class="mini-badge" data-i18n="status.live.idle">Idle</span>
+          </div>
+          <p id="live-state-text" class="card-copy" data-i18n="live.defaultText">The live stream is preferred by default. BLE is idle until a live subscriber attaches.</p>
+          <div class="info-list">
+            <span data-i18n="live.reconnects">Reconnects</span> <b id="live-reconnects">0</b>
+            <span data-i18n="live.scans">Scan attempts</span> <b id="live-scans">0</b>
+          </div>
+          <p id="live-error" class="card-note card-note--error" hidden></p>
+          <button id="live-retry" class="btn btn-ghost btn-wide" type="button" data-i18n="live.retry">Reconnect live</button>
+          <p class="card-note" data-i18n="live.note">BLE is occupied only while a live SSE subscriber exists. Switching to replay or closing all live pages disconnects after about 2 s. Stop other IMU loggers first.</p>
+        </section>
+
+        <section id="replay-card" class="card source-card" hidden>
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="replay.eyebrow">HISTORICAL CSV</div>
+              <h2 data-i18n="replay.title">CSV replay</h2>
+            </div>
+            <span id="replay-state-chip" class="mini-badge" data-i18n="status.replay.starting">Starting</span>
+          </div>
+          <label class="field-label" for="replay-session" data-i18n="replay.session">Session</label>
+          <select id="replay-session" class="select"></select>
+
+          <div class="speed-row">
+            <label class="field-label" for="replay-speed-input" data-i18n="replay.speed">Speed</label>
+            <span class="speed-input-wrap"><input id="replay-speed-input" class="speed-input" type="number" min="0.1" max="10" step="0.05" value="1" inputmode="decimal" aria-label="Replay speed" data-i18n-aria-label="replay.speedAria"><span>×</span></span>
+          </div>
+
+          <div class="replay-seek-wrap">
+            <div class="progress-track" aria-hidden="true"><span id="replay-progress-fill"></span></div>
+            <input id="replay-seek" class="replay-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Replay position" data-i18n-aria-label="replay.seekAria">
+          </div>
+          <div class="progress-row"><span id="replay-progress-text" data-i18n="replay.progress.waiting">Waiting for replay</span><span id="replay-compressed" data-i18n="replay.compressedNone">Long gaps 0</span></div>
+          <button id="replay-start" class="btn btn-primary btn-wide" type="button" data-i18n="replay.restart">Replay current session</button>
+          <p class="card-note" data-i18n="replay.note">Replay uses the same pipeline and metric engine as the live stream. Recorded gaps longer than 2 s are compressed to 0.6 s of playback; device-time loss counts stay unchanged.</p>
+        </section>
+
+        <section class="card raw-card">
+          <details id="raw-details">
+            <summary>
+              <span data-i18n="raw.title">All raw channels</span>
+              <span id="raw-count" class="mini-badge">0</span>
+            </summary>
+            <div id="raw-grid" class="raw-grid"></div>
+          </details>
+          <p class="card-note" data-i18n="raw.note">Every incoming column is retained. Numeric strings are normalized; unknown CSV/JSON columns are preserved. This is the lossless record consumed by the raw frame payload.</p>
+        </section>
+
+        <section class="card tip-card engine-spatial-only">
+          <div class="eyebrow" data-i18n="tip.spatial.eyebrow">CONTROLS</div>
+          <p class="card-copy" data-i18n="tip.spatial.body">Drag to orbit, use the wheel to zoom and right-drag to pan; double-click to reset the view. Turn Follow off to inspect the complete relative trail.</p>
+          <div class="tip-row"><span class="legend-swatch" style="--c:#facc15"></span><span data-i18n="tip.spatial.drop">Yellow trail segments mark connections across dev_ms gaps.</span></div>
+          <div class="tip-row"><span class="legend-swatch" style="--c:#ef4444"></span><span data-i18n="tip.spatial.impact">Red marks instantaneous |A| ≥ 10 m/s² or |gyro| ≥ 400 deg/s.</span></div>
+        </section>
+
+        <section class="card tip-card engine-rpm-only">
+          <div class="eyebrow" data-i18n="tip.rpm.eyebrow">RPM NOTES</div>
+          <p class="card-copy" data-i18n="tip.rpm.body">The sphere is body-fixed. The vector trail accumulates normalized A directions; the world-axis triad rotates opposite q. Guide rings are references, not filters.</p>
+          <div class="tip-row"><span class="legend-swatch" style="--c:#ff3b30"></span><span data-i18n="tip.rpm.trail">Translation is locked at (0,0,0); RPM mode never renders the spatial path.</span></div>
+        </section>
+
+        <section class="card disclaimer-card" role="note">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="disclaimer.eyebrow">SCOPE</div>
+              <h2 data-i18n="disclaimer.title">No external positioning — inertial relative trajectories only</h2>
+            </div>
+          </div>
+          <p class="card-copy" data-i18n="disclaimer.body">Spatial mode integrates relative translation with ZUPT and velocity decay. RPM mode locks translation at (0,0,0) and evaluates the body-frame gravity-vector sphere. Yaw and vertical error accumulate without a magnetometer or barometer.</p>
+        </section>
+      </aside>
+    </main>
+
+    <div id="report-layer" class="report-layer" hidden>
+      <div id="report-backdrop" class="report-backdrop"></div>
+      <section id="report-drawer" class="report-drawer" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <header class="report-head">
+          <div>
+            <div class="eyebrow" data-i18n="report.eyebrow">EVALUATION</div>
+            <h2 id="report-title" data-i18n="report.title">Multi-run / multi-segment report</h2>
+          </div>
+          <button id="report-close" class="icon-btn" type="button" aria-label="Close report" data-i18n-aria-label="report.close">×</button>
+        </header>
+
+        <div class="report-toolbar">
+          <label class="report-field" for="report-segment">
+            <span data-i18n="report.segment">Segment length</span>
+            <select id="report-segment" class="select select--small">
+              <option value="15">15 s</option>
+              <option value="30" selected>30 s</option>
+              <option value="60">60 s</option>
+            </select>
+          </label>
+          <label class="report-field" for="report-radius">
+            <span data-i18n="report.radius">Lever arm r</span>
+            <span class="input-unit"><input id="report-radius" type="number" min="0" max="10" step="0.01" value="0.10" inputmode="decimal"><em>m</em></span>
+          </label>
+          <button id="report-refresh" class="btn btn-ghost" type="button" data-i18n="report.refresh">Refresh runs</button>
+          <button id="report-snapshot" class="btn btn-ghost" type="button" data-i18n="report.capture">Capture current window</button>
+          <span class="report-toolbar-spacer"></span>
+          <button id="report-export-md" class="btn btn-primary" type="button" data-i18n="report.exportMarkdown">Markdown</button>
+          <button id="report-export-csv" class="btn btn-primary" type="button" data-i18n="report.exportCsv">CSV</button>
+          <button id="report-export-json" class="btn btn-primary" type="button" data-i18n="report.exportJson">JSON</button>
+        </div>
+
+        <div class="report-meta-row">
+          <span id="report-summary" class="report-summary"></span>
+          <span id="report-error" class="report-error" hidden></span>
+        </div>
+
+        <div id="report-loading" class="report-loading" data-i18n="report.loading">Analyzing sessions…</div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th data-i18n="report.col.name">Run / segment</th>
+                <th data-i18n="report.col.scope">Scope</th>
+                <th data-i18n="report.col.mode">Mode</th>
+                <th data-i18n="report.col.duration">Duration (s)</th>
+                <th data-i18n="report.col.rate">Rate (Hz)</th>
+                <th data-i18n="report.col.radius">Radius (m)</th>
+                <th data-i18n="report.col.residual">Residual gravity (m/s²)</th>
+                <th data-i18n="report.col.coverage">Coverage (%)</th>
+                <th data-i18n="report.col.regime">Regime</th>
+                <th data-i18n="report.col.centrifugal">Centrifugal (m/s²)</th>
+                <th data-i18n="report.col.risk">Centrifugal risk</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="report-note" data-i18n="report.note">Rows include the whole run plus fixed-duration segments from the same RpmEngine used by live and replay. Captured rows record the current 10 s window. Residual gravity is ‖mean(A_body)‖ in m/s²; g = 9.80665 m/s². Coverage is area-weighted.</p>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./demo-data.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

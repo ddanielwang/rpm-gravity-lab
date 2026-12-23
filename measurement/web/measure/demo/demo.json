@@ -1,0 +1,21 @@
+{
+  "session": {
+    "id": "demo",
+    "label": "Built-in demo · RPM rotation",
+    "duration_s": 20.0,
+    "rate_hz": 100.0,
+    "rows": 1947,
+    "valid_frames": 1947
+  },
+  "start_s": 0,
+  "end_s": 20,
+  "lever_arm": 0.1,
+  "assets": {
+    "taSMG": "demo/taSMG.png",
+    "taSMG-log": "demo/taSMG-log.png",
+    "axes": "demo/axes.png",
+    "gvt": "demo/gvt.png"
+  },
+  "report": "demo/report.zip",
+  "metrics": "demo/metrics.json"
+}

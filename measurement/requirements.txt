@@ -1,0 +1,7 @@
+# Local BLE/SSE/measurement platform. Replay, CSV import and the web server
+# use the Python standard library; Three.js is vendored under web/measure/vendor.
+bleak>=0.22,<4
+
+# Publication figures in Figures & Reports
+numpy>=1.26
+matplotlib>=3.8

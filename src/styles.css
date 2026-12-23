@@ -3881,3 +3881,43 @@ button:disabled {
   scrollbar-width: thin;
   scrollbar-color: rgba(147, 176, 192, 0.22) transparent;
 }
+
+
+.control-divider {
+  height: 1px;
+  margin: -2px 0 14px;
+  background: rgba(148, 175, 190, 0.16);
+}
+
+.tail-metric {
+  margin-top: 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.tail-head {
+  display: flex;
+  align-items: center;
+  color: var(--faint);
+  font-size: 8px;
+  line-height: 1.25;
+}
+.tail-values {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 9.3px;
+}
+.tail-values strong { font-weight: 500; }
+.tail-values .dual-dot { margin-left: 8px; }
+.tail-status {
+  display: block;
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 7.6px;
+  line-height: 1.3;
+}

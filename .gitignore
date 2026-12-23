@@ -20,3 +20,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.local
+
+# Static whole-site build and local full-site assembly
+dist-site/
+measurement/web/design/
+measurement/rpm_logs/
+measurement/.runtime/
+measurement/**/__pycache__/

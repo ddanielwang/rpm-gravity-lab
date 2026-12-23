@@ -459,6 +459,105 @@ export function buildDualSimulation(input: BuildInput): SimulationData {
   return finalize('dual', positions, prefix, heat, snapshots, snapshotIndices, kernel, meta)
 }
 
+
+function rationalApproximation(value: number, maxDenominator = 32, tolerance = 1e-6): { p: number; q: number } | null {
+  const x = Math.abs(value)
+  if (!Number.isFinite(x)) return null
+  if (x < 1e-12) return { p: 0, q: 1 }
+  let h0 = 0
+  let h1 = 1
+  let k0 = 1
+  let k1 = 0
+  let b = x
+  for (let i = 0; i < 64; i += 1) {
+    const a = Math.floor(b)
+    const h2 = a * h1 + h0
+    const k2 = a * k1 + k0
+    if (k2 > maxDenominator) break
+    if (Math.abs(x - h2 / k2) <= tolerance * Math.max(1, x)) return { p: h2, q: k2 }
+    h0 = h1
+    h1 = h2
+    k0 = k1
+    k1 = k2
+    const fraction = b - a
+    if (fraction < 1e-12) break
+    b = 1 / fraction
+  }
+  return null
+}
+
+export type TailResidualStatus = 'ok' | 'short' | 'no-period'
+
+export interface TailResidualMean {
+  value: number | null
+  periodS: number | null
+  status: TailResidualStatus
+}
+
+/**
+ * Mean cumulative residual |ḡ(t)| over the last complete rotation/common
+ * period contained in the final 10% of a run. The endpoint itself can cancel
+ * to ~0 at an integer-turn boundary; averaging the whole final period avoids
+ * reporting that single-sample zero as a tail value. If one period exceeds the
+ * 10% tail window (or a dual schedule has no common period), no value is shown.
+ */
+export function tailResidualMean(
+  sim: SimulationData,
+  fraction = 0.1,
+): TailResidualMean {
+  const duration = Math.max(0, sim.duration)
+  const tailWindow = duration * Math.max(0, Math.min(0.5, fraction))
+  let period: number | null = null
+  let status: TailResidualStatus = 'ok'
+
+  if (sim.mode === 'single') {
+    const omega = Math.abs(sim.meta.omega ?? 0)
+    if (omega > 1e-12) period = ONE_TURN / omega
+    const target = sim.meta.targetAngleRad ?? 0
+    const hold = sim.meta.holdDuration ?? 0
+    if (period === null || target + 1e-9 < ONE_TURN) {
+      status = 'short'
+    } else if (hold > 1e-6) {
+      status = 'no-period'
+    }
+  } else {
+    const omega1 = Math.abs(sim.meta.omega1 ?? 0)
+    const omega2 = Math.abs(sim.meta.omega2 ?? 0)
+    if (omega1 > 1e-12) {
+      const ratio = rationalApproximation(omega2 / omega1)
+      if (ratio) {
+        period = (ONE_TURN * ratio.q) / omega1
+      } else if (omega2 > 1e-12) {
+        status = 'no-period'
+      }
+    }
+    if (period === null && status !== 'no-period') status = 'short'
+  }
+
+  if (period === null) {
+    return { value: null, periodS: null, status }
+  }
+  if (status === 'ok' && period > tailWindow + 1e-9) status = 'short'
+  if (status !== 'ok' || duration <= 0 || period <= 0) {
+    return { value: null, periodS: period, status }
+  }
+
+  const start = Math.max(0, duration - period)
+  const steps = Math.max(128, Math.min(4096, Math.ceil(period / Math.max(sim.dt, 1e-6))))
+  let weighted = 0
+  let totalWeight = 0
+  for (let i = 0; i <= steps; i += 1) {
+    const weight = i === 0 || i === steps ? 0.5 : 1
+    weighted += residualAtTime(sim, start + (period * i) / steps) * weight
+    totalWeight += weight
+  }
+  return {
+    value: totalWeight > 0 ? weighted / totalWeight : null,
+    periodS: period,
+    status: 'ok',
+  }
+}
+
 export function indexAtTime(sim: SimulationData, t: number): number {
   return clamp(Math.floor(t / sim.dt + 1e-9), 0, sim.sampleCount - 1)
 }

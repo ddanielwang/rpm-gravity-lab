@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Figures & Reports · RPM Gravity Laboratory</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header class="lab-header">
+    <a class="lab-brand" href="../">
+      <span><b>RPM Gravity Laboratory</b><small data-i18n="header.sub">Measurement · Figures & Reports</small></span>
+    </a>
+    <nav class="lab-nav">
+      <a href="../" data-i18n="nav.home">Home</a>
+      <a href="./" data-i18n="nav.measure">Measurement</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-studio-lang="en" class="is-active">EN</button>
+        <button type="button" data-studio-lang="zh">中文</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="studio-shell">
+    <div class="studio-title">
+      <div>
+        <p class="eyebrow" data-i18n="title.eyebrow">OFFLINE ANALYSIS</p>
+        <h1 data-i18n="title.h1">Figures & reports</h1>
+        <p class="lede" data-i18n="title.lede">Select any recorded session, choose a time range and axis limits, then export journal-ready figures or a complete report package.</p>
+      </div>
+      <div class="title-actions">
+        <label class="button secondary file-button"><span data-i18n="action.import">Import CSV</span><input id="import-file" type="file" accept=".csv,text/csv"></label>
+        <button id="refresh" class="button secondary" type="button" data-i18n="action.refresh">Refresh sessions</button>
+      </div>
+    </div>
+
+    <div id="studio-static-banner" class="studio-static-banner" role="status" hidden>
+      <span data-i18n="static.studioBanner">Static demo preview: custom ranges, CSV import, theory overlays and report generation require the local Python backend. You can switch demo figure types or download the built-in demo assets.</span>
+    </div>
+
+    <div id="progress-wrap" class="progress-wrap" hidden>
+      <div id="progress-track" class="progress-track"><span id="progress-fill"></span></div>
+      <p id="progress-text" class="progress-text" role="status"></p>
+    </div>
+
+    <section class="selection card">
+      <div class="field wide">
+        <label for="session" data-i18n="field.session">Session</label>
+        <select id="session"></select>
+      </div>
+      <div class="field"><label for="start" data-i18n="field.start">Start (s)</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
+      <div class="field"><label for="end" data-i18n="field.end">End (s)</label><input id="end" type="number" min="0" step="0.1" value="60"></div>
+      <div class="field"><label for="origin" data-i18n="field.origin">Cumulative origin</label><select id="origin"><option value="range" data-i18n="origin.range">Selected range</option><option value="session" data-i18n="origin.session">Session start</option></select></div>
+      <div id="session-meta" class="session-meta" data-dynamic></div>
+    </section>
+
+    <div class="studio-grid">
+      <section class="controls card">
+        <div class="card-head"><div><p class="eyebrow" data-i18n="field.figureEyebrow">FIGURE</p><h2 data-i18n="field.configuration">Configuration</h2></div></div>
+        <div class="field wide"><label for="type" data-i18n="field.figure">Figure</label><select id="type"><option value="taSMG" data-i18n="figure.tasm">Cumulative taSMG</option><option value="axes" data-i18n="figure.axes">3-axis acceleration & gyro</option><option value="gvt" data-i18n="figure.gvt">GVT sphere</option></select></div>
+        <div class="field-row">
+          <div class="field"><label for="format" data-i18n="field.format">Format</label><select id="format"><option value="png">PNG</option><option value="svg">SVG</option><option value="pdf">PDF</option></select></div>
+          <div class="field"><label for="dpi" data-i18n="field.dpi">DPI</label><input id="dpi" type="number" min="72" max="1200" step="10" value="300"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="width" data-i18n="field.width">Width (in)</label><input id="width" type="number" min="3" max="20" step="0.1" value="7.2"></div>
+          <div class="field"><label for="height" data-i18n="field.height">Height (in)</label><input id="height" type="number" min="2" max="20" step="0.1" value="4"></div>
+        </div>
+        <div class="field wide"><label for="title" data-i18n="field.title">Title (optional)</label><input id="title" type="text" placeholder="Automatic title" data-i18n-placeholder="placeholder.title"></div>
+        <div class="checks">
+          <label><input id="legend" type="checkbox" checked> <span data-i18n="field.legend">Legend</span></label>
+          <label><input id="grid" type="checkbox" checked> <span data-i18n="field.grid">Grid</span></label>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="background" data-i18n="field.background">Background</label><select id="background"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
+          <div class="field"><label for="lever-arm" data-i18n="field.lever">Lever arm r (m)</label><input id="lever-arm" type="number" min="0" max="10" step="0.01" value="0.10"></div>
+        </div>
+
+        <div class="type-controls" data-for="taSMG">
+          <div class="field-row">
+            <div class="field"><label for="unit" data-i18n="field.unit">taSMG unit</label><select id="unit"><option value="g">g</option><option value="m/s2">m/s²</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="ta-log" data-i18n="field.scale">Scale</label><label class="check-inline"><input id="ta-log" type="checkbox"><span data-i18n="field.log">Logarithmic</span></label></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="ta-ymin" data-i18n="field.yminAuto">Y min (auto)</label><input id="ta-ymin" type="number" step="any"></div>
+            <div class="field"><label for="ta-ymax" data-i18n="field.ymaxAuto">Y max (auto)</label><input id="ta-ymax" type="number" step="any"></div>
+          </div>
+          <div class="curve-row">
+            <label class="check-inline"><input id="curve-actual" type="checkbox" checked><span data-i18n="curve.actual">Measurement</span></label>
+            <label class="check-inline"><input id="curve-theory" type="checkbox"><span data-i18n="curve.theory">Theory</span></label>
+            <label class="button secondary file-button theory-button"><span data-i18n="curve.loadTheory">Load theory CSV</span><input id="theory-file" type="file" accept=".csv,text/csv"></label>
+            <span id="theory-status" class="theory-status" data-dynamic></span>
+          </div>
+          <p class="theory-hint" data-i18n="curve.hint">Theory can be an ideal.csv with ideal_x_model/ideal_y_model/ideal_z_model or a CSV with time and AX/AY/AZ. The reported cumulative taSMG is in g.</p>
+        </div>
+        <div class="type-controls" data-for="axes">
+          <div class="field-row">
+            <div class="field"><label for="accel-unit" data-i18n="field.accelUnit">Acceleration unit</label><select id="accel-unit"><option value="m/s2">m/s²</option><option value="g">g</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="acc-min" data-i18n="field.accMin">Accel Y min</label><input id="acc-min" type="number" step="any"></div>
+            <div class="field"><label for="acc-max" data-i18n="field.accMax">Accel Y max</label><input id="acc-max" type="number" step="any"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="gyro-min" data-i18n="field.gyroMin">Gyro Y min</label><input id="gyro-min" type="number" step="any"></div>
+            <div class="field"><label for="gyro-max" data-i18n="field.gyroMax">Gyro Y max</label><input id="gyro-max" type="number" step="any"></div>
+          </div>
+        </div>
+        <div class="type-controls" data-for="gvt">
+          <div class="field-row">
+            <div class="field"><label for="elev" data-i18n="field.elev">Elevation (°)</label><input id="elev" type="number" step="1" value="22"></div>
+            <div class="field"><label for="azim" data-i18n="field.azim">Azimuth (°)</label><input id="azim" type="number" step="1" value="-62"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="xmin">X min</label><input id="xmin" type="number" step="0.05" value="-1.05"></div>
+            <div class="field"><label for="xmax">X max</label><input id="xmax" type="number" step="0.05" value="1.05"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="ymin">Y min</label><input id="ymin" type="number" step="0.05" value="-1.05"></div>
+            <div class="field"><label for="ymax">Y max</label><input id="ymax" type="number" step="0.05" value="1.05"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="zmin">Z min</label><input id="zmin" type="number" step="0.05" value="-1.05"></div>
+            <div class="field"><label for="zmax">Z max</label><input id="zmax" type="number" step="0.05" value="1.05"></div>
+          </div>
+          <div class="curve-row">
+            <label class="check-inline"><input id="show-start" type="checkbox" checked><span data-i18n="gvt.start">Start marker</span></label>
+            <label class="check-inline"><input id="show-end" type="checkbox" checked><span data-i18n="gvt.end">End marker</span></label>
+          </div>
+          <p class="theory-hint" data-i18n="gvt.hint">Curve is red. Start/end markers follow these switches in the preview, all exports and the report package.</p>
+        </div>
+
+        <div class="action-stack">
+          <button id="generate" class="button primary" type="button" data-i18n="action.generate">Generate preview</button>
+          <button id="download" class="button secondary" type="button" disabled data-i18n="action.download">Download figure</button>
+          <button id="report" class="button secondary" type="button" data-i18n="action.report">Build report package</button>
+          <button id="report-download" class="button secondary" type="button" disabled data-i18n="action.downloadReport">Download report package</button>
+          <p id="status" class="status" role="status" data-dynamic></p>
+        </div>
+      </section>
+
+      <section class="preview card">
+        <div class="card-head"><div><p class="eyebrow" data-i18n="preview.eyebrow">PREVIEW</p><h2 id="preview-title">Cumulative taSMG</h2></div><span id="preview-meta" class="badge" data-dynamic></span></div>
+        <div class="preview-frame" id="preview-frame">
+          <p class="placeholder" data-i18n="preview.placeholder">Choose a session and generate a figure. Figures are rendered at the selected size and DPI; SVG and PDF remain vector.</p>
+        </div>
+        <p class="hint" data-i18n="preview.hint">Cumulative taSMG is the magnitude of the mean body-frame acceleration vector. Selected range restarts at Start; Session start keeps earlier samples in the cumulative mean while plotting only the selected window.</p>
+      </section>
+    </div>
+
+    <section id="metrics-card" class="card metrics-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow" data-i18n="metrics.eyebrow">RANGE METRICS</p>
+          <h2 data-i18n="metrics.title">Residual gravity engine</h2>
+        </div>
+        <div class="metrics-actions">
+          <button id="metrics-refresh" class="button secondary" type="button" data-i18n="metrics.refresh">Refresh metrics</button>
+          <button id="metrics-csv" class="button secondary" type="button" disabled data-i18n="metrics.exportCsv">Metrics CSV</button>
+          <button id="metrics-json" class="button secondary" type="button" disabled data-i18n="metrics.exportJson">Metrics JSON</button>
+        </div>
+      </div>
+      <p class="metrics-copy" data-i18n="metrics.copy">Range metrics use the same RPM engine as Measurement. The selected Start/End and cumulative origin are used; the end window is the final 10 s of the selected range.</p>
+      <div id="metrics-content" class="metrics-content" data-dynamic>
+        <p class="placeholder" data-i18n="metrics.placeholder">Generate a figure or refresh the range metrics to see residual gravity, coverage, gyroscope and centrifugal values.</p>
+      </div>
+      <p id="metrics-status" class="metrics-status" data-dynamic></p>
+    </section>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

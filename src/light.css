@@ -306,3 +306,23 @@ body {
 
 .colorbar-gradient { background: linear-gradient(90deg, #ffe296 0%, #ffcf64 14%, #ffa937 32%, #f46f1e 50%, #d3351e 68%, #961515 84%, #640a0a 95%, #3c0505 100%); }
 .colorbar, .sphere-time-readout { box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+
+
+.info-tip::after {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.recompute-pill {
+  border-color: #f1d3a6;
+  background: #fffaf0;
+  color: var(--amber);
+  backdrop-filter: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.recompute-pill .mini-spinner { border-color: #f1d3a6; border-top-color: var(--amber); }
+.control-divider { background: #ececf0; }
+.tail-metric { border-color: #ececf0; background: #fbfbfd; }
+.tail-head, .tail-status { color: var(--muted); }

@@ -1,0 +1,29 @@
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const dist = join(root, 'dist')
+const site = join(root, 'dist-site')
+
+// Build the Design SPA (Vite base is './', so it works under /design/).
+execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
+  cwd: root,
+  stdio: 'inherit',
+})
+
+rmSync(site, { recursive: true, force: true })
+mkdirSync(site, { recursive: true })
+cpSync(dist, join(site, 'design'), { recursive: true })
+cpSync(join(root, 'measurement', 'web', 'index.html'), join(site, 'index.html'))
+cpSync(join(root, 'measurement', 'web', 'favicon.svg'), join(site, 'favicon.svg'))
+cpSync(join(root, 'measurement', 'web', 'measure'), join(site, 'measure'), { recursive: true })
+
+const required = ['index.html', 'design/index.html', 'measure/index.html', 'measure/studio.html', 'measure/demo-data.js']
+const missing = required.filter((entry) => !existsSync(join(site, entry)))
+if (missing.length) {
+  console.error(`Static site is missing: ${missing.join(', ')}`)
+  process.exit(1)
+}
+console.log(`Built static site at ${site}`)
