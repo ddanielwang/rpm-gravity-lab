@@ -30,7 +30,7 @@ export const DEFAULT_GLOBAL: GlobalConfig = {
   dt: 0.01,
   eccentricityMm: 20,
   neighborhoodDeg: 10,
-  unit: 'deg',
+  unit: 'rpm',
 }
 
 export const INITIAL_CONFIG: ExperimentConfigs = {

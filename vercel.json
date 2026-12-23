@@ -1,5 +1,11 @@
 {
   "buildCommand": "npm run build:site",
   "outputDirectory": "dist-site",
-  "framework": null
+  "framework": null,
+  "functions": {
+    "api/studio_online.py": {
+      "includeFiles": "measurement/trajviz/**",
+      "maxDuration": 60
+    }
+  }
 }

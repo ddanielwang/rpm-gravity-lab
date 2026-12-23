@@ -1,0 +1,3 @@
+# Python dependencies for the Vercel serverless Figures & Reports endpoint.
+numpy>=1.26
+matplotlib>=3.8

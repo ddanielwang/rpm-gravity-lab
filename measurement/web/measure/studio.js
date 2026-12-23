@@ -26,7 +26,6 @@ const STRINGS = {
     'gvt.hint': 'Curve is red. Start/end markers follow these switches in the preview, all exports and the report package.',
     'action.generate': 'Generate preview', 'action.download': 'Download figure',
     'action.report': 'Build report package', 'action.downloadReport': 'Download report package',
-    'preview.demoMeta': 'PNG · demo',
     'preview.eyebrow': 'PREVIEW', 'preview.placeholder': 'Choose a session and generate a figure. Figures are rendered at the selected size and DPI; SVG and PDF remain vector.',
     'preview.hint': 'Cumulative taSMG is the magnitude of the mean body-frame acceleration vector. Selected range restarts at Start; Session start keeps earlier samples in the cumulative mean while plotting only the selected window.',
     'preview.tasm': 'Cumulative taSMG', 'preview.axes': 'Three-axis acceleration and angular rate', 'preview.gvt': 'Gravity vector trajectory',
@@ -50,14 +49,18 @@ const STRINGS = {
     'range.origin': 'Cumulative origin', 'range.lever': 'Lever arm r', 'metrics.cumulativeSection': 'Cumulative taSMG and origin',
     'regime.idle': 'Idle', 'regime.single_axis': 'Single-axis', 'regime.dual_axis': 'Dual-axis', 'regime.three_axis': '3-axis',
     'status.figureReady': 'Figure ready.', 'status.reportReady': 'Report package ready.', 'status.staticDemo': 'Static demo preview — run locally for custom figures, CSV import and report generation.',
-    'static.studioBanner': 'Static demo preview: custom ranges, CSV import, theory overlays and report generation require the local Python backend. You can switch demo figure types or download the built-in demo assets.',
     'status.generating': 'Rendering figure…', 'status.buildingReport': 'Building report package (figures, metrics, HTML)…',
+    'status.onlineImport': 'Import a CSV to generate figures, metrics and report packages online.',
+    'status.onlineImported': 'CSV loaded. Generating the figure…',
     'status.imported': 'CSV imported. Generating figure and report package…',
     'status.theoryLoaded': 'Theory CSV loaded.', 'status.theoryRequired': 'Load a theory CSV first.',
     'status.curveRequired': 'Select Measurement, Theory, or both.', 'status.noSession': 'No sessions found. Import a CSV to start.',
     'status.uploaded': 'Uploaded.', 'toast.refreshed': 'Session list refreshed.',
     'error.figure': 'Figure generation failed.', 'error.report': 'Report package generation failed.',
     'error.start': 'Start must be a non-negative number.', 'error.end': 'End must be greater than Start.',
+    'error.onlineTooLarge': 'This file is larger than the online limit (about 4 MB). Run the local app for larger logs.',
+    'error.onlineUnavailable': 'The online figure service is unavailable. Please try again or run the local app.',
+    'online.studioBanner': 'Online mode: import a CSV to generate figures, range metrics and report packages. Files up to about 4 MB are processed by a serverless Python endpoint.',
   },
   zh: {
     'page.title': '图表与报告 · RPM 重力实验平台',
@@ -84,7 +87,6 @@ const STRINGS = {
     'gvt.hint': '曲线为红色；起点/终点开关在预览、所有导出与报告包中保持一致。',
     'action.generate': '生成预览', 'action.download': '下载图像',
     'action.report': '生成报告包', 'action.downloadReport': '下载报告包',
-    'preview.demoMeta': 'PNG · 演示',
     'preview.eyebrow': '预览', 'preview.placeholder': '选择会话并生成图像。图像按所选尺寸与 DPI 渲染；SVG/PDF 保持矢量。',
     'preview.hint': '累积 taSMG 是体坐标系平均加速度矢量的模长。所选时间段从 Start 重新累计；会话起点会保留之前的样本，但只显示所选窗口。',
     'preview.tasm': '累积 taSMG', 'preview.axes': '三轴加速度与角速度', 'preview.gvt': '重力矢量轨迹',
@@ -108,14 +110,18 @@ const STRINGS = {
     'range.origin': '累积起点', 'range.lever': '力臂半径 r', 'metrics.cumulativeSection': '累积 taSMG 与起点',
     'regime.idle': '静止', 'regime.single_axis': '单轴', 'regime.dual_axis': '双轴', 'regime.three_axis': '三轴',
     'status.figureReady': '图像已生成。', 'status.reportReady': '报告包已生成。', 'status.staticDemo': '静态演示预览 — 自定义图像、CSV 导入和报告生成请在本地运行。',
-    'static.studioBanner': '静态演示预览：自定义时间段、CSV 导入、理论叠加和报告生成需要本地 Python 后端。可切换演示图像类型或下载内置演示资源。',
     'status.generating': '正在渲染图像…', 'status.buildingReport': '正在生成报告包（图像、指标、HTML）…',
+    'status.onlineImport': '导入 CSV 后即可在线生成图像、区间指标和报告包。',
+    'status.onlineImported': 'CSV 已载入，正在生成图像…',
     'status.imported': 'CSV 已导入，正在生成图像与报告包…',
     'status.theoryLoaded': '理论 CSV 已加载。', 'status.theoryRequired': '请先加载理论 CSV。',
     'status.curveRequired': '请选择实测、理论，或两者。', 'status.noSession': '暂无会话，请导入 CSV。',
     'status.uploaded': '已上传。', 'toast.refreshed': '会话列表已刷新。',
     'error.figure': '图像生成失败。', 'error.report': '报告包生成失败。',
     'error.start': '开始时间必须为非负数。', 'error.end': '结束时间必须大于开始时间。',
+    'error.onlineTooLarge': '文件超过在线限制（约 4 MB）。更大的日志请在本地运行应用。',
+    'error.onlineUnavailable': '在线图像服务不可用，请重试或在本地运行应用。',
+    'online.studioBanner': '在线模式：导入 CSV 后可生成图像、区间指标和报告包。约 4 MB 以内的文件由无服务器 Python 接口处理。',
   },
 };
 
@@ -136,8 +142,10 @@ const state = {
   metricsBusy: false,
   metricsSeq: 0,
   metricsStatus: { key: '', vars: {}, text: '', error: false },
-  demoMode: false,
-  demoManifest: null,
+  onlineMode: false,
+  onlineFile: null,
+  onlineSession: null,
+  onlineTheoryFile: null,
 };
 
 function t(key, vars = {}) {
@@ -270,6 +278,7 @@ function startJobProgress(jobId, initialKey) {
   stopJobProgress();
   state.pollJob = jobId;
   setProgress({ key: initialKey, indeterminate: true });
+  if (state.onlineMode) return jobId;
   state.pollTimer = window.setInterval(async () => {
     if (!state.pollJob) return;
     try {
@@ -359,7 +368,6 @@ function previewMeta() {
   const node = $('preview-meta');
   if (!node) return;
   if (!state.previewUrl) { node.textContent = ''; return; }
-  if (state.demoMode) { node.textContent = t('preview.demoMeta'); return; }
   const specFormat = state.previewFormat.toUpperCase();
   node.textContent = `${specFormat} · ${numberOrNull('dpi') ?? 300} DPI`;
 }
@@ -557,15 +565,20 @@ async function loadMetrics({ silent = false } = {}) {
   }
   try {
     const spec = currentSpec($('type').value);
-    const response = await fetch('/api/studio/metrics', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
-    });
-    if (!response.ok) {
-      let message = `HTTP ${response.status}`;
-      try { message = (await response.json()).error || message; } catch (_) {}
-      throw new Error(message);
+    let response;
+    if (state.onlineMode) {
+      response = await onlinePost('metrics', spec);
+    } else {
+      response = await fetch('/api/studio/metrics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
+      });
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try { message = (await response.json()).error || message; } catch (_) {}
+        throw new Error(message);
+      }
     }
     const metrics = await response.json();
     if (seq !== state.metricsSeq) return;
@@ -609,6 +622,7 @@ function currentSpec(type) {
     cumulative_origin: $('origin').value,
     lever_arm: numberOrNull('lever-arm') ?? 0.10,
   };
+  if (state.onlineMode && state.onlineSession) spec.rate_hz = Number(state.onlineSession.rate_hz) || 100;
   if (type === 'taSMG') {
     spec.unit = $('unit').value;
     spec.log = $('ta-log').checked;
@@ -695,6 +709,11 @@ async function refreshSessions(selected = null) {
 }
 
 async function checkTheoryAvailability() {
+  if (state.onlineMode) {
+    state.theoryAvailable = Boolean(state.onlineTheoryFile);
+    renderTheoryUi();
+    return;
+  }
   const session = currentSession();
   state.theoryAvailable = false;
   if (session) {
@@ -721,15 +740,20 @@ async function generate() {
   setStatusKey('status.generating');
   startJobProgress(jobId, 'progress.working');
   try {
-    const response = await fetch('/api/studio/figure', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
-    });
-    if (!response.ok) {
-      let message = `Figure failed (${response.status})`;
-      try { message = (await response.json()).error || message; } catch (_) {}
-      throw new Error(message);
+    let response;
+    if (state.onlineMode) {
+      response = await onlinePost('figure', spec);
+    } else {
+      response = await fetch('/api/studio/figure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
+      });
+      if (!response.ok) {
+        let message = `Figure failed (${response.status})`;
+        try { message = (await response.json()).error || message; } catch (_) {}
+        throw new Error(message);
+      }
     }
     const blob = await response.blob();
     setPreviewBlob(blob, spec.format, spec.background);
@@ -772,15 +796,20 @@ async function buildReport() {
   setStatusKey('status.buildingReport');
   startJobProgress(jobId, 'progress.working');
   try {
-    const response = await fetch('/api/studio/report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
-    });
-    if (!response.ok) {
-      let message = `Report failed (${response.status})`;
-      try { message = (await response.json()).error || message; } catch (_) {}
-      throw new Error(message);
+    let response;
+    if (state.onlineMode) {
+      response = await onlinePost('report', spec);
+    } else {
+      response = await fetch('/api/studio/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, job_id: jobId, ...spec }),
+      });
+      if (!response.ok) {
+        let message = `Report failed (${response.status})`;
+        try { message = (await response.json()).error || message; } catch (_) {}
+        throw new Error(message);
+      }
     }
     const blob = await response.blob();
     if (state.reportUrl) URL.revokeObjectURL(state.reportUrl);
@@ -824,6 +853,10 @@ function uploadWithProgress(url, file, labelKey) {
 }
 
 async function importFile(file) {
+  if (state.onlineMode) {
+    await importOnlineFile(file);
+    return;
+  }
   const query = new URLSearchParams({ filename: file.name });
   setProgress({ key: 'progress.uploading', vars: { name: file.name }, fraction: 0 });
   const payload = await uploadWithProgress(`/api/import?${query}`, file, 'progress.uploading');
@@ -837,6 +870,19 @@ async function importFile(file) {
 
 async function loadTheoryFile(file) {
   if (!file) return;
+  if (state.onlineMode) {
+    if (!state.onlineFile) { setStatusKey('status.noSession', {}, true); return; }
+    if (state.onlineFile.size + file.size > ONLINE_MAX_BYTES) throw new Error(t('error.onlineTooLarge'));
+    state.onlineTheoryFile = file;
+    state.theoryAvailable = true;
+    state.theoryName = file.name || '';
+    state.onlineSession = { ...state.onlineSession, theory: true };
+    $('curve-theory').checked = true;
+    renderTheoryUi();
+    setStatusKey('status.theoryLoaded');
+    await generate();
+    return;
+  }
   const sessionId = $('session').value;
   if (!sessionId) { setStatusKey('status.noSession', {}, true); return; }
   const query = new URLSearchParams({ session_id: sessionId });
@@ -863,74 +909,120 @@ async function probeBackend() {
   }
 }
 
-async function loadDemoPreview(type) {
-  const assets = state.demoManifest?.assets || {};
-  const path = assets[type] || assets.taSMG;
-  if (!path) return;
-  const response = await fetch(path, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Demo asset failed (${response.status})`);
-  setPreviewBlob(await response.blob(), 'png', 'white');
-}
 
-async function loadDemoMetrics() {
-  const path = state.demoManifest?.metrics;
-  if (!path) return;
-  const response = await fetch(path, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Demo metrics failed (${response.status})`);
-  state.metrics = await response.json();
-  setMetricsStatusKey('metrics.ready');
-  renderMetrics();
-}
+const ONLINE_MAX_BYTES = 4 * 1024 * 1024
 
-async function loadDemoReport() {
-  const path = state.demoManifest?.report;
-  if (!path) return;
-  const response = await fetch(path, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Demo report failed (${response.status})`);
-  const blob = await response.blob();
-  if (state.reportUrl) URL.revokeObjectURL(state.reportUrl);
-  state.reportUrl = URL.createObjectURL(blob);
-  $('report-download').disabled = false;
-}
-
-async function setupDemoMode() {
-  state.demoMode = true;
-  setStatusKey('status.staticDemo');
-  if ($('studio-static-banner')) $('studio-static-banner').hidden = false;
-  const manifest = await (await fetch('demo/demo.json', { cache: 'no-store' })).json();
-  state.demoManifest = manifest;
-  const session = manifest.session || { label: 'Built-in demo', duration_s: 20 };
-  state.sessions = [{ id: 'demo', ...session }];
-  state.selectedSessionId = 'demo';
-  state.defaultSessionId = 'demo';
-  $('session').innerHTML = `<option value="demo">${session.label}</option>`;
-  $('session').value = 'demo';
-  $('session').disabled = true;
-  $('start').value = String(manifest.start_s ?? 0);
-  $('end').value = String(manifest.end_s ?? session.duration_s ?? 20);
-  $('origin').value = 'range';
-  $('format').value = 'png';
-  $('background').value = 'white';
-  for (const id of [
-    'import-file', 'refresh', 'start', 'end', 'origin', 'format', 'dpi', 'width', 'height', 'title',
-    'legend', 'grid', 'background', 'lever-arm', 'unit', 'ta-log', 'ta-ymin', 'ta-ymax',
-    'curve-actual', 'curve-theory', 'theory-file', 'accel-unit', 'acc-min', 'acc-max',
-    'gyro-min', 'gyro-max', 'elev', 'azim', 'xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax',
-    'show-start', 'show-end', 'generate', 'report', 'metrics-refresh',
-  ]) {
-    const input = $(id);
-    if (input) {
-      if ('disabled' in input) input.disabled = true;
-      if (input.tagName !== 'INPUT' || input.type !== 'file') input.classList.add('is-demo-disabled');
-    }
+async function onlineInfo(file) {
+  if (file.size > ONLINE_MAX_BYTES) throw new Error(t('error.onlineTooLarge'))
+  const form = new FormData()
+  form.append('csv', file, file.name || 'recording.csv')
+  let response
+  try {
+    response = await fetch('/api/studio_online?action=info', { method: 'POST', body: form, cache: 'no-store' })
+  } catch (_) {
+    throw new Error(t('error.onlineUnavailable'))
   }
-  $('type').disabled = false;
-  const importButton = document.querySelector('.file-button');
-  if (importButton) importButton.classList.add('is-demo-disabled');
-  renderSessionMeta();
-  await loadDemoPreview($('type').value);
-  await loadDemoMetrics();
-  await loadDemoReport();
+  if (!response.ok) {
+    let message = `HTTP ${response.status}`
+    try { message = (await response.json()).error || message } catch (_) {}
+    if (response.status === 404) message = t('error.onlineUnavailable')
+    throw new Error(message)
+  }
+  return response.json()
+}
+
+async function onlinePost(action, spec) {
+  if (!state.onlineFile) throw new Error(t('status.noSession'))
+  const total = state.onlineFile.size + (state.onlineTheoryFile?.size || 0)
+  if (total > ONLINE_MAX_BYTES) throw new Error(t('error.onlineTooLarge'))
+  const form = new FormData()
+  form.append('spec', JSON.stringify(spec))
+  form.append('csv', state.onlineFile, state.onlineFile.name || 'recording.csv')
+  if (state.onlineTheoryFile) form.append('theory', state.onlineTheoryFile, state.onlineTheoryFile.name || 'theory.csv')
+  let response
+  try {
+    response = await fetch(`/api/studio_online?action=${encodeURIComponent(action)}`, { method: 'POST', body: form, cache: 'no-store' })
+  } catch (_) {
+    throw new Error(t('error.onlineUnavailable'))
+  }
+  if (!response.ok) {
+    let message = `HTTP ${response.status}`
+    try { message = (await response.json()).error || message } catch (_) {}
+    if (response.status === 404) message = t('error.onlineUnavailable')
+    throw new Error(message)
+  }
+  return response
+}
+
+function enableOnlineFigureControls() {
+  for (const id of ['start', 'end', 'generate', 'report', 'metrics-refresh', 'theory-file']) {
+    const node = $(id)
+    if (node) node.disabled = false
+  }
+  $('curve-actual').checked = true
+  renderTheoryUi()
+}
+
+async function importOnlineFile(file) {
+  if (!file) return
+  if (file.size > ONLINE_MAX_BYTES) throw new Error(t('error.onlineTooLarge'))
+  state.onlineTheoryFile = null
+  state.theoryAvailable = false
+  state.theoryName = ''
+  renderTheoryUi()
+  setProgress({ key: 'progress.validating', indeterminate: true })
+  const info = await onlineInfo(file)
+  const session = {
+    id: 'online',
+    label: file.name || 'recording.csv',
+    rows: info.rows,
+    valid_frames: info.valid_frames,
+    invalid_frames: info.invalid_frames,
+    rate_hz: info.rate_hz,
+    duration_s: info.duration_s,
+    rel_dir: file.name || 'online',
+  }
+  state.onlineFile = file
+  state.onlineSession = session
+  state.sessions = [session]
+  state.selectedSessionId = 'online'
+  state.defaultSessionId = 'online'
+  $('session').innerHTML = `<option value="online">${session.label}</option>`
+  $('session').value = 'online'
+  $('session').disabled = true
+  syncRangeFromSession()
+  enableOnlineFigureControls()
+  invalidateMetrics()
+  setStatusKey('status.onlineImported')
+  await generate()
+}
+
+async function setupOnlineMode() {
+  state.onlineMode = true
+  state.onlineFile = null
+  state.onlineSession = null
+  state.onlineTheoryFile = null
+  state.theoryAvailable = false
+  state.theoryName = ''
+  state.sessions = []
+  state.selectedSessionId = null
+  state.defaultSessionId = null
+  if ($('studio-online-banner')) $('studio-online-banner').hidden = false
+  setStatusKey('status.onlineImport')
+  $('session').innerHTML = ''
+  $('session').disabled = true
+  $('refresh').hidden = true
+  $('start').value = '0'
+  $('end').value = ''
+  for (const id of ['refresh', 'session', 'start', 'end', 'generate', 'report', 'metrics-refresh', 'theory-file', 'curve-theory']) {
+    const node = $(id)
+    if (node) node.disabled = true
+  }
+  $('report-download').disabled = true
+  clearPreview()
+  invalidateMetrics()
+  renderTheoryUi()
+  renderSessionMeta()
 }
 
 async function boot() {
@@ -938,11 +1030,7 @@ async function boot() {
   applyI18n();
   updateTypeVisibility();
   if (!(await probeBackend())) {
-    try {
-      await setupDemoMode();
-    } catch (err) {
-      setStatusText(err.message || String(err), true);
-    }
+    await setupOnlineMode();
     return;
   }
   const query = new URLSearchParams(location.search);
@@ -983,12 +1071,7 @@ $('session').addEventListener('change', async () => {
   await checkTheoryAvailability();
   updateTypeVisibility();
 });
-$('type').addEventListener('change', () => {
-  updateTypeVisibility();
-  if (state.demoMode) {
-    loadDemoPreview($('type').value).catch((err) => setStatusText(err.message || String(err), true));
-  }
-});
+$('type').addEventListener('change', updateTypeVisibility);
 $('metrics-refresh').addEventListener('click', () => loadMetrics());
 $('metrics-csv').addEventListener('click', exportMetricsCsv);
 $('metrics-json').addEventListener('click', exportMetricsJson);
@@ -1007,6 +1090,7 @@ $('import-file').addEventListener('change', async (event) => {
   try {
     await importFile(file);
   } catch (err) {
+    hideProgress();
     setStatusText(err.message || String(err), true);
   }
 });
@@ -1017,6 +1101,7 @@ $('theory-file').addEventListener('change', async (event) => {
   try {
     await loadTheoryFile(file);
   } catch (err) {
+    hideProgress();
     setStatusText(err.message || String(err), true);
   }
 });

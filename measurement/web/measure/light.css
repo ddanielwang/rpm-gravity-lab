@@ -520,8 +520,13 @@ body {
 .conn-pill.is-demo .conn-dot { border-radius: 2px; transform: rotate(45deg); }
 
 
-.static-demo-banner { margin: 8px 0 2px; padding: 8px 12px; border: 1px solid #e5d4f5; border-radius: 10px; background: #fbf5ff; color: #5b2a7a; font-size: 11px; line-height: 1.45; }
 
 .toast { border-color: var(--line); background: #fff; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
 .toast.is-error { border-color: #f3c2c2; color: #b42318; }
 .drop-flash { border-color: #f1d3a6; background: #fffaf0; color: #6a4b12; box-shadow: 0 8px 24px rgba(0,0,0,.10); }
+
+
+.demo-notice-card { border-color: #c7dcf7; background: #fbfdff; box-shadow: 0 6px 20px rgba(0, 113, 227, 0.08); }
+.demo-notice-card .eyebrow { color: #0b5cad; }
+.demo-notice-card h2 { font-size: 15px; }
+.demo-notice-card .card-note { margin-top: 7px; }

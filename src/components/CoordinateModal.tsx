@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { Icon } from './Icon'
 
-type GuideTab = 'principles' | 'coordinates'
+type GuideTab = 'principles' | 'coordinates' | 'method'
 
 export function CoordinateModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n()
@@ -148,6 +148,18 @@ export function CoordinateModal({ open, onClose }: { open: boolean; onClose: () 
             <Icon name="grid" size={14} />
             {t('guide.tabCoordinates')}
           </button>
+          <button
+            type="button"
+            role="tab"
+            id="guide-tab-method"
+            aria-selected={activeTab === 'method'}
+            aria-controls="guide-panel-method"
+            className={`guide-tab ${activeTab === 'method' ? 'active' : ''}`}
+            onClick={() => setActiveTab('method')}
+          >
+            <Icon name="info" size={14} />
+            {t('guide.tabMethod')}
+          </button>
         </div>
 
         <div className="modal-body guide-body">
@@ -181,7 +193,7 @@ export function CoordinateModal({ open, onClose }: { open: boolean; onClose: () 
                 ))}
               </div>
             </div>
-          ) : (
+          ) : activeTab === 'coordinates' ? (
             <div
               id="guide-panel-coordinates"
               role="tabpanel"
@@ -195,6 +207,21 @@ export function CoordinateModal({ open, onClose }: { open: boolean; onClose: () 
                   {section.formula ? <code className="formula">{section.formula}</code> : null}
                 </section>
               ))}
+            </div>
+          ) : (
+            <div
+              id="guide-panel-method"
+              role="tabpanel"
+              aria-labelledby="guide-tab-method"
+            >
+              <p className="guide-intro">{t('analysis.methodSub')}</p>
+              <div className="principle-grid">
+                <section className="principle-card">
+                  <h3>{t('analysis.methodToggle')}</h3>
+                  <p className="method-body">{t('analysis.methodBody')}</p>
+                  <p className="method-body">{t('analysis.methodBody2')}</p>
+                </section>
+              </div>
             </div>
           )}
         </div>

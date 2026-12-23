@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useI18n } from '../i18n'
 import {
   centrifugalForDual,
@@ -7,10 +7,10 @@ import {
   tailResidualMean,
   type SimulationData,
 } from '../physics/simulation'
-import { buildWarnings, getVerdict, localizeWarning } from '../warnings'
+import { getVerdict } from '../warnings'
 import type { DualConfig, GlobalConfig, LiveStats, SingleConfig } from '../types'
 import { Icon } from './Icon'
-import { Badge, Collapsible, InfoTip } from './ui'
+import { Badge, InfoTip } from './ui'
 import { ResidualChart } from './ResidualChart'
 
 interface AnalysisPanelProps {
@@ -39,8 +39,6 @@ export function AnalysisPanel({
   onOpenReport,
 }: AnalysisPanelProps) {
   const { t, num } = useI18n()
-  const [showAllWarnings, setShowAllWarnings] = useState(false)
-
   // At the exact end of the run, source live cells from the final precomputed
   // statistics. This removes a one-refresh lag between the timeline and table.
   const endEpsilon = Math.max(1e-6, Math.max(single.dt, dual.dt) * 0.5)
@@ -78,15 +76,6 @@ export function AnalysisPanel({
         ? t('analysis.samplingCoarse')
         : t('analysis.samplingFine')
 
-  const rawWarnings = useMemo(
-    () => buildWarnings(single, dual, { global, single: singleConfig, dual: dualConfig }),
-    [single, dual, global, singleConfig, dualConfig],
-  )
-  const warnings = useMemo(
-    () => rawWarnings.map((warning) => localizeWarning(warning, t, num)),
-    [rawWarnings, t, num],
-  )
-
   const coverageGain = dual.finalStats.coverage - single.finalStats.coverage
   const verdict = getVerdict(dual.finalStats.coverage, dual.finalResidual)
   const verdictLabel =
@@ -105,15 +94,6 @@ export function AnalysisPanel({
     coverageGain > 0.05
       ? t('analysis.verdictGain', { value: num(coverageGain, 1) })
       : t('analysis.verdictNoGain')
-  const visibleWarnings = showAllWarnings ? warnings : warnings.slice(0, 5)
-  const criticalCount = warnings.filter((warning) => warning.severity === 'critical').length
-
-  const severityIcon = (severity: string) => {
-    if (severity === 'critical' || severity === 'warning') return 'alert' as const
-    if (severity === 'good') return 'check' as const
-    return 'info' as const
-  }
-
   const finalValue = (value: string) => (
     <span className="metric-final">
       {t('common.final')} {value}
@@ -127,10 +107,8 @@ export function AnalysisPanel({
           <div className="eyebrow">{t('analysis.panelSub')}</div>
           <h2 className="panel-title">{t('analysis.panelTitle')}</h2>
         </div>
-        <Badge tone={criticalCount > 0 ? 'red' : 'green'} dot>
-          {criticalCount > 0
-            ? t('analysis.criticalCount', { value: criticalCount })
-            : t('analysis.liveDot')}
+        <Badge tone="green" dot>
+          {t('analysis.liveDot')}
         </Badge>
       </div>
 
@@ -266,9 +244,9 @@ export function AnalysisPanel({
             </div>
             <div className="tail-values">
               <span className="single-dot" />
-              <strong>{singleTail.value === null ? '—' : `${num(singleTail.value * 1000, 2)} mg`}</strong>
+              <strong>{singleTail.value === null ? '—' : `${num(singleTail.value, 5)} g`}</strong>
               <span className="dual-dot" />
-              <strong>{dualTail.value === null ? '—' : `${num(dualTail.value * 1000, 2)} mg`}</strong>
+              <strong>{dualTail.value === null ? '—' : `${num(dualTail.value, 5)} g`}</strong>
             </div>
             <span className="tail-status">{tailStatus}</span>
           </div>
@@ -348,50 +326,6 @@ export function AnalysisPanel({
             </div>
           ) : null}
         </section>
-
-        <Collapsible
-          title={t('analysis.warnings')}
-          subtitle={`${t('analysis.warningsSub')} · ${t('analysis.warningCount', { value: warnings.length })}`}
-          defaultOpen
-          icon="alert"
-        >
-          <div className="warning-list">
-            {visibleWarnings.map((warning, index) => (
-              <div
-                key={`${warning.title}-${index}`}
-                className={`warning-item severity-${warning.severity}`}
-              >
-                <span className="warning-icon">
-                  <Icon name={severityIcon(warning.severity)} size={15} />
-                </span>
-                <div>
-                  <strong>{warning.title}</strong>
-                  <p>{warning.detail}</p>
-                </div>
-              </div>
-            ))}
-            {warnings.length === 0 ? <p className="empty-note">{t('analysis.noWarnings')}</p> : null}
-            {warnings.length > 5 ? (
-              <button
-                type="button"
-                className="show-more"
-                onClick={() => setShowAllWarnings((value) => !value)}
-              >
-                {showAllWarnings ? t('common.readLess') : `${t('common.readMore')} (+${warnings.length - 5})`}
-                <Icon name="chevron" size={13} className={showAllWarnings ? 'flip' : ''} />
-              </button>
-            ) : null}
-          </div>
-        </Collapsible>
-
-        <Collapsible
-          title={t('analysis.methodToggle')}
-          subtitle={t('analysis.methodSub')}
-          icon="info"
-        >
-          <p className="method-body">{t('analysis.methodBody')}</p>
-          <p className="method-body">{t('analysis.methodBody2')}</p>
-        </Collapsible>
 
         <section className="export-card report-card">
           <div className="export-head">

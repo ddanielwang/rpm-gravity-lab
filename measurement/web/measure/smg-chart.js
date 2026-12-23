@@ -146,7 +146,7 @@ export class CumulativeSmgChart {
     const dpr = this.dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const pad = { left: 55, right: 18, top: 18, bottom: 38 };
+    const pad = { left: 62, right: 18, top: 18, bottom: 38 };
     const left = pad.left;
     const right = W - pad.right;
     const top = pad.top;
@@ -302,7 +302,7 @@ export class CumulativeSmgChart {
     ctx.translate(15, (top + bottom) / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
+    ctx.textBaseline = 'middle';
     ctx.fillText(t('smg.axisY'), 0, 0);
     ctx.restore();
 

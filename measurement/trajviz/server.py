@@ -626,8 +626,8 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self._error_json(400, "speed must be a number")
             return
-        if not (0.1 <= speed <= 10.0):
-            self._error_json(400, "speed must be between 0.1 and 10")
+        if not (0.1 <= speed <= 100.0):
+            self._error_json(400, "speed must be between 0.1 and 100")
             return
         try:
             start_s = max(0.0, float((query.get("start_s") or ["0"])[0]))

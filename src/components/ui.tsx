@@ -6,14 +6,66 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon, type IconName } from './Icon'
 import { useI18n } from '../i18n'
 
 export function InfoTip({ text }: { text: string }) {
+  const triggerRef = useRef<HTMLSpanElement | null>(null)
+  const id = useId().replace(/:/g, '')
+  const [tip, setTip] = useState<{ left: number; top: number; placement: 'top' | 'bottom' } | null>(null)
+
+  const show = () => {
+    const rect = triggerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const half = 118
+    const left = Math.min(window.innerWidth - half - 8, Math.max(half + 8, rect.left + rect.width / 2))
+    const placement = rect.top > 150 ? 'top' : 'bottom'
+    setTip({ left, top: placement === 'top' ? rect.top - 8 : rect.bottom + 8, placement })
+  }
+  const hide = () => setTip(null)
+
+  useEffect(() => {
+    if (!tip) return
+    const close = () => setTip(null)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [tip])
+
   return (
-    <span className="info-tip" data-tip={text} aria-label={text} role="img">
-      i
-    </span>
+    <>
+      <span
+        ref={triggerRef}
+        className="info-tip"
+        aria-label={text}
+        aria-describedby={tip ? `info-tip-${id}` : undefined}
+        role="img"
+        tabIndex={0}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+      >
+        i
+      </span>
+      {tip
+        ? createPortal(
+            <span
+              id={`info-tip-${id}`}
+              className={`info-tip-tooltip placement-${tip.placement}`}
+              style={{ left: tip.left, top: tip.top }}
+              role="tooltip"
+            >
+              {text}
+            </span>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }
 

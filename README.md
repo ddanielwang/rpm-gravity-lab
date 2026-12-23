@@ -1,8 +1,8 @@
 # RPM Gravity Laboratory
 
-**English:** RPM Gravity Laboratory is a bilingual, local-first platform for Random Positioning Machine (RPM) protocol design and inertial measurement. It contains four connected surfaces: a **Home** launcher, the **Design** pre-flight simulator, **Measurement** (live BLE / CSV replay / built-in Demo), and **Figures & Reports**. The online Vercel deployment is a static demo; the complete live-BLE, generic CSV-import and publication-figure pipeline runs locally with the included Python backend.
+**English:** RPM Gravity Laboratory is a bilingual, local-first platform for Random Positioning Machine (RPM) protocol design and inertial measurement. It contains four connected surfaces: a **Home** launcher, the **Design** pre-flight simulator, **Measurement** (live BLE / CSV replay / built-in Demo), and **Figures & Reports**. In the online Vercel deployment, Measurement runs a built-in recorded Demo while Figures & Reports keeps a real CSV import path through a serverless Python endpoint; the complete live-BLE and Measurement CSV-replay/import pipeline runs locally with the included Python backend.
 
-**中文：** RPM 重力实验平台是面向随机定位机（RPM）协议设计与惯性测量的中英双语本地优先平台。它包含四个相互连接的页面：**Home** 启动页、**Design** 实验前预演、**Measurement**（实时 BLE / CSV 回放 / 内置演示）以及 **Figures & Reports**。Vercel 线上部署是静态演示；完整的实时 BLE、通用 CSV 导入和发表图像流程使用随附的 Python 后端在本地运行。
+**中文：** RPM 重力实验平台是面向随机定位机（RPM）协议设计与惯性测量的中英双语本地优先平台。它包含四个相互连接的页面：**Home** 启动页、**Design** 实验前预演、**Measurement**（实时 BLE / CSV 回放 / 内置演示）以及 **Figures & Reports**。Vercel 线上部署中，Measurement 提供内置录制演示，Figures & Reports 通过无服务器 Python 接口保留真实的 CSV 导入能力；完整的实时 BLE 与 Measurement 的 CSV 回放/导入流程使用随附的 Python 后端在本地运行。
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
@@ -12,7 +12,7 @@
 
 **Repository:** [https://github.com/ddanielwang/rpm-gravity-lab](https://github.com/ddanielwang/rpm-gravity-lab)  
 **Clone:** `git clone https://github.com/ddanielwang/rpm-gravity-lab.git`  
-**Runtime:** static SPA on Vercel; Python 3.11+ + BLE local backend for live acquisition, CSV import and publication figures  
+**Runtime:** static SPA + a serverless Python endpoint for online Figures & Reports on Vercel; Python 3.11+ + BLE local backend for live acquisition and full Measurement replay/import  
 **License:** MIT © 2026 Duaner Daniel Wang / ddanielwang
 
 | Unified Home | Measurement · Demo / live |
@@ -32,7 +32,7 @@
 ## Contents / 目录
 
 1. [Platform overview / 平台概览](#platform)
-2. [Online Vercel demo vs local full app / 线上演示与本地完整版](#modes)
+2. [Online Vercel mode vs local full app / 线上模式与本地完整版](#modes)
 3. [Quick start / 快速开始](#quick-start)
 4. [Measurement / 测量](#measurement)
 5. [Figures & Reports / 图表与报告](#studio)
@@ -55,11 +55,11 @@
 | Route | Module | What it does |
 | --- | --- | --- |
 | `/` | Home | Unified entry point; links to Design and Measurement |
-| `/design/` | Design (Preflight) | SO(3) single/dual-axis RPM simulation, dwell heat, residual convergence, warnings, strategy report, Figure Lab and theory CSV export |
+| `/design/` | Design (Preflight) | SO(3) single/dual-axis RPM simulation, dwell heat, residual convergence and tail-cycle mean, strategy report, Figure Lab and theory CSV export |
 | `/measure/` | Measurement | Live BLE for the compatible im600, CSV replay, built-in Demo, cumulative taSMG, GVT sphere, spatial view, residual-gravity engine and selectable-range metrics |
-| `/measure/studio.html` | Figures & Reports | Custom-range taSMG, 3-axis, GVT, theory overlays, range metrics, standalone exports and report packages |
+| `/measure/studio.html` | Figures & Reports | Custom-range taSMG, 3-axis, GVT, theory overlays and report packages; online CSV import uses the serverless endpoint |
 
-All four surfaces use the same light, text-first visual language. The Design source is a React/Three.js SPA. Measurement and Figures & Reports use vanilla browser code with a Python stdlib + BLE server; no npm/CDN dependency is required by those pages.
+All four surfaces use the same light, text-first visual language. The Design source is a React/Three.js SPA. Measurement and Figures & Reports use vanilla browser code; locally they use a Python stdlib + BLE server, while Vercel runs a stateless Python function for online Figures & Reports. No npm/CDN dependency is required by those pages.
 
 **中文**
 
@@ -70,30 +70,30 @@ All four surfaces use the same light, text-first visual language. The Design sou
 | `/measure/` | Measurement | 兼容 im600 的实时 BLE、CSV 回放、内置演示、累积 taSMG、GVT 球体、空间视图、残余重力引擎与可选时间段指标 |
 | `/measure/studio.html` | Figures & Reports | 自定义时间段 taSMG、三轴、GVT、理论叠加、区间指标、单独导出与报告包 |
 
-四个页面使用统一的浅色、文字优先视觉语言。Design 是 React/Three.js 单页应用；Measurement 与 Figures & Reports 使用原生浏览器代码和 Python 标准库 + BLE 服务器；这两个页面不依赖 npm/CDN。
+四个页面使用统一的浅色、文字优先视觉语言。Design 是 React/Three.js 单页应用；Measurement 与 Figures & Reports 使用原生浏览器代码；本地运行时使用 Python 标准库 + BLE 服务器，Vercel 上 Figures & Reports 使用无状态 Python 函数。这两个页面不依赖 npm/CDN。
 
 ---
 
 <a id="modes"></a>
-## 2. Online Vercel demo vs local full app / 线上演示与本地完整版
+## 2. Online Vercel mode vs local full app / 线上模式与本地完整版
 
 **English**
 
 The repository supports two build targets:
 
-- **Static site (`npm run build:site`)** — the target deployed by Vercel. It contains Home, Design, Measurement and Figures & Reports. There is no Python backend on Vercel, so Measurement starts automatically in **Demo** with a recorded RPM segment, and Figures & Reports opens a static demo preview with pre-generated figures, range metrics and a report package. Live BLE, CSV replay/import, theory uploads, custom publication figures and report generation are intentionally disabled online with clear messages.
+- **Static site (`npm run build:site`)** — the target deployed by Vercel. It contains Home, Design, Measurement and Figures & Reports. There is no persistent local Python server on Vercel, so Measurement starts automatically in **Demo** with a recorded RPM segment. Figures & Reports remains a real workbench: it imports a CSV (and optional theory CSV) in the browser and sends it to the stateless `/api/studio_online` Python function for figures, range metrics and report packages. Files up to about 4 MB work online; larger logs, live BLE, Measurement CSV replay/import and Measurement recording remain local. The serverless function is configured in `vercel.json` and uses the same `trajviz/studio.py` code as the local app.
 - **Local full site (`npm run build:local`)** — builds Design into `measurement/web/design/` and then runs the included Python server. This keeps the complete localhost functionality: im600 BLE, CSV replay and generic CSV import, custom ranges, Matplotlib figures and ZIP reports.
 
-The static site detects the absence of `/api/health` and switches to Demo automatically. A visible banner explains which features require the local backend. There are no fake API calls or unhandled errors in the online demo.
+The static site detects the absence of `/api/health` and switches Measurement to Demo; Figures & Reports switches to its online CSV workflow. A visible sidebar card in Measurement and a banner in Figures & Reports explain the boundary. There are no fake API calls or unhandled errors in the online mode.
 
 **中文**
 
 本仓库支持两种构建目标：
 
-- **静态站点（`npm run build:site`）** — Vercel 使用此目标。包含 Home、Design、Measurement 与 Figures & Reports。Vercel 不运行 Python 后端，因此 Measurement 会自动进入**演示**模式并播放一段已录制的 RPM 数据；Figures & Reports 会打开静态演示预览，提供预生成的图像、区间指标和报告包。实时 BLE、CSV 回放/导入、理论上传、自定义发表图像及报告生成在线上会被明确禁用并提示原因。
+- **静态站点（`npm run build:site`）** — Vercel 使用此目标。包含 Home、Design、Measurement 与 Figures & Reports。Vercel 不运行持久的本地 Python 服务器，因此 Measurement 会自动进入**演示**模式并播放一段已录制的 RPM 数据。Figures & Reports 仍是真实工作台：浏览器导入 CSV（及可选理论 CSV），由无状态的 `/api/studio_online` Python 函数生成图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志、实时 BLE、Measurement 的 CSV 回放/导入与记录仍保留在本地。`vercel.json` 配置该无服务器函数，并复用与本地相同的 `trajviz/studio.py` 代码。
 - **本地完整站点（`npm run build:local`）** — 将 Design 构建到 `measurement/web/design/`，然后运行随附的 Python 服务器。localhost 的完整功能保持不变：im600 BLE、CSV 回放与通用 CSV 导入、自定义时间段、Matplotlib 图像与 ZIP 报告。
 
-静态站点会检测 `/api/health` 是否存在并自动切换到演示模式；页面顶部会提示哪些功能需要本地后端。线上演示不会产生虚假 API 调用或未处理错误。
+静态站点会检测 `/api/health` 是否存在，Measurement 自动切换到演示，Figures & Reports 切换到在线 CSV 流程。Measurement 右侧边栏卡片和 Figures & Reports 横幅会说明边界。线上模式不会产生虚假 API 调用或未处理错误。
 
 ---
 
@@ -128,7 +128,7 @@ npm run build:site
 npx serve dist-site
 ```
 
-The output is `dist-site/`: `index.html` (Home), `design/`, `measure/` and `measure/studio.html`. The online copy is a static demo and needs no Python runtime.
+The output is `dist-site/`: `index.html` (Home), `design/`, `measure/` and `measure/studio.html`. On Vercel, Measurement is the built-in Demo and Figures & Reports calls the Python serverless function configured in `vercel.json`; Measurement live/replay remains local.
 
 **中文**
 
@@ -158,7 +158,7 @@ npm run build:site
 npx serve dist-site
 ```
 
-输出为 `dist-site/`：`index.html`（Home）、`design/`、`measure/` 与 `measure/studio.html`。线上版本是静态演示，不需要 Python 运行时。
+输出为 `dist-site/`：`index.html`（Home）、`design/`、`measure/` 与 `measure/studio.html`。在 Vercel 上，Measurement 使用内置演示，Figures & Reports 调用 `vercel.json` 配置的 Python 无服务器函数；Measurement 的实时/回放功能保留在本地。
 
 ---
 
@@ -171,13 +171,13 @@ The Measurement page selects **Live**, **Replay**, or **Demo** and supports **Sp
 
 - **Demo** — a built-in 20 s recorded RPM segment loops automatically. It uses the real pipeline’s precomputed frames and snapshots, so the trajectory, taSMG, telemetry, residual-gravity engine and RPM sphere move without BLE or a local backend. The demo is available locally too.
 - **Live BLE** — only the compatible im600-V3.13 firmware/hardware is supported. This is not a generic third-party BLE driver. If BLE is unavailable, the page says so and offers Replay when sessions exist or Demo. Other sensors should use the local CSV import path.
-- **Replay** — the progress bar is draggable. Seeking re-prerolls the pipeline to preserve cumulative metrics; speed is a free numeric field (0.1–10×) and speed changes keep the current position.
+- **Replay** — the progress bar is draggable. Seeking re-prerolls the pipeline to preserve cumulative metrics, but keeps the previous frame/visual and shows the requested target while the server catches up instead of restarting at zero; speed is a free numeric field (0.1–100×) and speed changes keep the current position.
 - **Telemetry window** — the Window control is a custom numeric input, default 60 s (white field, black text), replacing the old 10/30/60 s buttons.
 - **Spatial view** — includes the square world-axis gizmo with a light gray background.
 - **RPM view** — body-fixed specific-force sphere with red GVT trail, dwell heat, optional white/transparent background, residual-gravity engine, coverage, gyro statistics and quality panel. Current-vector highlight, residual arrow and sensor ball are removed; residual values remain numeric.
 - **Range analysis** — directly under the Residual gravity engine, select Start/End, use Full session / Last 10 min / Last 10 s, and compute the same RpmEngine metrics for that interval, its final 10 s window and its end instant. Export metrics as CSV or JSON. This is available for local replay/imported sessions.
 - **Recording** — canonical CSV writing through the File System Access API, with download fallback. Import uses real upload bytes and server stages; no fake percentage.
-- **Import CSV** — local-only. Generic column mapping is the intended external-sensor path (see [CSV compatibility](#csv)). Online, the button explains that the local backend is required and Demo remains available.
+- **Import CSV** — local-only on Measurement. Generic column mapping is the intended external-sensor path (see [CSV compatibility](#csv)). Online, Measurement uses Demo; Figures & Reports has its own online CSV import.
 
 **中文**
 
@@ -185,13 +185,13 @@ Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 **Spatia
 
 - **Demo（演示）** — 内置 20 s 已录制 RPM 片段自动循环播放。它使用真实管线预计算的帧与快照，因此轨迹、taSMG、遥测、残余重力引擎和 RPM 球体无需 BLE 或本地后端即可动态显示；本地也可使用演示。
 - **Live BLE（实时）** — 仅支持兼容的 im600-V3.13 固件/硬件，不是通用第三方 BLE 驱动。BLE 不可用时会明确提示，并在有会话时提供回放或演示；其他传感器请使用本地 CSV 导入。
-- **Replay（回放）** — 进度条可拖动；跳转会预跑流水线以保留累计指标。倍速为自由数值输入框（0.1–10×），改变倍速时保留当前位置。
+- **Replay（回放）** — 进度条可拖动；跳转会预跑流水线以保留累计指标，但会保留上一帧画面并显示目标位置，服务器追上时不会回到开头重新加载；倍速为自由数值输入框（0.1–100×），改变倍速时保留当前位置。
 - **Telemetry 窗口** — Window 改为自定义数值输入框，默认 60 s（白底黑字），取代原来的 10/30/60 s 按钮。
 - **Spatial 视图** — 包含方形、浅灰色底的世界坐标轴方向指示器。
 - **RPM 视图** — 机体系比力球，带红色 GVT 轨迹、停留热力、可选白色/透明背景、残余重力引擎、覆盖率、角速度统计与质量面板。当前矢量高亮、残余箭头与传感器小球已移除；残余重力保留数值显示。
 - **Range analysis（区间分析）** — 位于残余重力引擎正下方，可选择 Start/End，使用 Full session / Last 10 min / Last 10 s，用同一 RpmEngine 计算该区间、其末尾 10 s 窗口及末端瞬时值；可导出 CSV/JSON。此功能适用于本地回放/导入会话。
 - **Recording（记录）** — 通过 File System Access API 写入规范 CSV，不支持时回退下载。导入使用真实上传字节与服务端阶段，不伪造百分比。
-- **Import CSV（导入）** — 仅限本地。通用列映射是外部传感器的主要接入方式（见 [CSV 兼容](#csv)）。在线上，按钮会提示需要本地后端并保留演示模式。
+- **Import CSV（导入）** — Measurement 仅限本地。通用列映射是外部传感器的主要接入方式（见 [CSV 兼容](#csv)）。线上 Measurement 使用演示；Figures & Reports 提供独立的在线 CSV 导入。
 
 ---
 
@@ -204,7 +204,7 @@ Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 **Spatia
 
 - Full local mode: select any recorded/imported session, custom Start/End, cumulative origin, units and limits; render cumulative taSMG (linear/log), 3-axis acceleration/gyro, and GVT; overlay a theory CSV; choose Measurement/Theory/Both; select white/transparent background; toggle GVT start/end markers; export standalone PNG/SVG/PDF images and a ZIP report containing four figures, `summary.csv`, `summary.json`, `range-metrics.csv`, `range-metrics.json`, `report.md` and `report.html`.
 - The same RpmEngine metrics as Measurement can be refreshed independently and exported as CSV or JSON. The report package includes the selected-range engine metrics.
-- Online static mode: the page detects the missing backend and shows a static demo with pre-generated figures, the range-metrics panel and downloadable demo assets. Custom ranges, CSV imports, theory uploads and report generation are disabled with an explicit banner and status.
+- Online mode: the page imports a measurement CSV (and optional theory CSV) in the browser and calls the stateless serverless endpoint for custom figures, range metrics and report packages. Files up to about 4 MB work online; larger logs and Measurement live/replay functionality stay local. Imported CSVs can be used with custom ranges, all figure types, theory overlays and downloads.
 - Imported sessions can still trigger the automatic figure + report + metrics flow when the local backend is running.
 
 **中文**
@@ -213,7 +213,7 @@ Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 **Spatia
 
 - 本地完整模式：选择任意已记录/导入会话、自定义 Start/End、累积起点、单位与范围；渲染累积 taSMG（线性/对数）、三轴加速度/角速度和 GVT；叠加理论 CSV；选择实测/理论/两者；选择白色或透明背景；切换 GVT 起止端点；导出单独 PNG/SVG/PDF 图像和 ZIP 报告包，内含四张图、`summary.csv`、`summary.json`、`range-metrics.csv`、`range-metrics.json`、`report.md` 与 `report.html`。
 - 与 Measurement 相同的 RpmEngine 指标可独立刷新，并导出 CSV 或 JSON；报告包包含所选时间段的引擎指标。
-- 线上静态模式：页面检测到缺少后端后显示静态演示，含预生成图像、区间指标面板和可下载的演示资源。自定义时间段、CSV 导入、理论上传和报告生成会被明确禁用并提示。
+- 线上模式：浏览器导入测量 CSV（及可选理论 CSV），由无状态无服务器接口生成自定义图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志与 Measurement 的实时/回放功能保留在本地。导入的 CSV 支持自定义时间段、所有图像类型、理论叠加与下载。
 - 本地后端运行时，导入会话仍可自动触发图像、报告与指标的生成流程。
 
 ---
@@ -250,7 +250,7 @@ Design 模块是纯浏览器的 SO(3) RPM 实验前预演器。完整源码、�
 
 **English**
 
-Generic CSV import with column mapping is the recommended way to use non-im600 sensors. It runs in the local Python backend. The online static site cannot import CSVs; it explains this and keeps the Demo available.
+Generic CSV import with column mapping is the recommended way to use non-im600 sensors. Measurement imports in the local Python backend. Figures & Reports additionally supports online CSV import through the serverless endpoint (about 4 MB); larger logs and Measurement replay/import stay local.
 
 The canonical schema is the imu_ble logger schema (`AX/AY/AZ`, `gX/gY/gZ`, `t_mono_s`, `ctl_hex`, `q_w..q_z`, …). The importer maps common external names and preserves the original columns:
 
@@ -265,11 +265,11 @@ The canonical schema is the imu_ble logger schema (`AX/AY/AZ`, `gX/gY/gZ`, `t_mo
 | `frame_idx` | `packet_index` |
 | `host_iso` | `host_utc` |
 
-External users should not expect arbitrary BLE sensors to connect to Live BLE. The compatible live device is the im600-V3.13; otherwise use CSV locally or the built-in Demo.
+External users should not expect arbitrary BLE sensors to connect to Live BLE. The compatible live device is the im600-V3.13; otherwise use local Measurement CSV, online Figures & Reports CSV, or the built-in Demo.
 
 **中文**
 
-通用 CSV 导入与列映射是使用非 im600 传感器的推荐方式，运行于本地 Python 后端。线上静态站点无法导入 CSV；页面会说明原因并保留演示模式。
+通用 CSV 导入与列映射是使用非 im600 传感器的推荐方式。Measurement 在本地 Python 后端导入；Figures & Reports 还支持通过无服务器接口在线导入 CSV（约 4 MB）；更大的日志与 Measurement 回放/导入保留在本地。
 
 规范表结构为 imu_ble 记录格式（`AX/AY/AZ`、`gX/gY/gZ`、`t_mono_s`、`ctl_hex`、`q_w..q_z` 等）。导入器映射常见外部列名并保留原始列：
 
@@ -284,7 +284,7 @@ External users should not expect arbitrary BLE sensors to connect to Live BLE. T
 | `frame_idx` | `packet_index` |
 | `host_iso` | `host_utc` |
 
-不应期望任意 BLE 传感器都能连接 Live BLE。兼容的实时设备是 im600-V3.13；其他传感器请在本地使用 CSV，或使用内置演示。
+不应期望任意 BLE 传感器都能连接 Live BLE。兼容的实时设备是 im600-V3.13；其他传感器可使用本地 Measurement CSV、在线 Figures & Reports CSV 或内置演示。
 
 ---
 
@@ -295,15 +295,13 @@ External users should not expect arbitrary BLE sensors to connect to Live BLE. T
 
 - Measurement Demo is a 20 s excerpt from a recorded RPM rotation run. Frames, pipeline snapshots, quality counters, residual metrics and GVT data were generated by the real Python pipeline and stored in `measurement/web/measure/demo-data.js`. The browser plays them at their original relative timing and loops; no physics is reimplemented in JavaScript.
 - The auto-selection rule is: fetch `/api/health`; if there is no JSON health response, no BLE/backend is available and Demo starts automatically. Otherwise the local full app starts in its normal Live/Replay workflow. Demo is always available from the source selector.
-- Figures & Reports static demo uses pre-generated images, `metrics.json` and `report.zip` under `measurement/web/measure/demo/`. It is a preview of the local full workbench, not a replacement for its custom-range computation.
-- The static demo banner and source labels make the local-only features explicit: Live BLE hardware compatibility, CSV import/replay, theory uploads, custom publication figures and report generation.
+- The Measurement sidebar notice and source labels make the local-only Measurement features explicit: Live BLE hardware compatibility and Measurement CSV replay/import. Figures & Reports has its own online CSV workflow.
 
 **中文**
 
 - Measurement 演示是已录制 RPM 旋转运行的一段 20 s 节选。帧、管线快照、质量计数、残余指标与 GVT 数据均由真实 Python 管线生成，存于 `measurement/web/measure/demo-data.js`；浏览器按原始相对时间播放并循环，没有在 JavaScript 中重写物理。
 - 自动选择规则：请求 `/api/health`；若没有 JSON 健康响应，则没有 BLE/后端，自动进入演示。否则本地完整应用按正常 Live/Replay 流程启动。也可随时从来源选择器手动进入演示。
-- Figures & Reports 静态演示使用 `measurement/web/measure/demo/` 下的预生成图像、`metrics.json` 与 `report.zip`。它只是本地完整工作台的预览，不替代自定义时间段计算。
-- 静态演示横幅与来源标签明确标出仅限本地的功能：实时 BLE 硬件兼容性、CSV 导入/回放、理论上载、自定义发表图像与报告生成。
+- Measurement 右侧边栏提示与来源标签明确标出仅限 Measurement 本地的功能：实时 BLE 硬件兼容性与 CSV 回放/导入。Figures & Reports 有独立的在线 CSV 流程。
 
 ---
 
@@ -318,10 +316,13 @@ rpm-gravity-lab/
 ├── docs/                    Design screenshots and measurement screenshots
 ├── measurement/
 │   ├── web/                 Home, Measurement and Figures & Reports static pages
-│   │   └── measure/         app.js, scene.js, charts, studio, demo-data.js, demo/
+│   │   └── measure/         app.js, scene.js, charts, studio, demo-data.js
 │   ├── trajviz/             Python backend: BLE, replay, pipeline, RpmEngine, studio
 │   ├── tests/
 │   └── requirements.txt
+├── api/
+│   └── studio_online.py     Stateless online Figures & Reports endpoint
+├── requirements.txt         Python deps for the Vercel studio function
 ├── scripts/
 │   ├── build-site.mjs       Whole-site static build for Vercel
 │   └── build-local.mjs      Build Design into measurement/web/design for localhost
@@ -340,10 +341,13 @@ rpm-gravity-lab/
 ├── docs/                    Design 截图与 Measurement 截图
 ├── measurement/
 │   ├── web/                 Home、Measurement 与 Figures & Reports 静态页面
-│   │   └── measure/         app.js、scene.js、图表、studio、demo-data.js、demo/
+│   │   └── measure/         app.js、scene.js、图表、studio、demo-data.js
 │   ├── trajviz/             Python 后端：BLE、回放、管线、RpmEngine、studio
 │   ├── tests/
 │   └── requirements.txt
+├── api/
+│   └── studio_online.py     无状态在线 Figures & Reports 接口
+├── requirements.txt         Vercel studio 函数的 Python 依赖
 ├── scripts/
 │   ├── build-site.mjs       Vercel 整站静态构建
 │   └── build-local.mjs      将 Design 构建到 measurement/web/design 供本地使用
@@ -365,8 +369,8 @@ rpm-gravity-lab/
 2. Framework preset: **Other** (no framework). `vercel.json` already sets:
    - **Build Command:** `npm run build:site`
    - **Output Directory:** `dist-site`
-3. Deploy. Vercel serves Home at `/`, Design at `/design/`, Measurement at `/measure/` and Figures & Reports at `/measure/studio.html`.
-4. No environment variables or Python runtime are needed for the static demo. Vercel does not run the BLE/replay/import/Matplotlib backend; those stay local. The static site clearly labels that boundary.
+3. Deploy. Vercel serves Home at `/`, Design at `/design/`, Measurement at `/measure/` and Figures & Reports at `/measure/studio.html`. `api/studio_online.py` becomes `/api/studio_online`.
+4. No environment variables are needed. The Figures serverless function needs Python and `requirements.txt` (numpy/matplotlib); Vercel installs these automatically. It does not run the BLE or Measurement replay backend; those stay local. The static site clearly labels that boundary. The online Figures upload limit is about 4 MB; larger logs use the local app.
 
 Recommended Node version: Node 22 (`.nvmrc`).
 
@@ -378,8 +382,8 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 2. 框架预设选择 **Other**（无框架）。`vercel.json` 已设置：
    - **Build Command：** `npm run build:site`
    - **Output Directory：** `dist-site`
-3. 部署后 Vercel 在 `/` 提供 Home、`/design/` 提供 Design、`/measure/` 提供 Measurement、`/measure/studio.html` 提供 Figures & Reports。
-4. 静态演示不需要环境变量或 Python 运行时。Vercel 不运行 BLE/回放/导入/Matplotlib 后端，这些功能保留在本地；静态站点会明确标出边界。
+3. 部署后 Vercel 在 `/` 提供 Home、`/design/` 提供 Design、`/measure/` 提供 Measurement、`/measure/studio.html` 提供 Figures & Reports；`api/studio_online.py` 对应 `/api/studio_online`。
+4. 无需环境变量。Figures 无服务器函数需要 Python 与 `requirements.txt`（numpy/matplotlib），Vercel 会自动安装。它不运行 BLE 或 Measurement 回放后端，这些功能保留在本地；静态站点会明确标出边界。在线 Figures 上传限制约 4 MB；更大的日志请使用本地应用。
 
 推荐 Node 版本：Node 22（`.nvmrc`）。
 
@@ -399,7 +403,7 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 - Headless browser (Chrome 159):
   - Home, Design, Measurement and Figures & Reports load from the static site with no console errors;
   - Measurement automatically enters Demo without `/api/health`; frames advance and the demo loops; Live/Replay click attempts show the local-backend/hardware message;
-  - Figures & Reports static demo loads images, metrics and downloads;
+  - Figures & Reports online mode imports a CSV (and optional theory), loads a real figure, range metrics and a downloadable report package;
   - Range analysis, replay seeking and numeric speed/window inputs were exercised on a local backend;
   - Preflight tail-cycle metric, light tooltips, light recompute pill and sidebar divider were checked;
   - Design lab links remain visible under `/design/` even without `/api/health`.
@@ -413,7 +417,7 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 - 无头浏览器（Chrome 159）：
   - 静态站点中的 Home、Design、Measurement 与 Figures & Reports 均加载成功，控制台无错误；
   - 缺少 `/api/health` 时 Measurement 自动进入演示，帧持续推进并循环；点击 Live/Replay 会显示本地后端/硬件说明；
-  - Figures & Reports 静态演示可加载图像、指标并下载资源；
+  - Figures & Reports 在线模式可导入 CSV（及可选理论）、加载真实图像、区间指标并下载报告包；
   - 区间分析、回放跳转与数值窗口/倍速输入已在本地后端验证；
   - Preflight 尾段周期指标、浅色信息提示、浅色 recompute 提示与边栏分隔线已检查；
   - 即使没有 `/api/health`，`/design/` 下的实验室导航链接仍显示。
@@ -425,18 +429,18 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 
 **English**
 
-- The online Vercel deployment is a static demo. It cannot run BLE, Python replay, CSV import, theory upload, custom Matplotlib figures or report generation.
-- Live BLE supports only the compatible im600-V3.13 hardware/firmware. Other sensors must use CSV import locally. The browser does not claim generic BLE interoperability.
-- Online Figures & Reports is preview-only: figure types are pre-rendered and range controls are disabled. Use the local full app for arbitrary ranges and exports.
+- The online Vercel deployment does not run the local BLE/Measurement replay backend. Measurement is a built-in Demo online; Figures & Reports has a real online CSV path with an approximately 4 MB upload limit.
+- Live BLE supports only the compatible im600-V3.13 hardware/firmware. Other sensors must use Measurement CSV locally or the online Figures & Reports CSV path. The browser does not claim generic BLE interoperability.
+- Online Figures & Reports runs Matplotlib in a stateless serverless function; larger logs may be more practical locally.
 - No external positioning; inertial trajectories are relative. Yaw/vertical error accumulates without a magnetometer or barometer.
 - The built-in demo uses real recorded data, not live hardware. It is not a calibration reference.
 - Design is a pre-flight approximation for gravity-direction distribution; it is not a metrology calibration or a safety controller.
 
 **中文**
 
-- Vercel 线上部署是静态演示，不能运行 BLE、Python 回放、CSV 导入、理论 CSV 上传、自定义 Matplotlib 图像或报告生成。
-- Live BLE 仅支持兼容的 im600-V3.13 硬件/固件。其他传感器必须在本地使用 CSV 导入；浏览器不宣称通用 BLE 互操作。
-- 线上 Figures & Reports 仅为预览：图像类型为预渲染，范围控制禁用。任意时间段与导出请使用本地完整应用。
+- Vercel 线上部署不运行本地 BLE 与 Measurement 回放后端。Measurement 在线提供内置演示；Figures & Reports 提供真实在线 CSV 流程，上传限制约 4 MB。
+- Live BLE 仅支持兼容的 im600-V3.13 硬件/固件。其他传感器可使用本地 Measurement CSV 或在线 Figures & Reports CSV；浏览器不宣称通用 BLE 互操作。
+- 线上 Figures & Reports 在无状态无服务器函数中运行 Matplotlib；更大的日志在本地可能更合适。
 - 无外部定位；惯性轨迹为相对轨迹。没有磁力计或气压计时，偏航与垂直误差会累积。
 - 内置演示使用真实录制数据而非实时硬件，不是标定基准。
 - Design 是重力方向分布的实验前近似，不是计量校准或安全控制器。

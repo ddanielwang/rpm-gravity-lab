@@ -208,7 +208,7 @@ class ReplayRun:
 
     def __init__(self, entry: dict[str, Any], speed: float = 1.0, start_s: float = 0.0):
         self.entry = entry
-        self.speed = max(0.1, min(10.0, float(speed)))
+        self.speed = max(0.1, min(100.0, float(speed)))
         try:
             start_value = max(0.0, float(start_s))
         except (TypeError, ValueError):

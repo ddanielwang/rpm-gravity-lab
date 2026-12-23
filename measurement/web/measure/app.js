@@ -28,6 +28,7 @@ const LIVE_STATUS_KIND = {
 
 const REPLAY_STATUS_KIND = {
   starting: 'replay',
+  seeking: 'replay',
   playing: 'replay',
   ended: 'done',
   stopped: 'done',
@@ -53,6 +54,8 @@ const state = {
   sessionsPromise: null,
   speed: 1,
   replaySeekOffset: 0,
+  replaySeeking: false,
+  replaySeekTarget: 0,
   replayRel: 0,
   replayDragging: false,
   replayDragValue: 0,
@@ -911,6 +914,8 @@ function switchSource(mode, { initial = false, auto = false } = {}) {
     if (seq !== state.sourceSwitchSeq) return;
     closeStream();
     state.sourceMode = mode;
+    state.replaySeeking = false;
+    state.replaySeekTarget = 0;
     updateSourceButtons();
     if (mode === 'demo') connectDemo();
     else if (mode === 'live') connectLive();
@@ -1045,16 +1050,17 @@ function connectLive() {
   };
 }
 
-function connectReplay() {
+function connectReplay({ preserve = false } = {}) {
   closeStream();
   state.sourceMode = 'replay';
-  state.sourceCode = 'starting';
+  state.sourceCode = preserve ? 'seeking' : 'starting';
   state.replayDone = false;
-  state.replayHelloSeen = false;
-  state.replayInfo = null;
+  state.replayHelloSeen = preserve ? state.replayHelloSeen : false;
+  state.replaySeeking = preserve;
+  state.replayInfo = preserve ? state.replayInfo : null;
   state.replayDragging = false;
   state.clientDropped = 0;
-  resetVisualData({ refreshEmpty: false });
+  if (!preserve) resetVisualData({ refreshEmpty: false });
   applySourceChrome();
   const entry = selectedSessionEntry();
   if (!entry) {
@@ -1085,7 +1091,7 @@ function connectReplay() {
     } catch {
       return;
     }
-    if (state.replayHelloSeen) {
+    if (state.replayHelloSeen && !state.replaySeeking) {
       resetVisualData({ refreshEmpty: false });
       state.replayDone = false;
       state.sourceCode = 'starting';
@@ -1111,6 +1117,14 @@ function connectReplay() {
     if (state.eventSource !== es) return;
     try {
       const payload = JSON.parse(event.data);
+      if (state.replaySeeking) {
+        resetVisualData({ refreshEmpty: false });
+        state.replaySeeking = false;
+        state.replaySeekTarget = 0;
+        state.sourceCode = 'playing';
+        state.replayDone = false;
+        renderSourceCards(null);
+      }
       enqueueFrames(payload.frames);
     } catch (error) {
       console.error('Malformed replay frame batch', error);
@@ -1125,6 +1139,8 @@ function connectReplay() {
       /* default to completed */
     }
     state.replayDone = true;
+    state.replaySeeking = false;
+    state.replaySeekTarget = 0;
     state.sourceCode = payload.status_code || 'ended';
     closeStream();
     renderSourceCards(state.lastState);
@@ -1133,6 +1149,8 @@ function connectReplay() {
   });
   es.onerror = () => {
     if (state.eventSource !== es || state.replayDone) return;
+    state.replaySeeking = false;
+    state.replaySeekTarget = 0;
     state.sourceCode = 'error';
     renderSourceCards(null);
     updateEmptyState();
@@ -1161,6 +1179,7 @@ function maybeAutoFallback() {
 
 function applyState(data) {
   if (!data || data.source !== state.sourceMode) return;
+  if (state.replaySeeking && data.source === 'replay') return;
   state.lastState = data;
   state.sourceCode = data.status_code || state.sourceCode;
   state.pipeline = data.pipeline || null;
@@ -1377,14 +1396,18 @@ function renderSourceCards(data) {
     els['live-error'].hidden = !showLiveError;
   }
 
-  const replayCode = state.sourceMode === 'replay' ? (state.sourceCode || 'starting') : (data?.status_code || 'starting');
+  const seekingReplay = state.sourceMode === 'replay' && state.replaySeeking;
+  const replayCode = seekingReplay
+    ? 'seeking'
+    : state.sourceMode === 'replay' ? (state.sourceCode || 'starting') : (data?.status_code || 'starting');
   const replayKind = REPLAY_STATUS_KIND[replayCode] || 'replay';
   const replayLabel = tr(`status.replay.${replayCode}`, 'status.replay.starting');
   setText('replay-state-chip', replayLabel);
   const replay = data?.replay || null;
   const duration = finite(replay?.session?.duration_s) ?? finite(state.replayInfo?.duration_s) ?? 0;
   const fallbackRel = state.sourceMode === 'replay' ? (finite(state.replaySeekOffset) ?? 0) : 0;
-  const lastRel = finite(data?.pipeline?.last_t_rel) ?? fallbackRel;
+  const seekTarget = seekingReplay ? (finite(state.replaySeekTarget) ?? fallbackRel) : null;
+  const lastRel = seekTarget ?? finite(data?.pipeline?.last_t_rel) ?? fallbackRel;
   state.replayRel = lastRel;
   const displayRel = state.replayDragging ? state.replayDragValue : lastRel;
   if (state.sourceMode === 'replay' && replayCode === 'starting' && !state.replayDragging) {
@@ -1394,7 +1417,9 @@ function renderSourceCards(data) {
   }
   const progress = state.replayDragging
     ? (duration > 0 ? clamp(displayRel / duration, 0, 1) : 0)
-    : (finite(replay?.progress) ?? (duration > 0 ? clamp(lastRel / duration, 0, 1) : 0));
+    : seekTarget !== null
+      ? (duration > 0 ? clamp(seekTarget / duration, 0, 1) : 0)
+      : (finite(replay?.progress) ?? (duration > 0 ? clamp(lastRel / duration, 0, 1) : 0));
   if (els['replay-progress-fill']) els['replay-progress-fill'].style.width = `${clamp(progress, 0, 1) * 100}%`;
   if (els['replay-seek']) {
     els['replay-seek'].max = String(Math.max(0, duration));
@@ -1598,7 +1623,7 @@ function replayDuration() {
 function normalizeReplaySpeed(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return state.speed;
-  return Math.round(Math.max(0.1, Math.min(10, number)) * 100) / 100;
+  return Math.round(Math.max(0.1, Math.min(100, number)) * 100) / 100;
 }
 
 function applyReplaySpeed(value) {
@@ -1607,9 +1632,12 @@ function applyReplaySpeed(value) {
   if (next === state.speed) return;
   state.speed = next;
   if (state.sourceMode === 'replay') {
-    state.replaySeekOffset = Math.max(0, finite(state.replayRel) ?? 0);
+    const target = Math.max(0, finite(state.replayRel) ?? 0);
+    state.replaySeekOffset = target;
+    state.replaySeekTarget = target;
+    state.replaySeeking = true;
     state.replayDragging = false;
-    connectReplay();
+    connectReplay({ preserve: true });
   }
 }
 
@@ -1619,10 +1647,12 @@ function seekReplayTo(seconds) {
   if (state.sourceMode !== 'replay' || !Number.isFinite(value) || duration <= 0) return;
   const target = Math.max(0, Math.min(duration, value));
   state.replaySeekOffset = target;
+  state.replaySeekTarget = target;
+  state.replaySeeking = true;
   state.replayRel = target;
   state.replayDragging = false;
   state.replayDragValue = target;
-  connectReplay();
+  connectReplay({ preserve: true });
 }
 
 function toggleFollow() {
@@ -2430,6 +2460,8 @@ function bindEvents() {
   els['replay-start']?.addEventListener('click', () => {
     if (state.sourceMode === 'replay') {
       state.replaySeekOffset = 0;
+      state.replaySeekTarget = 0;
+      state.replaySeeking = false;
       state.replayRel = 0;
       state.replayDragging = false;
       connectReplay();
@@ -2438,6 +2470,8 @@ function bindEvents() {
   els['replay-session']?.addEventListener('change', (event) => {
     state.selectedSessionId = event.target.value || selectedSessionEntry()?.id || null;
     state.replaySeekOffset = 0;
+    state.replaySeekTarget = 0;
+    state.replaySeeking = false;
     state.replayRel = 0;
     state.replayDragging = false;
     updateRangeCard();
