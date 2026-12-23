@@ -6,6 +6,7 @@ export type DualSpeedMode = 'ratio' | 'independent'
 export type AngularUnit = 'deg' | 'rpm' | 'rad'
 export type ViewPreset = 'oblique' | 'front' | 'side' | 'north' | 'south'
 export type StageMode = 'compare' | 'single' | 'dual'
+export type SphereBackground = 'white' | 'transparent'
 export type SpeedOption = number
 
 export interface GlobalConfig {

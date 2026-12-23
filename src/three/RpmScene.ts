@@ -10,7 +10,7 @@ import {
   type SimulationData,
 } from '../physics/simulation'
 import { clamp, physicalToThree } from '../physics/math'
-import type { LayerState, ViewPreset } from '../types'
+import type { LayerState, SphereBackground, ViewPreset } from '../types'
 
 const SPHERE_RADIUS = 1.58
 const MAX_STEPS_PER_UPDATE = 8192
@@ -20,14 +20,14 @@ const MAX_PATH_VERTICES = 9000
 const LUT_SIZE = 1024
 
 const PALETTE: ReadonlyArray<{ at: number; color: readonly [number, number, number] }> = [
-  { at: 0.0, color: [255, 246, 218] },
-  { at: 0.14, color: [255, 230, 153] },
-  { at: 0.32, color: [255, 190, 82] },
-  { at: 0.5, color: [250, 133, 47] },
-  { at: 0.68, color: [224, 76, 37] },
-  { at: 0.84, color: [157, 32, 24] },
-  { at: 0.95, color: [112, 22, 15] },
-  { at: 1.0, color: [54, 12, 8] },
+  { at: 0.0, color: [255, 226, 150] },
+  { at: 0.14, color: [255, 207, 100] },
+  { at: 0.32, color: [255, 169, 55] },
+  { at: 0.5, color: [244, 111, 30] },
+  { at: 0.68, color: [211, 53, 30] },
+  { at: 0.84, color: [150, 21, 21] },
+  { at: 0.95, color: [100, 10, 10] },
+  { at: 1.0, color: [60, 5, 5] },
 ] as const
 
 function buildLut(): Uint8Array {
@@ -48,7 +48,7 @@ function buildLut(): Uint8Array {
     const r = Math.round(lo.color[0] + (hi.color[0] - lo.color[0]) * f)
     const g = Math.round(lo.color[1] + (hi.color[1] - lo.color[1]) * f)
     const b = Math.round(lo.color[2] + (hi.color[2] - lo.color[2]) * f)
-    const alpha = i === 0 ? 0 : Math.round(255 * clamp(0.14 + 0.86 * t, 0, 1))
+    const alpha = i === 0 ? 0 : Math.round(255 * clamp(0.24 + 0.76 * t, 0, 1))
     const off = i * 4
     lut[off] = r
     lut[off + 1] = g
@@ -155,9 +155,9 @@ function createLatLongGrid(): THREE.LineSegments {
   return new THREE.LineSegments(
     geometry,
     new THREE.LineBasicMaterial({
-      color: 0x6d93a4,
+      color: 0x8e8e93,
       transparent: true,
-      opacity: 0.13,
+      opacity: 0.36,
       depthWrite: false,
     }),
   )
@@ -175,9 +175,9 @@ function createEquator() {
   return new THREE.LineLoop(
     geometry,
     new THREE.LineBasicMaterial({
-      color: 0xffc06a,
+      color: 0xf59e0b,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.58,
       depthWrite: false,
     }),
   )
@@ -228,9 +228,9 @@ function createAxes(): THREE.Group {
   const group = new THREE.Group()
   const axisLength = SPHERE_RADIUS * 1.25
   const specs: Array<{ dir: [number, number, number]; color: number; label: string; labelColor: string }> = [
-    { dir: [1, 0, 0], color: 0x7695a9, label: 'X', labelColor: '#9db6c5' },
-    { dir: [0, 1, 0], color: 0x50c8bd, label: 'Y', labelColor: '#7fe4d9' },
-    { dir: [0, 0, 1], color: 0xe6a45d, label: 'Z', labelColor: '#ffc987' },
+    { dir: [1, 0, 0], color: 0xc00000, label: 'X', labelColor: '#c00000' },
+    { dir: [0, 1, 0], color: 0x0b6b2a, label: 'Y', labelColor: '#0b6b2a' },
+    { dir: [0, 0, 1], color: 0x0055b3, label: 'Z', labelColor: '#0055b3' },
   ]
   for (const spec of specs) {
     const positive = physicalToThree(spec.dir)
@@ -242,7 +242,7 @@ function createAxes(): THREE.Group {
     const material = new THREE.LineBasicMaterial({
       color: spec.color,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.55,
       depthWrite: false,
     })
     group.add(new THREE.Line(lineGeometry, material))
@@ -315,6 +315,8 @@ export class RpmScene {
   private pathMaterial: LineMaterial
   private marker: THREE.Mesh
   private markerGlow: THREE.Sprite
+  private baseMaterial: THREE.MeshBasicMaterial
+  private background: SphereBackground = 'white'
   private arrow: ReturnType<typeof createArrow>
   private arrowGroup: THREE.Group
   private sceneGroup: THREE.Group
@@ -389,16 +391,8 @@ export class RpmScene {
     this.scene.add(this.sceneGroup)
 
     const baseGeometry = createUvSphere(SPHERE_RADIUS)
-    const base = new THREE.Mesh(
-      baseGeometry,
-      new THREE.MeshStandardMaterial({
-        color: 0x0b1720,
-        roughness: 0.72,
-        metalness: 0.16,
-        emissive: 0x06131b,
-        emissiveIntensity: 0.55,
-      }),
-    )
+    this.baseMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff })
+    const base = new THREE.Mesh(baseGeometry, this.baseMaterial)
     this.sceneGroup.add(base)
     this.sceneGroup.add(createLatLongGrid())
     this.sceneGroup.add(createEquator())
@@ -428,19 +422,6 @@ export class RpmScene {
     this.heatMesh.renderOrder = 2
     this.sceneGroup.add(this.heatMesh)
 
-    const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(SPHERE_RADIUS * 1.035, 64, 32),
-      new THREE.MeshBasicMaterial({
-        color: 0x327f88,
-        transparent: true,
-        opacity: 0.045,
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    )
-    this.sceneGroup.add(atmosphere)
-
     this.marker = new THREE.Mesh(
       new THREE.SphereGeometry(0.038, 18, 18),
       new THREE.MeshBasicMaterial({ color: this.accent }),
@@ -469,16 +450,15 @@ export class RpmScene {
 
     const origin = new THREE.Mesh(
       new THREE.SphereGeometry(0.025, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xd8e7ef, transparent: true, opacity: 0.55 }),
+      new THREE.MeshBasicMaterial({ color: 0x6e6e73, transparent: true, opacity: 0.7 }),
     )
     this.sceneGroup.add(origin)
 
-    const isDualAccent = this.accent === 0x5dd8ca
     this.pathMaterial = new LineMaterial({
-      color: this.accent,
-      linewidth: isDualAccent ? 1.2 : 2.0,
+      color: 0xff3b30,
+      linewidth: 1.25,
       transparent: true,
-      opacity: isDualAccent ? 0.4 : 0.78,
+      opacity: 0.9,
       depthWrite: true,
       worldUnits: false,
     })
@@ -578,26 +558,32 @@ export class RpmScene {
     this.pathLine.geometry.dispose()
     this.pathLine.geometry = geometry
     this.pathLine.visible = this.layers.path
-    if (this.accent === 0x5dd8ca) {
-      this.pathMaterial.opacity = Math.min(0.42, Math.max(0.14, (6000 / sim.sampleCount) * 0.42))
-    }
-
     this.appliedIndex = -1
     this.targetIndex = -1
     this.currentStats = { coverage: 0, maxDwell: 0, peakMean: 0 }
     this.heatDirty = true
     this.lastTextureAt = 0
     this.lastStatsAt = 0
-    this.marker.visible = true
-    this.arrowGroup.visible = this.layers.vector
+    this.marker.visible = false
+    this.markerGlow.visible = false
+    this.arrowGroup.visible = false
     this.updateFromTime(this.timeSource(), true)
+  }
+
+  setBackground(background: SphereBackground) {
+    this.background = background === 'transparent' ? 'transparent' : 'white'
+    this.baseMaterial.colorWrite = this.background === 'white'
+    this.baseMaterial.needsUpdate = true
+    this.renderer.setClearColor(0xffffff, this.background === 'white' ? 1 : 0)
   }
 
   setLayers(layers: LayerState) {
     this.layers = layers
     this.heatMesh.visible = layers.heat
     this.pathLine.visible = layers.path
-    this.arrowGroup.visible = layers.vector && this.appliedIndex >= 0
+    this.marker.visible = false
+    this.markerGlow.visible = false
+    this.arrowGroup.visible = false
   }
 
   setView(view: ViewPreset) {
@@ -638,7 +624,7 @@ export class RpmScene {
    * Render the current scene at a publication-scale square resolution.
    * The DOM canvas is restored immediately, leaving the live view untouched.
    */
-  capturePng(size = 2400): string | null {
+  capturePng(size = 2400, startS?: number, endS?: number): string | null {
     if (this.disposed || !this.sim) return null
     const target = Math.max(256, Math.round(size))
     const previousSize = this.renderer.getSize(new THREE.Vector2())
@@ -647,12 +633,48 @@ export class RpmScene {
     const previousResolution = this.pathMaterial.resolution.clone()
     const previousLinewidth = this.pathMaterial.linewidth
     const previousOpacity = this.pathMaterial.opacity
+    const previousPathVisible = this.pathLine.visible
+    const previousClear = new THREE.Color()
+    this.renderer.getClearColor(previousClear)
+    const previousClearAlpha = this.renderer.getClearAlpha()
 
     this.updateFromTime(this.timeSource(), true)
+    let rangeLine: Line2 | null = null
+    if (startS !== undefined && endS !== undefined && endS > startS) {
+      const sim = this.sim
+      const first = indexAtTime(sim, Math.max(0, startS))
+      const last = indexAtTime(sim, Math.min(sim.duration, endS))
+      if (last > first) {
+        const stride = Math.max(1, Math.ceil((last - first + 1) / MAX_PATH_VERTICES))
+        const indices: number[] = []
+        for (let i = first; i <= last; i += stride) indices.push(i)
+        if (indices[indices.length - 1] !== last) indices.push(last)
+        const mapped = new Float32Array(indices.length * 3)
+        for (let k = 0; k < indices.length; k += 1) {
+          const off = indices[k] * 3
+          const out = k * 3
+          const [x, y, z] = physicalToThree([
+            sim.positions[off],
+            sim.positions[off + 1],
+            sim.positions[off + 2],
+          ])
+          mapped[out] = x * SPHERE_RADIUS * 1.012
+          mapped[out + 1] = y * SPHERE_RADIUS * 1.012
+          mapped[out + 2] = z * SPHERE_RADIUS * 1.012
+        }
+        const geometry = new LineGeometry()
+        geometry.setPositions(mapped)
+        rangeLine = new Line2(geometry, this.pathMaterial)
+        rangeLine.renderOrder = 3
+        this.pathLine.visible = false
+        this.sceneGroup.add(rangeLine)
+      }
+    }
     // A publication image needs the trajectory to remain legible at 2400 px;
     // the on-screen dual line is intentionally faint at display resolution.
-    this.pathMaterial.linewidth = this.accent === 0x5dd8ca ? 3.6 : 4.8
+    this.pathMaterial.linewidth = 2.6
     this.pathMaterial.opacity = 0.95
+    this.renderer.setClearColor(0xffffff, this.background === 'white' ? 1 : 0)
     this.renderer.setPixelRatio(1)
     this.renderer.setSize(target, target, false)
     this.camera.aspect = 1
@@ -661,6 +683,11 @@ export class RpmScene {
     this.renderer.render(this.scene, this.camera)
     const dataUrl = this.renderer.domElement.toDataURL('image/png')
 
+    if (rangeLine) {
+      this.sceneGroup.remove(rangeLine)
+      rangeLine.geometry.dispose()
+    }
+    this.pathLine.visible = previousPathVisible
     this.renderer.setPixelRatio(previousPixelRatio)
     this.renderer.setSize(previousSize.x, previousSize.y, true)
     this.camera.aspect = previousAspect
@@ -668,6 +695,7 @@ export class RpmScene {
     this.pathMaterial.resolution.copy(previousResolution)
     this.pathMaterial.linewidth = previousLinewidth
     this.pathMaterial.opacity = previousOpacity
+    this.renderer.setClearColor(previousClear, previousClearAlpha)
     this.renderer.render(this.scene, this.camera)
     return dataUrl
   }
@@ -805,17 +833,9 @@ export class RpmScene {
     this.markerGlow.position.copy(this.marker.position)
     const pulse = 1 + Math.sin(time * 0.55) * 0.08
     this.markerGlow.scale.set(0.36 * pulse, 0.36 * pulse, 1)
-    this.marker.visible = true
-    const length = SPHERE_RADIUS * 0.95
-    this.arrowGroup.visible = this.layers.vector
-    if (this.layers.vector) {
-      this.arrow.shaft.scale.y = length * 0.92
-      this.arrow.shaft.position.y = (length * 0.92) / 2
-      this.arrow.glow.scale.y = length * 0.92
-      this.arrow.glow.position.y = (length * 0.92) / 2
-      this.arrow.cone.position.y = length * 0.92 + 0.055
-      this.arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)
-    }
+    this.marker.visible = false
+    this.markerGlow.visible = false
+    this.arrowGroup.visible = false
   }
 
   private animateCamera() {

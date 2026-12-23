@@ -240,18 +240,6 @@ function ControlPanelBase({
                 onChange={(value) => onSingleChange({ turns: value })}
                 accent="amber"
               />
-              <div className="quick-angle-row">
-                {[0.25, 0.75, 1].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`quick-chip ${Math.abs(single.turns - value) < 1e-6 ? 'active' : ''}`}
-                    onClick={() => onSingleChange({ turns: value })}
-                  >
-                    {value === 0.25 ? '¼' : value === 0.75 ? '¾' : '1'} · {num(value * 360, 0)}°
-                  </button>
-                ))}
-              </div>
               <div className="derived-line">
                 <Icon name="clock" size={13} />
                 <span>
@@ -408,10 +396,6 @@ function ControlPanelBase({
             </span>
           </div>
 
-          <div className="axis-formula">
-            <span>{t('control.axisOrder')}</span>
-            <code>{t('control.axisOrderValue')}</code>
-          </div>
         </PanelSection>
 
         <div className="control-footer">

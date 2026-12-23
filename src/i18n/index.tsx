@@ -12,7 +12,7 @@ import en from './en'
 import type { Locale } from '../types'
 
 const dictionaries: Record<Locale, Record<keyof Dict, string>> = { zh, en }
-const LOCALE_KEY = 'rpm-gravity-preflight.locale'
+const LOCALE_KEY = 'rpm-gravity-lab.locale'
 
 type Vars = Record<string, string | number>
 
@@ -36,7 +36,7 @@ function readInitialLocale(): Locale {
   } catch {
     /* storage can be unavailable in hardened browser contexts */
   }
-  return 'zh'
+  return 'en'
 }
 
 function interpolate(template: string, vars?: Vars): string {
@@ -54,6 +54,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLocaleState(next)
     try {
       window.localStorage.setItem(LOCALE_KEY, next)
+      window.localStorage.setItem('trajviz.lang', next)
+      window.localStorage.setItem('rpm-lab-lang', next)
     } catch {
       /* memory is optional */
     }
@@ -64,6 +66,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const next: Locale = current === 'zh' ? 'en' : 'zh'
       try {
         window.localStorage.setItem(LOCALE_KEY, next)
+        window.localStorage.setItem('trajviz.lang', next)
+        window.localStorage.setItem('rpm-lab-lang', next)
+      window.localStorage.setItem('trajviz.lang', next)
+      window.localStorage.setItem('rpm-lab-lang', next)
       } catch {
         /* memory is optional */
       }

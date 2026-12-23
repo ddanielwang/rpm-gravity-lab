@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useI18n } from '../i18n'
 import { Icon } from './Icon'
 
@@ -7,6 +7,7 @@ interface HeaderProps {
   canOpenReport: boolean
   onOpenGuide: () => void
   onOpenReport: () => void
+  onOpenFigures: () => void
 }
 
 function HeaderBase({
@@ -14,17 +15,27 @@ function HeaderBase({
   canOpenReport,
   onOpenGuide,
   onOpenReport,
+  onOpenFigures,
 }: HeaderProps) {
   const { t, locale, setLocale } = useI18n()
+  const [labAvailable, setLabAvailable] = useState(false)
+
+  useEffect(() => {
+    let mounted = true
+    fetch('/api/health', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (mounted) setLabAvailable(Boolean(payload?.ok && payload?.device?.name === 'im600-V3.13'))
+      })
+      .catch(() => {
+        if (mounted) setLabAvailable(false)
+      })
+    return () => { mounted = false }
+  }, [])
 
   return (
     <header className="app-header">
       <div className="brand">
-        <div className="brand-mark" aria-hidden="true">
-          <span className="brand-core" />
-          <span className="brand-orbit orbit-a" />
-          <span className="brand-orbit orbit-b" />
-        </div>
         <div className="brand-copy">
           <div className="brand-line">
             <h1>{t('app.name')}</h1>
@@ -33,6 +44,13 @@ function HeaderBase({
           <p>{t('app.tagline')}</p>
         </div>
       </div>
+
+      {labAvailable ? (
+        <nav className="header-lab-links" aria-label="Laboratory modules">
+          <a href="/">Home</a>
+          <a href="/measure/">Measurement</a>
+        </nav>
+      ) : null}
 
       <div className="header-center">
         <span className="header-eyebrow">{t('app.eyebrow')}</span>
@@ -52,6 +70,17 @@ function HeaderBase({
         >
           <Icon name="info" size={16} />
           <span>{t('header.coordinates')}</span>
+        </button>
+        <button
+          type="button"
+          className="header-button"
+          onClick={onOpenFigures}
+          disabled={!canOpenReport}
+          title={t('header.figures')}
+          aria-label={t('header.figures')}
+        >
+          <Icon name="chart" size={16} />
+          <span>{t('header.figures')}</span>
         </button>
         <button
           type="button"

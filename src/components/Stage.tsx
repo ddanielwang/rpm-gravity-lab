@@ -5,6 +5,7 @@ import type { RpmScene } from '../three/RpmScene'
 import type {
   LayerState,
   LiveStats,
+  SphereBackground,
   StageMode,
   ViewPreset,
 } from '../types'
@@ -25,6 +26,8 @@ interface StageProps {
   stageMode: StageMode
   view: ViewPreset
   layers: LayerState
+  sphereBackground: SphereBackground
+  onSphereBackground: (value: SphereBackground) => void
   computing: boolean
   buildMs: number | null
   onPlay: () => void
@@ -49,6 +52,8 @@ export function Stage({
   stageMode,
   view,
   layers,
+  sphereBackground,
+  onSphereBackground,
   computing,
   buildMs,
   onPlay,
@@ -166,6 +171,20 @@ export function Stage({
               {t('stage.viewReset')}
             </button>
           </div>
+          <div className="view-switch sphere-bg-switch" role="group" aria-label={t('stage.background')}>
+            <span className="view-label">{t('stage.background')}</span>
+            {(['white', 'transparent'] as SphereBackground[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`view-chip ${sphereBackground === value ? 'active' : ''}`}
+                onClick={() => onSphereBackground(value)}
+                aria-pressed={sphereBackground === value}
+              >
+                {value === 'white' ? t('stage.white') : t('stage.transparent')}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -178,6 +197,7 @@ export function Stage({
             currentTime={currentTime}
             view={view}
             layers={layers}
+            background={sphereBackground}
             sceneRef={singleSceneRef}
             hidden={stageMode === 'dual'}
           />
@@ -192,6 +212,7 @@ export function Stage({
             currentTime={currentTime}
             view={view}
             layers={layers}
+            background={sphereBackground}
             sceneRef={dualSceneRef}
             hidden={stageMode === 'single'}
           />
@@ -316,13 +337,6 @@ export function Stage({
               onChange={(value) => onLayers({ ...layers, path: value })}
               accent="teal"
               icon="orbit"
-            />
-            <ToggleChip
-              label={t('stage.vector')}
-              checked={layers.vector}
-              onChange={(value) => onLayers({ ...layers, vector: value })}
-              accent="teal"
-              icon="arrow"
             />
           </div>
           <div className="sync-note">

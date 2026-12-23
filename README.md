@@ -1,8 +1,8 @@
-# RPM Gravity Preflight
+# RPM Gravity Laboratory — Design
 
-**English:** A bilingual, browser-based 3D pre-flight simulator for Random Positioning Machines. It predicts gravity-direction trajectories, dwell heat, residual-gravity convergence, centrifugal acceleration and sampling risk before a real experiment begins.
+**English:** The Design module of RPM Gravity Laboratory: a bilingual, browser-based 3D pre-flight simulator for Random Positioning Machines. It predicts gravity-direction trajectories, dwell heat, residual-gravity convergence, centrifugal acceleration and sampling risk before a real experiment begins. The local unified site serves it at `/design/` alongside the Measurement module.
 
-**中文：** 面向随机定位机（RPM）的浏览器端中英双语三维实验前预测工具。在真实实验开始前，预测重力方向轨迹、停留热力、残余重力收敛、离心加速度与采样风险。
+**中文：** RPM 重力实验平台的**设计**模块：面向随机定位机（RPM）的浏览器端中英双语三维实验前预测工具。在真实实验开始前，预测重力方向轨迹、停留热力、残余重力收敛、离心加速度与采样风险。本地统一站点在 `/design/` 提供该模块，并与**测量**模块并列。
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
@@ -11,11 +11,13 @@
 [![WebGL 2](https://img.shields.io/badge/WebGL-2-990000)](https://www.khronos.org/webgl/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Repository:** [https://github.com/ddanielwang/rpm-gravity-preflight](https://github.com/ddanielwang/rpm-gravity-preflight)  
-**Clone:** `git clone https://github.com/ddanielwang/rpm-gravity-preflight.git`  
+**Repository:** [https://github.com/ddanielwang/rpm-gravity-lab](https://github.com/ddanielwang/rpm-gravity-lab)  
+**Clone:** `git clone https://github.com/ddanielwang/rpm-gravity-lab.git`  
 **Status:** v1.0.0 · pre-release  
 **Runtime:** static SPA · no backend · local-only computation  
 **License:** MIT © 2026 Duaner Daniel Wang / ddanielwang
+
+**Companion module:** the local Measurement module (live BLE, CSV import, cumulative taSMG, GVT and publication studio) is served from the same RPM Gravity Laboratory server. This repository is the Design module source.
 
 | English UI | Chinese UI / 中文界面 |
 |:---:|:---:|
@@ -24,6 +26,10 @@
 | Experiment Report (EN) | 实验评估报告（中文） |
 |:---:|:---:|
 | ![Experiment Report](docs/preview-report-en.png) | ![中文实验评估报告](docs/preview-report-zh.png) |
+
+| Figure Lab (EN) |
+|:---:|
+| ![Figure Lab](docs/preview-figurelab-en.png) |
 
 | Mobile strategy cards / 移动端策略卡片 (390 px) |
 |:---:|
@@ -58,7 +64,7 @@
 
 **English**
 
-RPM Gravity Preflight is a completely client-side pre-flight prediction and visualization application. It does not control hardware and does not replace metrology calibration. It converts rotation parameters into observable, comparable and exportable evidence about the gravity-direction distribution.
+RPM Gravity Laboratory — Design (the former RPM Gravity Preflight) is a completely client-side pre-flight prediction and visualization application. It does not control hardware and does not replace metrology calibration. It converts rotation parameters into observable, comparable and exportable evidence about the gravity-direction distribution.
 
 It is designed for:
 
@@ -77,7 +83,7 @@ It is explicitly not intended for:
 
 **中文**
 
-RPM Gravity Preflight 是一个完全运行在浏览器中的实验前预测与可视化应用。它不控制硬件，也不替代计量校准；它把“旋转参数”转换为可观察、可比较、可导出的重力方向分布证据。
+RPM Gravity Laboratory — Design（原 RPM Gravity Preflight）是一个完全运行在浏览器中的实验前预测与可视化应用。它不控制硬件，也不替代计量校准；它把“旋转参数”转换为可观察、可比较、可导出的重力方向分布证据。
 
 它适合：
 
@@ -102,10 +108,10 @@ RPM Gravity Preflight 是一个完全运行在浏览器中的实验前预测与�
 **English**
 
 - **Strict SO(3) rigid-body rotation**: 3×3 orthogonal matrix composition, with no angle-addition shortcuts.
-- **Single-axis mode**: starts at `+Z` about the fixed `+Y` axis; clockwise / counter-clockwise; 1/4, 3/4, 1 turn, arbitrary turns (0.05–100) or a custom spin duration.
+- **Single-axis mode**: starts at `+Z` about the fixed `+Y` axis; clockwise / counter-clockwise; numeric turns (0.05–100) or a custom spin duration. Quick 1/4, 3/4 and 1 turn chips were removed.
 - **Dual-axis mode**: outer `+X` and inner `+Y` at constant rates using the RPM Workbench/Wadhwa two-frame convention; strict 1:1, deterministic irrational 1:√2, custom x:y ratio and independent angular rates.
 - **Synchronized twin-sphere comparison**: single and dual modes share one timeline; compare side-by-side or expand either sphere.
-- **Animated path growth**: trajectory, current marker, instantaneous vector `g_body(t)` and dwell heat grow together.
+- **Animated path growth**: the red GVT trajectory and dwell heat grow together. The current-vector highlight and per-sphere marker were removed.
 - **Warm dwell palette**: pale ivory, warm yellow, amber, orange, deep red and darkest warm brown; darker always means more accumulated dwell.
 - **Fixed heat scale**: normalization uses the full-run peak, so colours deepen monotonically instead of jumping when the current maximum changes.
 - **Live diagnostics**: neighborhood coverage, maximum local dwell, peak-to-mean ratio, residual gravity `|ḡ(t)|`, accumulated turns, arc per sample and centrifugal acceleration.
@@ -117,8 +123,10 @@ RPM Gravity Preflight 是一个完全运行在浏览器中的实验前预测与�
 - **Report-only strategy matrix**: the Experiment Report retains the built-in preset strategy definitions for comparison, while the control panel no longer exposes preset cards.
 - **Complete bilingual UI**: every label, 3D HUD, colourbar, chart, warning, modal, preset and exported report follows the selected language in real time.
 - **Bilingual scientific exports**: Markdown pre-assessment, canonical-header CSV for Excel/Python/Origin and extended JSON; the JSON preserves the existing report structure and appends the full strategy matrix. All exports share the same rows as the web table.
-- **GVT image export**: each sphere has a one-click 2400 × 2400 transparent PNG export of the current trajectory, axes, heat and vector.
-- **Full interaction**: drag-to-orbit, scroll-to-zoom, six view presets, play/pause/replay, draggable timeline, custom 0.1×–1000× speed and three layer toggles.
+- **GVT image export**: each sphere has a one-click 2400 × 2400 PNG export of the trajectory, axes and heat, with a selectable white or transparent background.
+- **Figure lab**: custom time ranges for cumulative taSMG (linear/log), ideal 3-axis acceleration and gyro, arbitrary-range GVT capture, editable y-axis limits, 1600–3200 px publication PNG export and an ideal-theory CSV export for use in the Measurement studio.
+- **Unified light interface**: the Design module is styled for the RPM Gravity Laboratory light workspace, uses text-only branding, hides range sliders in favour of numeric fields, and links to Home / Measurement when served by the local lab server. The GVT sphere background is selectable white or transparent.
+- **Full interaction**: drag-to-orbit, scroll-to-zoom (without the on-canvas hint), six view presets, play/pause/replay, draggable timeline, custom 0.1×–1000× speed and two layer toggles (heat and trajectory).
 - **Responsive and accessible**: three-column desktop, two-column tablet, single-column mobile; keyboard shortcuts, accessible labels, reduced-motion fallback and a localized WebGL failure message.
 - **No randomness**: trajectories, heat and diagnostics are fully deterministic.
 - **Frontend-only and privacy-friendly**: no backend, accounts, analytics or external APIs. Parameters and reports never leave the browser.
@@ -126,10 +134,10 @@ RPM Gravity Preflight 是一个完全运行在浏览器中的实验前预测与�
 **中文**
 
 - **严格 SO(3) 刚体旋转**：使用 3×3 正交矩阵合成，不做角度加减近似。
-- **单轴模式**：绕固定 `+Y` 轴从 `+Z` 出发；支持顺时针 / 逆时针；1/4、3/4、1 圈、任意自定义圈数（0.05–100）或自定义旋转时长。
+- **单轴模式**：绕固定 `+Y` 轴从 `+Z` 出发；支持顺时针 / 逆时针；数值圈数（0.05–100）或自定义旋转时长。已移除 1/4、3/4、1 圈快捷按钮。
 - **双轴模式**：采用 RPM Workbench / Wadhwa 双框架约定，外轴 `+X`、内轴 `+Y` 恒速合成；支持严格同速 1:1、确定性无理数 1:√2、自定义 x:y 速比与双轴独立角速度。
 - **同步双球对比**：单轴与双轴共享同一条播放时间轴；支持并排、单轴放大、双轴放大。
-- **动态轨迹生长**：轨迹线、当前方向标记、从球心出发的瞬时矢量 `g_body(t)` 与停留热力同步生长。
+- **动态轨迹生长**：红色 GVT 轨迹与停留热力同步生长；当前矢量高亮与球面当前标记已移除。
 - **暖色系停留热力**：从浅暖象牙、鹅黄、暖橙、深红到最深暖暗红棕；颜色越深始终表示累计停留越久。
 - **固定色标**：热力归一化使用全程峰值，播放时颜色只会持续加深，不会因为当前最大值变化而回跳。
 - **实时诊断**：邻域覆盖率、最大局部停留、峰值/均值比、残余重力 `|ḡ(t)|`、累计圈数、采样弧长与离心加速度。
@@ -141,8 +149,10 @@ RPM Gravity Preflight 是一个完全运行在浏览器中的实验前预测与�
 - **报告专用策略矩阵**：实验报告保留内置预设策略定义用于对比；控制面板不再显示预设卡片。
 - **完整中英双语**：所有标签、3D HUD、色标、图表、警示、弹窗、预设与导出报告都随语言实时切换。
 - **双语科研导出**：Markdown 实验预评估、规范英文表头的 CSV（便于 Excel / Python / Origin）以及扩展 JSON；JSON 保留既有报告结构并追加完整策略矩阵。所有导出与网页表格使用同一组行数据。
-- **GVT 图片导出**：每个球提供一键导出当前轨迹、坐标轴、热力与矢量的 2400 × 2400 透明 PNG。
-- **完整交互**：鼠标拖拽旋转、滚轮缩放、六种视角、播放/暂停/重播、可拖拽进度条、0.1×–1000× 自定义倍速与三个图层开关。
+- **GVT 图片导出**：每个球提供一键导出轨迹、坐标轴与热力的 2400 × 2400 PNG，背景可选白色或透明。
+- **图像工作台**：任意时间段累积 taSMG（线性/对数）、理想三轴加速度与角速度、任意时间段 GVT 捕获、可编辑纵轴范围、1600–3200 px 发表级 PNG 导出，以及可导出到测量图像工作室的理论 CSV。
+- **统一浅色界面**：设计模块适配 RPM Gravity Laboratory 浅色工作区，品牌仅保留文字，参数控制台隐藏滑杆而保留数值输入；由本地实验平台服务时显示 Home / Measurement 导航。GVT 球体背景可选白色或透明。
+- **完整交互**：鼠标拖拽旋转、滚轮缩放（不显示画布内提示文字）、六种视角、播放/暂停/重播、可拖拽进度条、0.1×–1000× 自定义倍速与两个图层开关（热力与轨迹）。
 - **响应式与可访问性**：桌面三栏、平板双栏、手机单栏；键盘快捷键、可访问标签、减少动效降级与本地化 WebGL 失败提示。
 - **无随机性**：轨迹、热力与诊断完全确定。
 - **纯前端与隐私友好**：无后端、无账号、无分析脚本、无外部 API；参数与报告不会离开浏览器。
@@ -203,8 +213,8 @@ Requirements:
 From the repository root:
 
 ```bash
-git clone https://github.com/ddanielwang/rpm-gravity-preflight.git
-cd rpm-gravity-preflight
+git clone https://github.com/ddanielwang/rpm-gravity-lab.git
+cd rpm-gravity-lab
 npm install
 npm run dev
 ```
@@ -242,8 +252,8 @@ npm install --cache .npm-cache
 从仓库根目录开始：
 
 ```bash
-git clone https://github.com/ddanielwang/rpm-gravity-preflight.git
-cd rpm-gravity-preflight
+git clone https://github.com/ddanielwang/rpm-gravity-lab.git
+cd rpm-gravity-lab
 npm install
 npm run dev
 ```
@@ -280,7 +290,7 @@ No environment variables, database or server are required. The build output is a
 ## 4. Project Structure / 项目结构
 
 ```text
-rpm-gravity-preflight/
+rpm-gravity-lab/
 ├─ docs/
 │  ├─ preview-zh.png
 │  ├─ preview-en.png
@@ -336,7 +346,7 @@ rpm-gravity-preflight/
 | `src/components/ExperimentReportModal.tsx` | Bilingual experiment-report drawer, table/card layout, strategy build state and MD/CSV/JSON export actions |
 | `src/physics/math.ts` | `Mat3`, SO(3) multiplication, `Ry` / `Rz`, physical-to-Three.js coordinate mapping |
 | `src/physics/simulation.ts` | Trajectory sampling, spherical dwell kernel, snapshots, prefix sums, diagnostics, centrifugal estimate |
-| `src/three/RpmScene.ts` | Per-sphere scene, heat texture, path line, marker, vector arrow, camera framing |
+| `src/three/RpmScene.ts` | Per-sphere scene, heat texture, red path line, camera framing |
 | `src/components/Stage.tsx` | Twin-sphere stage, view presets, transport bar, layer state |
 | `src/components/AnalysisPanel.tsx` | Live diagnostics, convergence chart, warnings, report entry points |
 | `src/components/ControlPanel.tsx` | Parameters, unit switching, x:y ratio pair, sampling metadata |
@@ -402,7 +412,7 @@ Data flow:
 2. After a parameter change, the app waits 150 ms and rebuilds both `SimulationData` objects.
 3. The build phase creates the `Float32Array` trajectory, `Float64Array` residual prefix sums, a 360 × 180 dwell grid, about 48 heat snapshots, and final diagnostics.
 4. Two `RpmScene` instances share one `timeRef` playhead and each runs its own RAF render loop.
-5. During playback, each scene applies only newly reached samples, then updates the trajectory line `instanceCount` and instantaneous vector.
+5. During playback, each scene applies only newly reached samples, then updates the trajectory line `instanceCount` and dwell heat. The removed current-vector highlight is no longer rendered.
 6. The analysis panel refreshes numbers, dwell statistics and the SVG chart at a lower rate, avoiding a full React re-render every frame.
 7. The Experiment Report builder reuses the current simulations and deterministically builds preset/literature rows; all export formats consume the same report rows.
 8. All computation and export happen in the browser; there is no backend, API, database, account or telemetry.
@@ -632,7 +642,7 @@ headless Chrome + SwiftShader（软件 WebGL）、1440 × 857 视口下的实测
 - **Compile-time completeness**: `src/i18n/en.ts` is typed as `Record<keyof Dict, string>`; missing, misspelled or extra keys fail the TypeScript build.
 - **Provider**: `I18nProvider` exposes `t(key, vars)`, `num(value, digits)`, `dateTime(date)`, `setLocale` and `toggleLocale`.
 - **Live switching**: the `中文 / EN` control updates every React component and 3D HUD without reload.
-- **Remembered choice**: stored in `localStorage` under `rpm-gravity-preflight.locale`; default is Chinese.
+- **Remembered choice**: stored in `localStorage` under `rpm-gravity-lab.locale`; default is Chinese.
 - **Numbers and dates**: `Intl.NumberFormat` / `Intl.DateTimeFormat`, using `zh-CN` or `en-US`.
 - **Full coverage**: titles, navigation, parameters, units, slider help, presets, 3D HUD, colourbar, chart axes, legends, diagnostics, warnings, modals, footer and reports come from dictionaries.
 - **Language-neutral symbols**: `X/Y/Z`, `SO(3)`, `g`, `mg`, `Δt`, `ω` and similar notation remain universal.
@@ -644,7 +654,7 @@ headless Chrome + SwiftShader（软件 WebGL）、1440 × 857 视口下的实测
 - **编译期完整性**：`src/i18n/en.ts` 声明为 `Record<keyof Dict, string>`；漏翻、键名错误或多余键都会使 TypeScript 构建失败。
 - **Provider**：`I18nProvider` 提供 `t(key, vars)`、`num(value, digits)`、`dateTime(date)`、`setLocale` 与 `toggleLocale`。
 - **实时切换**：顶栏 `中文 / EN` 控件无需刷新页面即可更新所有 React 组件与 3D HUD。
-- **记忆选择**：使用 `localStorage`，键为 `rpm-gravity-preflight.locale`，默认中文。
+- **记忆选择**：使用 `localStorage`，键为 `rpm-gravity-lab.locale`，默认中文。
 - **数字与日期**：使用 `Intl.NumberFormat` / `Intl.DateTimeFormat`，中文为 `zh-CN`，英文为 `en-US`。
 - **全量覆盖**：标题、导航、参数、单位、滑块说明、预设、3D HUD、色标、图表坐标轴、图例、诊断、警示、弹窗、页脚与报告均由字典提供。
 - **语言中立符号**：`X/Y/Z`、`SO(3)`、`g`、`mg`、`Δt`、`ω` 等数学/物理符号保持通用。
@@ -747,23 +757,23 @@ The Experiment Report toolbar provides three one-click exports:
 
 | Format | File base | Contents |
 | --- | --- | --- |
-| Markdown `.md` | `rpm-gravity-preflight-experiment-report` | print-friendly assumptions, matrix, classification legend and selection guidance |
-| CSV `.csv` | `rpm-gravity-preflight-experiment-matrix` | UTF-8 BOM, canonical English headers, one row per strategy, ready for Excel/Python/Origin |
-| JSON `.json` | `rpm-gravity-preflight-experiment-report` | existing report structure plus an additive `experimentReport` matrix |
+| Markdown `.md` | `rpm-gravity-lab-experiment-report` | print-friendly assumptions, matrix, classification legend and selection guidance |
+| CSV `.csv` | `rpm-gravity-lab-experiment-matrix` | UTF-8 BOM, canonical English headers, one row per strategy, ready for Excel/Python/Origin |
+| JSON `.json` | `rpm-gravity-lab-experiment-report` | existing report structure plus an additive `experimentReport` matrix |
 
 Example filenames:
 
 ```text
-rpm-gravity-preflight-experiment-report-zh-20261211-233534.json
-rpm-gravity-preflight-experiment-report-en-20261211-233538.md
-rpm-gravity-preflight-experiment-matrix-zh-20261211-233534.csv
+rpm-gravity-lab-experiment-report-zh-20261211-233534.json
+rpm-gravity-lab-experiment-report-en-20261211-233538.md
+rpm-gravity-lab-experiment-matrix-zh-20261211-233534.csv
 ```
 
 The base JSON top-level fields are preserved; `experimentReport` is additive:
 
 ```json
 {
-  "schema": "rpm-gravity-preflight/1.0",
+  "schema": "rpm-gravity-lab/1.0",
   "generatedAt": "ISO-8601 UTC",
   "locale": "zh-CN | en-US",
   "playhead_s": 0,
@@ -775,7 +785,7 @@ The base JSON top-level fields are preserved; `experimentReport` is additive:
   "summary": [],
   "note": "",
   "experimentReport": {
-    "schema": "rpm-gravity-preflight-experiment-report/1.0",
+    "schema": "rpm-gravity-lab-experiment-report/1.0",
     "assumptions": [],
     "reference": "",
     "baseline_note": "",
@@ -857,23 +867,23 @@ Experiment Report 工具栏提供三种一键导出：
 
 | 格式 | 文件基础名 | 内容 |
 | --- | --- | --- |
-| Markdown `.md` | `rpm-gravity-preflight-experiment-report` | 打印友好的假设、矩阵、分级图例与筛选建议 |
-| CSV `.csv` | `rpm-gravity-preflight-experiment-matrix` | UTF-8 BOM、规范英文表头、每策略一行，可直接导入 Excel/Python/Origin |
-| JSON `.json` | `rpm-gravity-preflight-experiment-report` | 保留既有报告结构并增量追加 `experimentReport` 矩阵 |
+| Markdown `.md` | `rpm-gravity-lab-experiment-report` | 打印友好的假设、矩阵、分级图例与筛选建议 |
+| CSV `.csv` | `rpm-gravity-lab-experiment-matrix` | UTF-8 BOM、规范英文表头、每策略一行，可直接导入 Excel/Python/Origin |
+| JSON `.json` | `rpm-gravity-lab-experiment-report` | 保留既有报告结构并增量追加 `experimentReport` 矩阵 |
 
 文件名示例：
 
 ```text
-rpm-gravity-preflight-experiment-report-zh-20261211-233534.json
-rpm-gravity-preflight-experiment-report-en-20261211-233538.md
-rpm-gravity-preflight-experiment-matrix-zh-20261211-233534.csv
+rpm-gravity-lab-experiment-report-zh-20261211-233534.json
+rpm-gravity-lab-experiment-report-en-20261211-233538.md
+rpm-gravity-lab-experiment-matrix-zh-20261211-233534.csv
 ```
 
 基础 JSON 顶层字段保持不变，`experimentReport` 为增量字段：
 
 ```json
 {
-  "schema": "rpm-gravity-preflight/1.0",
+  "schema": "rpm-gravity-lab/1.0",
   "generatedAt": "ISO-8601 UTC",
   "locale": "zh-CN | en-US",
   "playhead_s": 0,
@@ -885,7 +895,7 @@ rpm-gravity-preflight-experiment-matrix-zh-20261211-233534.csv
   "summary": [],
   "note": "",
   "experimentReport": {
-    "schema": "rpm-gravity-preflight-experiment-report/1.0",
+    "schema": "rpm-gravity-lab-experiment-report/1.0",
     "assumptions": [],
     "reference": "",
     "baseline_note": "",
@@ -927,7 +937,7 @@ All exports are generated client-side through `Blob`; nothing is uploaded or sto
 
 - drag to orbit; scroll to zoom;
 - six view presets: oblique, front, side, north `+Z`, south `−Z`, reset;
-- per-sphere GVT PNG export (2400 × 2400 transparent);
+- per-sphere GVT PNG export (2400 × 2400, white or transparent);
 - smooth camera transitions that stop when the user starts dragging.
 
 Playback:
@@ -936,7 +946,7 @@ Playback:
 - draggable timeline;
 - current seconds, single-axis accumulated turns, dual-axis outer/inner accumulated turns;
 - custom playback speed 0.1×–1000×;
-- layers: dwell heat, trajectory, instantaneous vector.
+- layers: dwell heat, trajectory.
 
 | Key | Action |
 | --- | --- |
@@ -986,8 +996,8 @@ Performed checks:
 
 - `npx tsc --noEmit`: pass.
 - `npm run build`: Vite production build passes (the only warning is a non-blocking >500 kB Three.js chunk).
-- Browser smoke tests: Chrome 158 headless at 1440 × 857 and 390 × 844, including the bilingual principles/coordinate guide and the experiment report.
-- Verified: live language switching, guide modal (principles + coordinates + idealized report boundary), six views, three stage modes, layer toggles, timeline scrubbing, custom playback speed (0.1×–1000×), 6-decimal speed inputs, x:y ratio input, durations beyond 1800 s, GVT PNG export and MD/CSV/JSON experiment-report export.
+- Browser smoke tests: Chrome 159 headless at 1440 × 900 and 390 × 844, including the light theme, bilingual principles/coordinate guide, Figure Lab and the experiment report.
+- Verified: live language switching, guide modal (principles + coordinates + idealized report boundary), six views, three stage modes, two layer toggles, timeline scrubbing, custom playback speed (0.1×–1000×), 6-decimal speed inputs, x:y ratio input, durations beyond 1800 s, white/transparent GVT PNG export, Figure Lab (taSMG linear/log, ideal 3-axis, arbitrary-range GVT, 1600–3200 px export, theory CSV export) and MD/CSV/JSON experiment-report export.
 - Browser console: 0 runtime exceptions, 0 console errors, 0 missing-i18n warnings.
 - Numerical audit: trapezoidal residual agrees with an independent trapezoidal recomputation to ~1e-10 g (Float32 trajectory quantization); full heat vs snapshot/incremental restore agrees to 0 max absolute difference on both default and 1800 s runs; end-of-run live diagnostics equal final statistics; hidden-mode heat/statistics continue advancing while the other sphere is expanded.
 - 1800 s / 90,001-sample long run: precompute ~1.1 s; playback accepts 0.1×–1000× and reaches the end at 1000× in the headless test.
@@ -1005,8 +1015,8 @@ This repository does not yet include an automated test suite. Recommended additi
 
 - `npx tsc --noEmit`：通过。
 - `npm run build`：Vite 生产构建通过（仅有 Three.js 单 chunk 超过 500 kB 的非阻塞提示）。
-- 浏览器冒烟测试：Chrome 158 headless，1440 × 857 与 390 × 844 视口，包含中英双语原理/坐标说明弹窗与实验评估报告。
-- 已验证：中英实时切换、说明弹窗（原理 + 坐标 + 理想实验边界）、六种视角、三种舞台模式、图层开关、时间轴拖动、0.1×–1000× 自定义倍速、6 位小数速度输入、x:y 速比、超过 1800 s 的仿真、GVT PNG 导出与 MD/CSV/JSON 实验报告导出。
+- 浏览器冒烟测试：Chrome 159 headless，1440 × 900 与 390 × 844 视口，包含浅色主题、中英双语原理/坐标说明弹窗、图像工作台与实验评估报告。
+- 已验证：中英实时切换、说明弹窗（原理 + 坐标 + 理想实验边界）、六种视角、三种舞台模式、图层开关、时间轴拖动、0.1×–1000× 自定义倍速、6 位小数速度输入、x:y 速比、超过 1800 s 的仿真、GVT PNG 导出、图像工作台（taSMG 线性/对数、理想三轴、任意时间段 GVT、1600–3200 px 导出）与 MD/CSV/JSON 实验报告导出。
 - 浏览器控制台：0 个运行时异常、0 个 console error、0 个 i18n 缺失键警告。
 - 数值一致性审计：梯形残余重力与独立梯形重算相差约 1e-10 g（Float32 轨迹量化）；默认与 1800 s 长时下，全量热力与快照/增量恢复的最大绝对差为 0；终点实时诊断与最终统计一致；单球放大时隐藏模式的热力与统计仍继续推进。
 - 1800 s / 90,001 样本长时预构建约 1.1 s；播放支持 0.1×–1000×，1000× 在无头测试中可到达终点。
@@ -1027,7 +1037,7 @@ This repository does not yet include an automated test suite. Recommended additi
 
 The project is a static SPA with no server routes, APIs or databases.
 
-GitHub Pages for the project subpath `https://ddanielwang.github.io/rpm-gravity-preflight/`:
+GitHub Pages for the project subpath `https://ddanielwang.github.io/rpm-gravity-lab/`:
 
 ```ts
 // vite.config.ts
@@ -1035,7 +1045,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: '/rpm-gravity-preflight/',
+  base: '/rpm-gravity-lab/',
   plugins: [react()],
 })
 ```
@@ -1061,7 +1071,7 @@ There is no client-side routing, so no SPA fallback rewrite is required.
 
 本项目是纯静态 SPA，无服务端路由、API 或数据库。
 
-部署到 GitHub Pages 项目子路径 `https://ddanielwang.github.io/rpm-gravity-preflight/` 时：
+部署到 GitHub Pages 项目子路径 `https://ddanielwang.github.io/rpm-gravity-lab/` 时：
 
 ```ts
 // vite.config.ts
@@ -1069,7 +1079,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: '/rpm-gravity-preflight/',
+  base: '/rpm-gravity-lab/',
   plugins: [react()],
 })
 ```
@@ -1207,6 +1217,6 @@ See each package or repository for the complete license text.
 
 ---
 
-**Repository:** [https://github.com/ddanielwang/rpm-gravity-preflight](https://github.com/ddanielwang/rpm-gravity-preflight)  
-**Issues:** [https://github.com/ddanielwang/rpm-gravity-preflight/issues](https://github.com/ddanielwang/rpm-gravity-preflight/issues)  
+**Repository:** [https://github.com/ddanielwang/rpm-gravity-lab](https://github.com/ddanielwang/rpm-gravity-lab)  
+**Issues:** [https://github.com/ddanielwang/rpm-gravity-lab/issues](https://github.com/ddanielwang/rpm-gravity-lab/issues)  
 **License:** [MIT](LICENSE) · © 2026 Duaner Daniel Wang / ddanielwang

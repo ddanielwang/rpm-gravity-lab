@@ -12,6 +12,7 @@ import {
   PRESETS,
 } from './presets'
 import type {
+  SphereBackground,
   DualConfig,
   GlobalConfig,
   LayerState,
@@ -27,6 +28,7 @@ import { Stage } from './components/Stage'
 import { AnalysisPanel } from './components/AnalysisPanel'
 import { CoordinateModal } from './components/CoordinateModal'
 import { ExperimentReportModal } from './components/ExperimentReportModal'
+import { FigureLab } from './components/FigureLab'
 import { Icon } from './components/Icon'
 
 interface SimulationBundle {
@@ -59,9 +61,11 @@ export default function App() {
   const [stageMode, setStageMode] = useState<StageMode>('compare')
   const [view, setView] = useState<ViewPreset>('oblique')
   const [layers, setLayers] = useState<LayerState>(INITIAL_LAYERS)
+  const [sphereBackground, setSphereBackground] = useState<SphereBackground>('white')
   const [liveStats, setLiveStats] = useState({ single: ZERO_STATS, dual: ZERO_STATS })
   const [guideOpen, setGuideOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
+  const [figureOpen, setFigureOpen] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
 
   const timeRef = useRef(0)
@@ -322,6 +326,7 @@ export default function App() {
         canOpenReport={Boolean(sims) && !computing}
         onOpenGuide={() => setGuideOpen(true)}
         onOpenReport={handleOpenReport}
+        onOpenFigures={() => setFigureOpen(true)}
       />
 
       <div className="workspace">
@@ -351,6 +356,8 @@ export default function App() {
           stageMode={stageMode}
           view={view}
           layers={layers}
+          sphereBackground={sphereBackground}
+          onSphereBackground={setSphereBackground}
           computing={computing}
           buildMs={sims?.buildMs ?? null}
           onPlay={handlePlay}
@@ -416,6 +423,16 @@ export default function App() {
       </footer>
 
       <CoordinateModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+
+      {sims ? (
+        <FigureLab
+          open={figureOpen}
+          onClose={() => setFigureOpen(false)}
+          single={sims.single}
+          dual={sims.dual}
+          duration={dataDuration}
+        />
+      ) : null}
 
       {sims ? (
         <ExperimentReportModal

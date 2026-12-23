@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { useI18n } from '../i18n'
 import { RpmScene } from '../three/RpmScene'
+import { sceneRegistry } from '../three/sceneRegistry'
 import {
   residualAtTime,
   turnsAtTime,
   type SimulationData,
 } from '../physics/simulation'
-import type { LayerState, ViewPreset } from '../types'
+import type { LayerState, SphereBackground, ViewPreset } from '../types'
 import { Icon } from './Icon'
 
 const ACCENTS = { single: 0xffb35c, dual: 0x5dd8ca } as const
@@ -18,6 +19,7 @@ interface SphereViewProps {
   currentTime: number
   view: ViewPreset
   layers: LayerState
+  background: SphereBackground
   sceneRef: MutableRefObject<RpmScene | null>
   hidden?: boolean
 }
@@ -29,6 +31,7 @@ export function SphereView({
   currentTime,
   view,
   layers,
+  background,
   sceneRef,
   hidden = false,
 }: SphereViewProps) {
@@ -46,13 +49,16 @@ export function SphereView({
       scene = new RpmScene(container, ACCENTS[mode], () => timeRef.current)
       scene.setLayers(initialLayers.current)
       scene.setView(initialView.current)
+      scene.setBackground(background)
       sceneRef.current = scene
+      sceneRegistry[mode] = scene
     } catch (err) {
       console.error('WebGL scene failed', err)
       setError(true)
     }
     return () => {
       if (sceneRef.current === scene) sceneRef.current = null
+      if (sceneRegistry[mode] === scene) sceneRegistry[mode] = null
       scene?.dispose()
     }
     // The WebGL context is intentionally created only when the mode changes.
@@ -70,6 +76,10 @@ export function SphereView({
   useEffect(() => {
     sceneRef.current?.setLayers(layers)
   }, [layers, sceneRef])
+
+  useEffect(() => {
+    sceneRef.current?.setBackground(background)
+  }, [background, sceneRef])
 
   const exportGvt = () => {
     const scene = sceneRef.current
@@ -93,6 +103,7 @@ export function SphereView({
   return (
     <article
       className={`sphere-card ${mode} ${hidden ? 'is-hidden' : ''}`}
+      data-background={background}
       aria-label={isSingle ? t('stage.singleTitle') : t('stage.dualTitle')}
     >
       <div className="sphere-head">
@@ -141,11 +152,6 @@ export function SphereView({
                   inner: num(turns.inner, 2),
                 })}
           </span>
-        </div>
-
-        <div className="sphere-drag-hint">
-          <Icon name="orbit" size={13} />
-          <span>{t('stage.dragHint')}</span>
         </div>
 
         {!layers.heat ? <div className="layer-off-pill">{t('stage.heatOff')}</div> : null}

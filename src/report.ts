@@ -48,7 +48,7 @@ export interface ExperimentStrategyJson {
 }
 
 export interface ExperimentReportExtension {
-  schema: 'rpm-gravity-preflight-experiment-report/1.0'
+  schema: 'rpm-gravity-lab-experiment-report/1.0'
   generatedAt: string
   assumptions: string[]
   reference: string
@@ -78,7 +78,7 @@ interface ReportInput {
 }
 
 export interface RpmReport {
-  schema: 'rpm-gravity-preflight/1.0'
+  schema: 'rpm-gravity-lab/1.0'
   generatedAt: string
   locale: string
   language: string
@@ -240,7 +240,7 @@ export function createReport(input: ReportInput, i18n: I18nValue): RpmReport {
   }
 
   return {
-    schema: 'rpm-gravity-preflight/1.0',
+    schema: 'rpm-gravity-lab/1.0',
     generatedAt: new Date().toISOString(),
     locale: localeTag,
     language: locale,

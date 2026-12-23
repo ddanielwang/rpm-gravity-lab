@@ -463,6 +463,43 @@ export function indexAtTime(sim: SimulationData, t: number): number {
   return clamp(Math.floor(t / sim.dt + 1e-9), 0, sim.sampleCount - 1)
 }
 
+export function gravityAtTime(sim: SimulationData, t: number): [number, number, number] {
+  const index = indexAtTime(sim, t)
+  const off = index * 3
+  return [sim.positions[off], sim.positions[off + 1], sim.positions[off + 2]]
+}
+
+export function idealGyroAtTime(sim: SimulationData, t: number): [number, number, number] {
+  if (sim.mode === 'single') {
+    const omega = sim.meta.omega ?? 0
+    const active = sim.meta.actualActiveDuration ?? 0
+    if (t >= active - 1e-9) return [0, 0, 0]
+    const sign = sim.meta.direction === 'cw' ? 1 : -1
+    return [0, sign * omega, 0]
+  }
+  const omega1 = sim.meta.omega1 ?? 0
+  const omega2 = sim.meta.omega2 ?? 0
+  // Active body-to-lab R = Rx(ω₁t) Ry(ω₂t).  The body frame sees the
+  // outer X rate projected through the inner Y angle, plus the inner Y rate.
+  const inner = omega2 * t
+  return [
+    omega1 * Math.cos(inner),
+    omega2,
+    omega1 * Math.sin(inner),
+  ]
+}
+
+export function idealSpecificForceAtTime(
+  sim: SimulationData,
+  t: number,
+): [number, number, number] {
+  const [gx, gy, gz] = gravityAtTime(sim, t)
+  const magnitude = 9.80665
+  // An ideal accelerometer measures specific force, opposite the gravity
+  // direction defined by the simulator.
+  return [-gx * magnitude, -gy * magnitude, -gz * magnitude]
+}
+
 export function residualAtTime(sim: SimulationData, t: number): number {
   const index = indexAtTime(sim, t)
   return recordResidual(sim.prefix, sim.positions, index)

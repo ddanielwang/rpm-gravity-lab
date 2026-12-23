@@ -1019,29 +1019,6 @@ button:disabled {
   font-family: var(--font-mono);
   font-weight: 500;
 }
-.axis-formula {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 3px;
-  padding-top: 9px;
-  border-top: 1px dashed var(--line);
-  color: var(--faint);
-  font-size: 9.3px;
-}
-.axis-formula code {
-  align-self: flex-start;
-  max-width: 100%;
-  padding: 4px 7px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  border-radius: 5px;
-  background: rgba(4, 9, 14, 0.6);
-  color: var(--teal);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.01em;
-}
 
 .sample-meta {
   display: grid;

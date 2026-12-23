@@ -591,7 +591,7 @@ export function buildExperimentReportExtension(
   }))
 
   return {
-    schema: 'rpm-gravity-preflight-experiment-report/1.0',
+    schema: 'rpm-gravity-lab-experiment-report/1.0',
     generatedAt: data.generatedAt,
     assumptions: [
       t('experiment.assumptionRigid'),

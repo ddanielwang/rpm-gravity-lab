@@ -1,9 +1,9 @@
 {
-  "name": "rpm-gravity-preflight",
+  "name": "rpm-gravity-lab",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "RPM Gravity Preflight — bilingual interactive 3D Random Positioning Machine pre-flight simulator",
+  "description": "RPM Gravity Laboratory — Design: bilingual 3D Random Positioning Machine pre-flight simulator",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -25,11 +25,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ddanielwang/rpm-gravity-preflight.git"
+    "url": "git+https://github.com/ddanielwang/rpm-gravity-lab.git"
   },
-  "homepage": "https://github.com/ddanielwang/rpm-gravity-preflight#readme",
+  "homepage": "https://github.com/ddanielwang/rpm-gravity-lab#readme",
   "bugs": {
-    "url": "https://github.com/ddanielwang/rpm-gravity-preflight/issues"
+    "url": "https://github.com/ddanielwang/rpm-gravity-lab/issues"
   },
   "author": "Duaner Daniel Wang / ddanielwang"
 }
