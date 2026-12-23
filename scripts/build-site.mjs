@@ -19,8 +19,9 @@ cpSync(dist, join(site, 'design'), { recursive: true })
 cpSync(join(root, 'measurement', 'web', 'index.html'), join(site, 'index.html'))
 cpSync(join(root, 'measurement', 'web', 'favicon.svg'), join(site, 'favicon.svg'))
 cpSync(join(root, 'measurement', 'web', 'measure'), join(site, 'measure'), { recursive: true })
+cpSync(join(root, 'measurement', 'web', 'figures'), join(site, 'figures'), { recursive: true })
 
-const required = ['index.html', 'design/index.html', 'measure/index.html', 'measure/studio.html', 'measure/demo-data.js']
+const required = ['index.html', 'design/index.html', 'measure/index.html', 'figures/index.html', 'measure/demo-data.js']
 const missing = required.filter((entry) => !existsSync(join(site, entry)))
 if (missing.length) {
   console.error(`Static site is missing: ${missing.join(', ')}`)

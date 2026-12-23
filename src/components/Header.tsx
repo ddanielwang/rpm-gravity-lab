@@ -49,7 +49,8 @@ function HeaderBase({
       {labAvailable || staticLabLinks ? (
         <nav className="header-lab-links" aria-label="Laboratory modules">
           <a href="/">Home</a>
-          <a href="/measure/">Measurement</a>
+          <a href="/measure/">Inertia Measurement</a>
+          <a href="/figures/">Figures &amp; Report</a>
         </nav>
       ) : null}
 

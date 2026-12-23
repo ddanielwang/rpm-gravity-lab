@@ -2,10 +2,10 @@ const $ = (id) => document.getElementById(id);
 
 const STRINGS = {
   en: {
-    'page.title': 'Figures & Reports · RPM Gravity Laboratory',
-    'header.sub': 'Measurement · Figures & Reports',
-    'nav.home': 'Home', 'nav.measure': 'Measurement',
-    'title.eyebrow': 'OFFLINE ANALYSIS', 'title.h1': 'Figures & reports',
+    'page.title': 'Figures & Report · RPM Gravity Laboratory',
+    'header.sub': 'Figures & Report',
+    'nav.home': 'Home', 'nav.preflight': 'RPM Preflight', 'nav.measure': 'Inertia Measurement',
+    'title.eyebrow': 'OFFLINE ANALYSIS', 'title.h1': 'Figures & Report',
     'title.lede': 'Select any recorded session, choose a time range and axis limits, then export journal-ready figures or a complete report package.',
     'action.import': 'Import CSV', 'action.refresh': 'Refresh sessions',
     'field.session': 'Session', 'field.start': 'Start (s)', 'field.end': 'End (s)', 'field.origin': 'Cumulative origin',
@@ -18,7 +18,7 @@ const STRINGS = {
     'field.lever': 'Lever arm r (m)',
     'field.unit': 'taSMG unit', 'field.scale': 'Scale', 'field.log': 'Logarithmic',
     'field.yminAuto': 'Y min (auto)', 'field.ymaxAuto': 'Y max (auto)',
-    'curve.actual': 'Measurement', 'curve.theory': 'Theory', 'curve.loadTheory': 'Load theory CSV',
+    'curve.actual': 'Measured', 'curve.theory': 'Theory', 'curve.loadTheory': 'Load theory CSV',
     'curve.hint': 'Theory can be an ideal.csv with ideal_x_model/ideal_y_model/ideal_z_model or a CSV with time and AX/AY/AZ. The reported cumulative taSMG is in g.',
     'field.accelUnit': 'Acceleration unit', 'field.accMin': 'Accel Y min', 'field.accMax': 'Accel Y max',
     'field.gyroMin': 'Gyro Y min', 'field.gyroMax': 'Gyro Y max', 'field.elev': 'Elevation (°)', 'field.azim': 'Azimuth (°)',
@@ -28,6 +28,8 @@ const STRINGS = {
     'action.report': 'Build report package', 'action.downloadReport': 'Download report package',
     'preview.eyebrow': 'PREVIEW', 'preview.placeholder': 'Choose a session and generate a figure. Figures are rendered at the selected size and DPI; SVG and PDF remain vector.',
     'preview.hint': 'Cumulative taSMG is the magnitude of the mean body-frame acceleration vector. Selected range restarts at Start; Session start keeps earlier samples in the cumulative mean while plotting only the selected window.',
+    'preview.hintAxes': 'Three-axis acceleration and angular rate are shown per sample. AX/AY/AZ preserve gravity while gravity-compensated channels remain available; y-axis limits and acceleration units follow the configuration.',
+    'preview.hintGvt': 'Gravity-vector trajectory in the body frame over the selected range. Start/end markers, camera view, background and layer switches are reflected in exports.',
     'preview.tasm': 'Cumulative taSMG', 'preview.axes': 'Three-axis acceleration and angular rate', 'preview.gvt': 'Gravity vector trajectory',
     'meta.rows': 'rows', 'meta.valid': 'valid frames', 'meta.hz': 'Hz', 'meta.seconds': 's',
     'theory.loaded': 'Theory CSV available', 'theory.absent': 'No theory CSV', 'theory.validating': 'Validating theory CSV…',
@@ -64,8 +66,8 @@ const STRINGS = {
   },
   zh: {
     'page.title': '图表与报告 · RPM 重力实验平台',
-    'header.sub': '测量 · 图表与报告',
-    'nav.home': '首页', 'nav.measure': '测量',
+    'header.sub': '图表与报告',
+    'nav.home': '首页', 'nav.preflight': 'RPM 实验前预演', 'nav.measure': '惯性测量',
     'title.eyebrow': '离线分析', 'title.h1': '图表与报告',
     'title.lede': '选择任意已记录会话、时间段和坐标范围，导出适合论文的图像或完整报告包。',
     'action.import': '导入 CSV', 'action.refresh': '刷新会话',
@@ -89,6 +91,8 @@ const STRINGS = {
     'action.report': '生成报告包', 'action.downloadReport': '下载报告包',
     'preview.eyebrow': '预览', 'preview.placeholder': '选择会话并生成图像。图像按所选尺寸与 DPI 渲染；SVG/PDF 保持矢量。',
     'preview.hint': '累积 taSMG 是体坐标系平均加速度矢量的模长。所选时间段从 Start 重新累计；会话起点会保留之前的样本，但只显示所选窗口。',
+    'preview.hintAxes': '逐样本显示三轴加速度和角速度。AX/AY/AZ 保留重力，同时提供重力补偿通道；y 轴范围与加速度单位遵循当前配置。',
+    'preview.hintGvt': '在所选时间段内绘制机体系重力矢量轨迹。起点/终点标记、相机视角、背景和图层开关都会反映在导出中。',
     'preview.tasm': '累积 taSMG', 'preview.axes': '三轴加速度与角速度', 'preview.gvt': '重力矢量轨迹',
     'meta.rows': '行', 'meta.valid': '有效帧', 'meta.hz': 'Hz', 'meta.seconds': 's',
     'theory.loaded': '理论 CSV 可用', 'theory.absent': '未加载理论 CSV', 'theory.validating': '正在校验理论 CSV…',
@@ -362,6 +366,9 @@ function updateTypeVisibility() {
   const titles = { taSMG: t('preview.tasm'), axes: t('preview.axes'), gvt: t('preview.gvt') };
   const title = $('preview-title');
   if (title) title.textContent = titles[type] || titles.taSMG;
+  const hints = { taSMG: t('preview.hint'), axes: t('preview.hintAxes'), gvt: t('preview.hintGvt') };
+  const hint = $('preview-hint');
+  if (hint) hint.textContent = hints[type] || hints.taSMG;
 }
 
 function previewMeta() {

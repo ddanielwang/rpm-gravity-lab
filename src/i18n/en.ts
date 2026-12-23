@@ -2,14 +2,14 @@ import type { Dict } from './zh'
 
 const en: Record<keyof Dict, string> = {
   'app.name': 'RPM Gravity Laboratory',
-  'app.tagline': 'Design · Random Positioning Machine pre-flight',
-  'app.documentTitle': 'Design · RPM Gravity Laboratory',
-  'app.eyebrow': 'RPM GRAVITY LABORATORY · DESIGN',
+  'app.tagline': 'RPM Preflight · Random Positioning Machine pre-flight',
+  'app.documentTitle': 'RPM Preflight · RPM Gravity Laboratory',
+  'app.eyebrow': 'RPM GRAVITY LABORATORY · RPM PREFLIGHT',
   'header.coordinates': 'Guide',
   'header.experimentReport': 'Experiment Report',
   'header.exportJson': 'Export JSON',
   'header.exportText': 'Export summary',
-  'header.figures': 'Figures',
+  'header.figures': 'Figure Lab',
   'header.language': 'Language',
   'header.synced': 'Engine ready',
   'header.computing': 'Recomputing',

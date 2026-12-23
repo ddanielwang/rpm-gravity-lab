@@ -2897,7 +2897,7 @@ button:disabled {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 4px 20px 9px;
+  padding: 14px 20px 9px;
   border-bottom: 0;
   background: transparent;
 }

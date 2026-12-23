@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Measurement · RPM Gravity Laboratory</title>
+  <title>Inertia Measurement · RPM Gravity Laboratory</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./light.css">
@@ -28,8 +28,8 @@
 
       <nav class="lab-links" aria-label="Laboratory modules">
         <a href="../" data-i18n="lab.home">Home</a>
-        <a href="../design/" data-i18n="lab.design">Design</a>
-        <a href="./studio.html" data-i18n="lab.figures">Figures</a>
+        <a href="../design/" data-i18n="lab.design">RPM Preflight</a>
+        <a href="../figures/" data-i18n="lab.figures">Figures &amp; Report</a>
       </nav>
 
       <div class="topbar-controls">
@@ -83,7 +83,6 @@
       </div>
       <div class="lab-toolbar-group lab-toolbar-group--right">
         <label class="import-button" id="import-button"><span data-i18n="import.button">Import CSV</span><input id="import-csv" type="file" accept=".csv,text/csv" hidden></label>
-        <a class="toolbar-link" href="./studio.html" data-i18n="lab.analysis">Figures &amp; reports</a>
       </div>
       <div id="import-progress" class="lab-progress" hidden>
         <div class="lab-progress-track"><span id="import-progress-fill"></span></div>
@@ -218,7 +217,7 @@
             <canvas id="smg-chart" role="img" aria-label="Cumulative taSMG time series" data-i18n-aria-label="smg.canvasAria"></canvas>
             <div id="smg-tooltip" class="chart-tooltip" hidden></div>
           </div>
-          <p class="chart-note" data-i18n="smg.note">Cumulative taSMG = ‖mean(A_body)‖ from the start of the current replay/live session. It is computed from every valid frame and does not reset while the rolling window advances. Long sessions are decimated for display; exact custom ranges and publication figures are available in Figures &amp; reports.</p>
+          <p class="chart-note" data-i18n="smg.note">Cumulative taSMG = ‖mean(A_body)‖ from the start of the current replay/live session. It is computed from every valid frame and does not reset while the rolling window advances. Long sessions are decimated for display; exact custom ranges and publication figures are available in Figures &amp; Report.</p>
         </section>
       </div>
 
@@ -230,7 +229,7 @@
               <h2 data-i18n="static.title">Built-in demo</h2>
             </div>
           </div>
-          <p class="card-note" data-i18n="static.banner">Live BLE, CSV replay and CSV import in Measurement need the local Python backend. Use the built-in Demo here; Figures &amp; Reports can import CSV online.</p>
+          <p class="card-note" data-i18n="static.banner">Live BLE, CSV replay and CSV import in Inertia Measurement need the local Python backend. Use the built-in Demo here; Figures &amp; Report can import CSV online.</p>
         </section>
 
         <section id="spatial-raw-card" class="card engine-card engine-spatial-only">

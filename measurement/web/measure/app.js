@@ -736,7 +736,7 @@ async function handleImport(file) {
   try {
     const payload = await uploadImportCsv(file);
     importProgress(true, t('import.indexing'), null);
-    window.location.href = `./studio.html?session=${encodeURIComponent(payload.session_id)}&auto=1`;
+    window.location.href = `../figures/?session=${encodeURIComponent(payload.session_id)}&auto=1`;
   } catch (error) {
     console.error('CSV import failed', error);
     importProgress(false);

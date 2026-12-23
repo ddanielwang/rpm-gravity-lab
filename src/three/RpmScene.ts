@@ -16,7 +16,8 @@ const SPHERE_RADIUS = 1.58
 const MAX_STEPS_PER_UPDATE = 8192
 const TEXTURE_INTERVAL_MS = 32
 const STATS_INTERVAL_MS = 160
-const MAX_PATH_VERTICES = 9000
+const MIN_PATH_VERTICES = 9000
+const PATH_VERTICES_PER_TURN = 72
 const LUT_SIZE = 1024
 
 const PALETTE: ReadonlyArray<{ at: number; color: readonly [number, number, number] }> = [
@@ -297,6 +298,16 @@ function createArrow(accent: number) {
   return { group, shaft, glow, cone }
 }
 
+function pathVertexBudget(sim: SimulationData): number {
+  const turns = Math.max(
+    sim.meta.finalTurns ?? 0,
+    sim.meta.outerTurns ?? 0,
+    sim.meta.innerTurns ?? 0,
+  )
+  const adaptive = Math.ceil(turns * PATH_VERTICES_PER_TURN)
+  return Math.min(sim.sampleCount, Math.max(MIN_PATH_VERTICES, adaptive))
+}
+
 export class RpmScene {
   private container: HTMLElement
   private timeSource: () => number
@@ -532,7 +543,7 @@ export class RpmScene {
     material.map = this.heatTexture
     material.needsUpdate = true
 
-    const stride = Math.max(1, Math.ceil(sim.sampleCount / MAX_PATH_VERTICES))
+    const stride = Math.max(1, Math.ceil(sim.sampleCount / pathVertexBudget(sim)))
     const indices: number[] = []
     for (let i = 0; i < sim.sampleCount; i += stride) indices.push(i)
     if (indices[indices.length - 1] !== sim.sampleCount - 1) indices.push(sim.sampleCount - 1)
@@ -645,7 +656,7 @@ export class RpmScene {
       const first = indexAtTime(sim, Math.max(0, startS))
       const last = indexAtTime(sim, Math.min(sim.duration, endS))
       if (last > first) {
-        const stride = Math.max(1, Math.ceil((last - first + 1) / MAX_PATH_VERTICES))
+        const stride = Math.max(1, Math.ceil((last - first + 1) / pathVertexBudget(sim)))
         const indices: number[] = []
         for (let i = first; i <= last; i += stride) indices.push(i)
         if (indices[indices.length - 1] !== last) indices.push(last)

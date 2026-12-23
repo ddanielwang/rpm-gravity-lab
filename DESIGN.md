@@ -1,8 +1,8 @@
-# RPM Gravity Laboratory — Design
+# RPM Gravity Laboratory — RPM Preflight
 
-**English:** The Design module of RPM Gravity Laboratory: a bilingual, browser-based 3D pre-flight simulator for Random Positioning Machines. It predicts gravity-direction trajectories, dwell heat, residual-gravity convergence, centrifugal acceleration and sampling risk before a real experiment begins. This repository also ships the Measurement and Figures & Reports modules; the combined site is described in [README.md](README.md).
+**English:** The RPM Preflight module of RPM Gravity Laboratory: a bilingual, browser-based 3D pre-flight simulator for Random Positioning Machines. It predicts gravity-direction trajectories, dwell heat, residual-gravity convergence, centrifugal acceleration and sampling risk before a real experiment begins. This repository also ships the Inertia Measurement and Figures & Report modules; the combined site is described in [README.md](README.md).
 
-**中文：** RPM 重力实验平台的**设计**模块：面向随机定位机（RPM）的浏览器端中英双语三维实验前预测工具。在真实实验开始前，预测重力方向轨迹、停留热力、残余重力收敛、离心加速度与采样风险。本仓库同时包含测量与图表报告模块；完整站点说明见 [README.md](README.md)。
+**中文：** RPM 重力实验平台的 **RPM Preflight** 模块：面向随机定位机（RPM）的浏览器端中英双语三维实验前预测工具。在真实实验开始前，预测重力方向轨迹、停留热力、残余重力收敛、离心加速度与采样风险。本仓库同时包含 Inertia Measurement 与 Figures & Report 模块；完整站点说明见 [README.md](README.md)。
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
@@ -17,7 +17,7 @@
 **Runtime:** static SPA · no backend · local-only computation  
 **License:** MIT © 2026 Duaner Daniel Wang / ddanielwang
 
-**Companion modules:** this repository also contains the Measurement module (live BLE, generic CSV import, cumulative taSMG, GVT and publication studio) and its static online demo. This file is the detailed Design reference; see [README.md](README.md) for the whole platform.
+**Companion modules:** this repository also contains the Inertia Measurement module (live BLE, generic CSV import, cumulative taSMG, GVT and publication studio) and the online Figures & Report service. This file is the detailed RPM Preflight reference; see [README.md](README.md) for the whole platform.
 
 | English UI | Chinese UI / 中文界面 |
 |:---:|:---:|
@@ -64,7 +64,7 @@
 
 **English**
 
-RPM Gravity Laboratory — Design (the former RPM Gravity Preflight) is a completely client-side pre-flight prediction and visualization application. It does not control hardware and does not replace metrology calibration. It converts rotation parameters into observable, comparable and exportable evidence about the gravity-direction distribution.
+RPM Gravity Laboratory — RPM Preflight is a completely client-side pre-flight prediction and visualization application. It does not control hardware and does not replace metrology calibration. It converts rotation parameters into observable, comparable and exportable evidence about the gravity-direction distribution.
 
 It is designed for:
 
@@ -83,7 +83,7 @@ It is explicitly not intended for:
 
 **中文**
 
-RPM Gravity Laboratory — Design（原 RPM Gravity Preflight）是一个完全运行在浏览器中的实验前预测与可视化应用。它不控制硬件，也不替代计量校准；它把“旋转参数”转换为可观察、可比较、可导出的重力方向分布证据。
+RPM Gravity Laboratory — RPM Preflight是一个完全运行在浏览器中的实验前预测与可视化应用。它不控制硬件，也不替代计量校准；它把“旋转参数”转换为可观察、可比较、可导出的重力方向分布证据。
 
 它适合：
 
@@ -125,8 +125,8 @@ RPM Gravity Laboratory — Design（原 RPM Gravity Preflight）是一个完全�
 - **Complete bilingual UI**: every label, 3D HUD, colourbar, chart, warning, modal, preset and exported report follows the selected language in real time.
 - **Bilingual scientific exports**: Markdown pre-assessment, canonical-header CSV for Excel/Python/Origin and extended JSON; the JSON preserves the existing report structure and appends the full strategy matrix. All exports share the same rows as the web table.
 - **GVT image export**: each sphere has a one-click 2400 × 2400 PNG export of the trajectory, axes and heat, with a selectable white or transparent background.
-- **Figure lab**: custom time ranges for cumulative taSMG (linear/log), ideal 3-axis acceleration and gyro, arbitrary-range GVT capture, editable y-axis limits, 1600–3200 px publication PNG export and an ideal-theory CSV export for use in the Measurement studio.
-- **Unified light interface**: the Design module is styled for the RPM Gravity Laboratory light workspace, uses text-only branding, hides range sliders in favour of numeric fields, and links to Home / Measurement when served by the local lab server. The GVT sphere background is selectable white or transparent.
+- **Figure lab**: custom time ranges for cumulative taSMG (linear/log), ideal 3-axis acceleration and gyro, arbitrary-range GVT capture, editable y-axis limits, 1600–3200 px publication PNG export and an ideal-theory CSV export for use in Figures & Report.
+- **Unified light interface**: the RPM Preflight module is styled for the RPM Gravity Laboratory light workspace, uses text-only branding, hides range sliders in favour of numeric fields, and links to Home / Inertia Measurement when served by the local lab server. The GVT sphere background is selectable white or transparent.
 - **Full interaction**: drag-to-orbit, scroll-to-zoom (without the on-canvas hint), six view presets, play/pause/replay, draggable timeline, custom 0.1×–1000× speed and two layer toggles (heat and trajectory).
 - **Responsive and accessible**: three-column desktop, two-column tablet, single-column mobile; keyboard shortcuts, accessible labels, reduced-motion fallback and a localized WebGL failure message.
 - **No randomness**: trajectories, heat and diagnostics are fully deterministic.
@@ -153,7 +153,7 @@ RPM Gravity Laboratory — Design（原 RPM Gravity Preflight）是一个完全�
 - **双语科研导出**：Markdown 实验预评估、规范英文表头的 CSV（便于 Excel / Python / Origin）以及扩展 JSON；JSON 保留既有报告结构并追加完整策略矩阵。所有导出与网页表格使用同一组行数据。
 - **GVT 图片导出**：每个球提供一键导出轨迹、坐标轴与热力的 2400 × 2400 PNG，背景可选白色或透明。
 - **图像工作台**：任意时间段累积 taSMG（线性/对数）、理想三轴加速度与角速度、任意时间段 GVT 捕获、可编辑纵轴范围、1600–3200 px 发表级 PNG 导出，以及可导出到测量图像工作室的理论 CSV。
-- **统一浅色界面**：设计模块适配 RPM Gravity Laboratory 浅色工作区，品牌仅保留文字，参数控制台隐藏滑杆而保留数值输入；由本地实验平台服务时显示 Home / Measurement 导航。GVT 球体背景可选白色或透明。
+- **统一浅色界面**：RPM Preflight 模块适配 RPM Gravity Laboratory 浅色工作区，品牌仅保留文字，参数控制台隐藏滑杆而保留数值输入；由本地实验平台服务时显示 Home / Inertia Measurement / Figures & Report 导航。GVT 球体背景可选白色或透明。
 - **完整交互**：鼠标拖拽旋转、滚轮缩放（不显示画布内提示文字）、六种视角、播放/暂停/重播、可拖拽进度条、0.1×–1000× 自定义倍速与两个图层开关（热力与轨迹）。
 - **响应式与可访问性**：桌面三栏、平板双栏、手机单栏；键盘快捷键、可访问标签、减少动效降级与本地化 WebGL 失败提示。
 - **无随机性**：轨迹、热力与诊断完全确定。

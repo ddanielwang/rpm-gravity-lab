@@ -214,7 +214,7 @@ body {
 .experiment-kpi-label { color: var(--muted); }
 .experiment-kpi-value { color: var(--text); }
 .experiment-assumptions { border-color: var(--line); background: #fbfbfd; }
-.experiment-toolbar { border-bottom: 0; background: transparent; padding-top: 2px; padding-bottom: 8px; }
+.experiment-toolbar { border-bottom: 0; background: transparent; padding-top: 14px; padding-bottom: 8px; }
 .experiment-export-button { background: #fff; border-color: var(--line); color: var(--text); }
 .experiment-export-button.primary { color: #b25000; }
 .experiment-card { border-color: var(--line); background: #fff; }
