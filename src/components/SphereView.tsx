@@ -7,7 +7,7 @@ import {
   turnsAtTime,
   type SimulationData,
 } from '../physics/simulation'
-import type { LayerState, SphereBackground, ViewPreset } from '../types'
+import type { LayerState, SphereBackground, SphereFill, ViewPreset } from '../types'
 import { Icon } from './Icon'
 
 const ACCENTS = { single: 0xffb35c, dual: 0x5dd8ca } as const
@@ -20,6 +20,10 @@ interface SphereViewProps {
   view: ViewPreset
   layers: LayerState
   background: SphereBackground
+  sphereFill: SphereFill
+  referenceGrid: boolean
+  showCurrentVector: boolean
+  showCumulativeVector: boolean
   sceneRef: MutableRefObject<RpmScene | null>
   hidden?: boolean
 }
@@ -32,6 +36,10 @@ export function SphereView({
   view,
   layers,
   background,
+  sphereFill,
+  referenceGrid,
+  showCurrentVector,
+  showCumulativeVector,
   sceneRef,
   hidden = false,
 }: SphereViewProps) {
@@ -80,6 +88,18 @@ export function SphereView({
   useEffect(() => {
     sceneRef.current?.setBackground(background)
   }, [background, sceneRef])
+
+  useEffect(() => {
+    sceneRef.current?.setSphereFill(sphereFill)
+  }, [sphereFill, sceneRef])
+
+  useEffect(() => {
+    sceneRef.current?.setReferenceGrid(referenceGrid)
+  }, [referenceGrid, sceneRef])
+
+  useEffect(() => {
+    sceneRef.current?.setVectorOptions(showCurrentVector, showCumulativeVector)
+  }, [showCurrentVector, showCumulativeVector, sceneRef])
 
   const exportGvt = () => {
     const scene = sceneRef.current
@@ -154,7 +174,6 @@ export function SphereView({
           </span>
         </div>
 
-        {!layers.heat ? <div className="layer-off-pill">{t('stage.heatOff')}</div> : null}
 
         <div className="colorbar" title={t('stage.colorbarHint')}>
           <div className="colorbar-head">

@@ -81,7 +81,7 @@ Home 提供三个入口卡片：RPM Preflight、Inertia Measurement 与 Figures 
 
 The repository supports two build targets:
 
-- **Static site (`npm run build:site`)** — the target deployed by Vercel. It contains Home, RPM Preflight, Inertia Measurement and Figures & Report. There is no persistent local Python server on Vercel, so Inertia Measurement starts automatically in **Demo** with a recorded RPM segment. Figures & Report remains a real workbench: it imports a CSV (and optional theory CSV) in the browser and sends it to the stateless `/api/studio_online` Python function for figures, range metrics and report packages. Files up to about 4 MB work online; larger logs, live BLE, Inertia Measurement CSV replay/import and Inertia Measurement recording remain local. The serverless function is configured in `vercel.json` and uses the same `trajviz/studio.py` code as the local app.
+- **Static site (`npm run build:site`)** — the target deployed by Vercel. It contains Home, RPM Preflight, Inertia Measurement and Figures & Report. There is no persistent local Python server on Vercel, so Inertia Measurement starts automatically in **Demo** with a smooth synthetic RPM/motion segment. Figures & Report remains a real workbench: it imports a CSV (and optional theory CSV) in the browser and sends it to the stateless `/api/studio_online` Python function for figures, range metrics and report packages. Files up to about 4 MB work online; larger logs, live BLE, Inertia Measurement CSV replay/import and Inertia Measurement recording remain local. The serverless function is configured in `vercel.json` and uses the same `trajviz/studio.py` code as the local app.
 - **Local full site (`npm run build:local`)** — builds RPM Preflight into `measurement/web/design/` and then runs the included Python server. This keeps the complete localhost functionality: im600 BLE, CSV replay and generic CSV import, custom ranges, Matplotlib figures and ZIP reports.
 
 The static site detects the absence of `/api/health` and switches Inertia Measurement to Demo; Figures & Report switches to its online CSV workflow. A visible sidebar card in Inertia Measurement and a banner in Figures & Report explain the boundary. There are no fake API calls or unhandled errors in the online mode.
@@ -90,7 +90,7 @@ The static site detects the absence of `/api/health` and switches Inertia Measur
 
 本仓库支持两种构建目标：
 
-- **静态站点（`npm run build:site`）** — Vercel 使用此目标。包含 Home、RPM Preflight、Inertia Measurement 与 Figures & Report。Vercel 不运行持久的本地 Python 服务器，因此 Inertia Measurement 会自动进入**演示**模式并播放一段已录制的 RPM 数据。Figures & Report 仍是真实工作台：浏览器导入 CSV（及可选理论 CSV），由无状态的 `/api/studio_online` Python 函数生成图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志、实时 BLE、Inertia Measurement 的 CSV 回放/导入与记录仍保留在本地。`vercel.json` 配置该无服务器函数，并复用与本地相同的 `trajviz/studio.py` 代码。
+- **静态站点（`npm run build:site`）** — Vercel 使用此目标。包含 Home、RPM Preflight、Inertia Measurement 与 Figures & Report。Vercel 不运行持久的本地 Python 服务器，因此 Inertia Measurement 会自动进入**演示**模式并播放一段平滑的合成 RPM/运动数据。Figures & Report 仍是真实工作台：浏览器导入 CSV（及可选理论 CSV），由无状态的 `/api/studio_online` Python 函数生成图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志、实时 BLE、Inertia Measurement 的 CSV 回放/导入与记录仍保留在本地。`vercel.json` 配置该无服务器函数，并复用与本地相同的 `trajviz/studio.py` 代码。
 - **本地完整站点（`npm run build:local`）** — 将 RPM Preflight 构建到 `measurement/web/design/`，然后运行随附的 Python 服务器。localhost 的完整功能保持不变：im600 BLE、CSV 回放与通用 CSV 导入、自定义时间段、Matplotlib 图像与 ZIP 报告。
 
 静态站点会检测 `/api/health` 是否存在，Inertia Measurement 自动切换到演示，Figures & Report 切换到在线 CSV 流程。Inertia Measurement 右侧边栏卡片和 Figures & Report 横幅会说明边界。线上模式不会产生虚假 API 调用或未处理错误。
@@ -169,12 +169,12 @@ npx serve dist-site
 
 The Inertia Measurement page selects **Live**, **Replay**, or **Demo** and supports **Spatial** and **RPM** views.
 
-- **Demo** — a built-in 20 s recorded RPM segment loops automatically. It uses the real pipeline’s precomputed frames and snapshots, so the trajectory, taSMG, telemetry, residual-gravity engine and RPM sphere move without BLE or a local backend. The demo is available locally too.
+- **Demo** — a built-in 30 s smooth synthetic motion segment loops automatically. It is generated through the real pipeline with 50 Hz frames, zero gaps and a closed 3D trajectory; the trajectory, taSMG, telemetry, residual-gravity engine and RPM sphere move without BLE or a local backend. The demo is available locally too.
 - **Live BLE** — only the compatible im600-V3.13 firmware/hardware is supported. This is not a generic third-party BLE driver. If BLE is unavailable, the page says so and offers Replay when sessions exist or Demo. Other sensors should use the local CSV import path.
 - **Replay** — the progress bar is draggable. Seeking re-prerolls the pipeline to preserve cumulative metrics, but keeps the previous frame/visual and shows the requested target while the server catches up instead of restarting at zero; speed is a free numeric field (0.1–100×) and speed changes keep the current position.
 - **Telemetry window** — the Window control is a custom numeric input, default 60 s (white field, black text), replacing the old 10/30/60 s buttons.
 - **Spatial view** — includes the square world-axis gizmo with a light gray background.
-- **RPM view** — body-fixed specific-force sphere with red GVT trail, dwell heat, optional white/transparent background, residual-gravity engine, coverage, gyro statistics and quality panel. Current-vector highlight, residual arrow and sensor ball are removed; residual values remain numeric.
+- **RPM view** — body-fixed sphere with a fixed open-front axis box whose labels follow the three outer edges, Preflight-style grey latitude/longitude grid, a thin default pure red GVT trail, optional heatmap, independent white/transparent sphere and image background, optional reference grid, selectable current/cumulative gravity vectors, image export and the residual-gravity engine. The sphere no longer shows colored heat dots by default; the coordinate system stays fixed while only the gravity vector travels.
 - **Range analysis** — directly under the Residual gravity engine, select Start/End, use Full session / Last 10 min / Last 10 s, and compute the same RpmEngine metrics for that interval, its final 10 s window and its end instant. Export metrics as CSV or JSON. This is available for local replay/imported sessions.
 - **Recording** — canonical CSV writing through the File System Access API, with download fallback. Import uses real upload bytes and server stages; no fake percentage.
 - **Import CSV** — local-only on Inertia Measurement. Generic column mapping is the intended external-sensor path (see [CSV compatibility](#csv)). Online, Inertia Measurement uses Demo; Figures & Report has its own online CSV import.
@@ -183,12 +183,12 @@ The Inertia Measurement page selects **Live**, **Replay**, or **Demo** and suppo
 
 Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 **Spatial** 与 **RPM** 视图。
 
-- **Demo（演示）** — 内置 20 s 已录制 RPM 片段自动循环播放。它使用真实管线预计算的帧与快照，因此轨迹、taSMG、遥测、残余重力引擎和 RPM 球体无需 BLE 或本地后端即可动态显示；本地也可使用演示。
+- **Demo（演示）** — 内置 30 s 平滑合成运动片段自动循环播放。通过真实管线以 50 Hz 生成，无丢帧，3D 轨迹闭合；轨迹、taSMG、遥测、残余重力引擎和 RPM 球体无需 BLE 或本地后端即可动态显示；本地也可使用演示。
 - **Live BLE（实时）** — 仅支持兼容的 im600-V3.13 固件/硬件，不是通用第三方 BLE 驱动。BLE 不可用时会明确提示，并在有会话时提供回放或演示；其他传感器请使用本地 CSV 导入。
 - **Replay（回放）** — 进度条可拖动；跳转会预跑流水线以保留累计指标，但会保留上一帧画面并显示目标位置，服务器追上时不会回到开头重新加载；倍速为自由数值输入框（0.1–100×），改变倍速时保留当前位置。
 - **Telemetry 窗口** — Window 改为自定义数值输入框，默认 60 s（白底黑字），取代原来的 10/30/60 s 按钮。
 - **Spatial 视图** — 包含方形、浅灰色底的世界坐标轴方向指示器。
-- **RPM 视图** — 机体系比力球，带红色 GVT 轨迹、停留热力、可选白色/透明背景、残余重力引擎、覆盖率、角速度统计与质量面板。当前矢量高亮、残余箭头与传感器小球已移除；残余重力保留数值显示。
+- **RPM 视图** — 机体系球体与固定开口坐标框，坐标名称贴合三条外侧棱；使用与 Preflight 一致的灰色经纬网格；默认仅显示较细的红色 GVT 轨迹，热力图可选；球面与图像背景可分别选择白色/透明，参考经纬线可开关，当前/累积重力矢量可分别勾选，支持导出图像与残余重力引擎。默认不再显示彩色热力点；坐标系固定，只有重力矢量运动。
 - **Range analysis（区间分析）** — 位于残余重力引擎正下方，可选择 Start/End，使用 Full session / Last 10 min / Last 10 s，用同一 RpmEngine 计算该区间、其末尾 10 s 窗口及末端瞬时值；可导出 CSV/JSON。此功能适用于本地回放/导入会话。
 - **Recording（记录）** — 通过 File System Access API 写入规范 CSV，不支持时回退下载。导入使用真实上传字节与服务端阶段，不伪造百分比。
 - **Import CSV（导入）** — Inertia Measurement 仅限本地。通用列映射是外部传感器的主要接入方式（见 [CSV 兼容](#csv)）。线上 Inertia Measurement 使用演示；Figures & Report 提供独立的在线 CSV 导入。
@@ -203,7 +203,9 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 `/figures/` is the offline figure and report workbench.
 
 - Full local mode: select any recorded/imported session, custom Start/End, cumulative origin, units and limits; render cumulative taSMG (linear/log), 3-axis acceleration/gyro, and GVT; overlay a theory CSV; choose Inertia Measurement/Theory/Both; select white/transparent background; toggle GVT start/end markers; export standalone PNG/SVG/PDF images and a ZIP report containing four figures, `summary.csv`, `summary.json`, `range-metrics.csv`, `range-metrics.json`, `report.md` and `report.html`.
+- The GVT figure uses the same visual language as the interactive sphere: no numeric tick labels, lighter/thinner grid, `X-axis` / `Y-axis` / `Z-axis` labels, and the Z label on the left wall edge.
 - The same RpmEngine metrics as Inertia Measurement can be refreshed independently and exported as CSV or JSON. The report package includes the selected-range engine metrics.
+- Changing a configuration field now schedules an automatic preview refresh after a short debounce; the existing job progress bar reports longer local or online renders. The Generate preview button remains available for an explicit refresh.
 - Online mode: the page imports a measurement CSV (and optional theory CSV) in the browser and calls the stateless serverless endpoint for custom figures, range metrics and report packages. Files up to about 4 MB work online; larger logs and Inertia Measurement live/replay functionality stay local. Imported CSVs can be used with custom ranges, all figure types, theory overlays and downloads.
 - Imported sessions can still trigger the automatic figure + report + metrics flow when the local backend is running.
 
@@ -212,7 +214,9 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 `/figures/` 是离线图像与报告工作台。
 
 - 本地完整模式：选择任意已记录/导入会话、自定义 Start/End、累积起点、单位与范围；渲染累积 taSMG（线性/对数）、三轴加速度/角速度和 GVT；叠加理论 CSV；选择实测/理论/两者；选择白色或透明背景；切换 GVT 起止端点；导出单独 PNG/SVG/PDF 图像和 ZIP 报告包，内含四张图、`summary.csv`、`summary.json`、`range-metrics.csv`、`range-metrics.json`、`report.md` 与 `report.html`。
+- GVT 图像采用与交互球体一致的视觉语言：隐藏数字刻度，网格更淡更细，轴名为 `X-axis` / `Y-axis` / `Z-axis`，Z 轴标注位于左墙边缘。
 - 与 Inertia Measurement 相同的 RpmEngine 指标可独立刷新，并导出 CSV 或 JSON；报告包包含所选时间段的引擎指标。
+- 修改配置项后会在短暂防抖后自动刷新预览；较慢的本地或在线渲染仍通过现有进度条显示。Generate preview 按钮可手动立即刷新。
 - 线上模式：浏览器导入测量 CSV（及可选理论 CSV），由无状态无服务器接口生成自定义图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志与 Inertia Measurement 的实时/回放功能保留在本地。导入的 CSV 支持自定义时间段、所有图像类型、理论叠加与下载。
 - 本地后端运行时，导入会话仍可自动触发图像、报告与指标的生成流程。
 
@@ -225,8 +229,9 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 
 The RPM Preflight module is the browser-only SO(3) RPM pre-flight simulator. Its complete source, physics, presets, report, accessibility and Figure Lab documentation is in **[DESIGN.md](DESIGN.md)**. Recent additions and checks relevant to this platform:
 
-- Text-only brand; numeric controls replace sliders; only two sphere-layer toggles (heat and red GVT trajectory).
-- GVT sphere background is selectable white or transparent; current-vector/marker glow removed.
+- Text-only brand; numeric controls replace sliders; only two sphere-layer toggles (heat and red GVT trajectory), now placed in the same display row as image background, sphere, reference grid and vectors.
+- Home and all three module tabs share one black-square/white-letter **R** favicon. The top navigation uses plain black links without underlines across RPM Preflight, Inertia Measurement and Figures & Report.
+- Image background and sphere fill are independently selectable (white/transparent); reference grid and current/cumulative gravity vectors are options when the sphere is transparent. The coloured X/Y/Z axes and floating labels are replaced by an open-front box with only the left wall, right wall and floor; X-axis, Y-axis and Z-axis labels lie on the three connected outer edges following the box perspective.
 - Figure Lab exports ideal theory CSV for reuse in Figures & Report.
 - **High-speed GVT sampling**: the live GVT path vertex budget now scales with the rotation turn count (up to the 320k simulation sample cap), instead of always decimating to 9k vertices. Low-speed paths retain the previous 9k-vertex budget, while fast/high-turn protocols no longer collapse into dashed chord artifacts.
 - **Tail-cycle residual mean** under the Live diagnostics METRIC table: averages |ḡ(t)| over the last complete rotation/common period inside the final 10% of the run. If one period exceeds 10% (or a dual schedule has no common period), it shows `Phase-sensitive` instead of a value.
@@ -237,8 +242,9 @@ The RPM Preflight module is the browser-only SO(3) RPM pre-flight simulator. Its
 
 RPM Preflight 模块是纯浏览器的 SO(3) RPM 实验前预演器。完整源码、物理、预设、报告、可访问性与图像工作台文档见 **[DESIGN.md](DESIGN.md)**。与本平台相关的近期补充与检查：
 
-- 品牌仅保留文字；参数控制台以数值输入替代滑杆；球面仅保留热力与红色 GVT 轨迹两个图层开关。
-- GVT 球体背景可选白色或透明；已移除当前矢量高亮与标记光晕。
+- 品牌仅保留文字；参数控制台以数值输入替代滑杆；球面仅保留热力与红色 GVT 轨迹两个图层开关，并与图像背景、球面、参考经纬线、矢量放在同一显示行。
+- 首页与三个模块页共用同一个黑底白字 **R** 站点图标；RPM Preflight、Inertia Measurement 与 Figures & Report 顶部导航统一为无下划线的黑色链接。
+- 图像背景与球面可分别选择白色/透明；透明球面上可分别显示当前重力矢量与累积重力矢量，参考经纬线可开关。原有彩色 X/Y/Z 坐标轴与悬空标签改为仅保留左墙、右墙、底面的开口坐标框；X-axis、Y-axis、Z-axis 按透视贴合在首尾相连的三条外侧棱上。
 - Figure Lab 可导出理想理论 CSV，供 Figures & Report 复用。
 - **高速 GVT 采样**：实时 GVT 路径的顶点预算现在随旋转圈数自适应（最高可到 320k 仿真样本上限），而不是始终抽稀到 9k 顶点。低速路径保持原有 9k 顶点预算；高速/多圈协议不再变成虚线弦段伪影。
 - **尾段周期残余均值** 位于 Live diagnostics METRIC 表格下方：对总时长最后 10% 内最后一个完整旋转/共同周期的 |ḡ(t)| 求均值。若一个周期超过 10%（或双轴没有共同周期），则显示 `Phase-sensitive` 而不显示数值。
@@ -295,13 +301,13 @@ External users should not expect arbitrary BLE sensors to connect to Live BLE. T
 
 **English**
 
-- Inertia Measurement Demo is a 20 s excerpt from a recorded RPM rotation run. Frames, pipeline snapshots, quality counters, residual metrics and GVT data were generated by the real Python pipeline and stored in `measurement/web/measure/demo-data.js`. The browser plays them at their original relative timing and loops; no physics is reimplemented in JavaScript.
+- Inertia Measurement Demo is a 30 s synthetic loop generated through the real Python pipeline: smooth 3D rotation and closed translational motion, 50 Hz frames, no gaps and zero quality errors. Frames, pipeline snapshots, residual metrics and GVT/heat data are stored in `measurement/web/measure/demo-data.js`; the browser plays them at their original relative timing and loops. No physics is reimplemented in JavaScript.
 - The auto-selection rule is: fetch `/api/health`; if there is no JSON health response, no BLE/backend is available and Demo starts automatically. Otherwise the local full app starts in its normal Live/Replay workflow. Demo is always available from the source selector.
 - The Inertia Measurement sidebar notice and source labels make the local-only Inertia Measurement features explicit: Live BLE hardware compatibility and Inertia Measurement CSV replay/import. Figures & Report has its own online CSV workflow.
 
 **中文**
 
-- Inertia Measurement 演示是已录制 RPM 旋转运行的一段 20 s 节选。帧、管线快照、质量计数、残余指标与 GVT 数据均由真实 Python 管线生成，存于 `measurement/web/measure/demo-data.js`；浏览器按原始相对时间播放并循环，没有在 JavaScript 中重写物理。
+- Inertia Measurement 演示是通过真实 Python 管线生成的 30 s 平滑合成循环：3D 旋转与闭合平移轨迹、50 Hz 帧、无丢帧、零质量错误。帧、管线快照、残余指标与 GVT/热力数据存于 `measurement/web/measure/demo-data.js`；浏览器按原始相对时间播放并循环，没有在 JavaScript 中重写物理。
 - 自动选择规则：请求 `/api/health`；若没有 JSON 健康响应，则没有 BLE/后端，自动进入演示。否则本地完整应用按正常 Live/Replay 流程启动。也可随时从来源选择器手动进入演示。
 - Inertia Measurement 右侧边栏提示与来源标签明确标出仅限 Inertia Measurement 本地的功能：实时 BLE 硬件兼容性与 CSV 回放/导入。Figures & Report 有独立的在线 CSV 流程。
 

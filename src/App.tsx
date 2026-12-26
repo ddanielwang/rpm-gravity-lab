@@ -13,6 +13,7 @@ import {
 } from './presets'
 import type {
   SphereBackground,
+  SphereFill,
   DualConfig,
   GlobalConfig,
   LayerState,
@@ -62,6 +63,10 @@ export default function App() {
   const [view, setView] = useState<ViewPreset>('oblique')
   const [layers, setLayers] = useState<LayerState>(INITIAL_LAYERS)
   const [sphereBackground, setSphereBackground] = useState<SphereBackground>('white')
+  const [sphereFill, setSphereFill] = useState<SphereFill>('white')
+  const [referenceGrid, setReferenceGrid] = useState(true)
+  const [showCurrentVector, setShowCurrentVector] = useState(true)
+  const [showCumulativeVector, setShowCumulativeVector] = useState(true)
   const [liveStats, setLiveStats] = useState({ single: ZERO_STATS, dual: ZERO_STATS })
   const [guideOpen, setGuideOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
@@ -358,6 +363,14 @@ export default function App() {
           layers={layers}
           sphereBackground={sphereBackground}
           onSphereBackground={setSphereBackground}
+          sphereFill={sphereFill}
+          onSphereFill={setSphereFill}
+          referenceGrid={referenceGrid}
+          onReferenceGrid={setReferenceGrid}
+          showCurrentVector={showCurrentVector}
+          onShowCurrentVector={setShowCurrentVector}
+          showCumulativeVector={showCumulativeVector}
+          onShowCumulativeVector={setShowCumulativeVector}
           computing={computing}
           buildMs={sims?.buildMs ?? null}
           onPlay={handlePlay}

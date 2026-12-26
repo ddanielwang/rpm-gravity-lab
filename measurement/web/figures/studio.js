@@ -150,6 +150,10 @@ const state = {
   onlineFile: null,
   onlineSession: null,
   onlineTheoryFile: null,
+  generating: false,
+  pendingAuto: false,
+  autoTimer: null,
+  reporting: false,
 };
 
 function t(key, vars = {}) {
@@ -737,9 +741,35 @@ async function checkTheoryAvailability() {
   renderTheoryUi();
 }
 
-async function generate() {
+function canAutoGenerate() {
+  return Boolean($('session').value) && (!state.onlineMode || Boolean(state.onlineFile));
+}
+
+function scheduleAutoGenerate(delay = state.onlineMode ? 700 : 450) {
+  if (!canAutoGenerate()) return;
+  if (state.reporting) {
+    state.pendingAuto = true;
+    return;
+  }
+  if (state.autoTimer) window.clearTimeout(state.autoTimer);
+  state.autoTimer = window.setTimeout(() => {
+    state.autoTimer = null;
+    if (state.generating || state.reporting) {
+      state.pendingAuto = true;
+      return;
+    }
+    generate({ auto: true });
+  }, delay);
+}
+
+async function generate({ auto = false } = {}) {
+  if (state.generating || state.reporting) {
+    state.pendingAuto = true;
+    return;
+  }
   const error = validateRange();
   if (error) { setStatusText(error, true); return; }
+  state.generating = true;
   const spec = currentSpec($('type').value);
   const sessionId = $('session').value;
   const jobId = newJobId();
@@ -772,7 +802,12 @@ async function generate() {
     stopJobProgress();
     setStatusText(err.message || String(err), true);
   } finally {
+    state.generating = false;
     $('generate').disabled = false;
+    if (state.pendingAuto) {
+      state.pendingAuto = false;
+      scheduleAutoGenerate(80);
+    }
   }
 }
 
@@ -794,8 +829,10 @@ function downloadFigure() {
 }
 
 async function buildReport() {
+  if (state.autoTimer) { window.clearTimeout(state.autoTimer); state.autoTimer = null; }
   const error = validateRange();
   if (error) { setStatusText(error, true); return; }
+  state.reporting = true;
   const spec = currentSpec($('type').value);
   const sessionId = $('session').value;
   const jobId = newJobId();
@@ -831,7 +868,12 @@ async function buildReport() {
     stopJobProgress();
     setStatusText(err.message || String(err), true);
   } finally {
+    state.reporting = false;
     $('report').disabled = false;
+    if (state.pendingAuto) {
+      state.pendingAuto = false;
+      scheduleAutoGenerate(80);
+    }
   }
 }
 
@@ -1077,8 +1119,12 @@ $('session').addEventListener('change', async () => {
   syncRangeFromSession();
   await checkTheoryAvailability();
   updateTypeVisibility();
+  scheduleAutoGenerate(120);
 });
-$('type').addEventListener('change', updateTypeVisibility);
+$('type').addEventListener('change', () => {
+  updateTypeVisibility();
+  scheduleAutoGenerate();
+});
 $('metrics-refresh').addEventListener('click', () => loadMetrics());
 $('metrics-csv').addEventListener('click', exportMetricsCsv);
 $('metrics-json').addEventListener('click', exportMetricsJson);
@@ -1086,9 +1132,17 @@ for (const id of ['start', 'end', 'origin', 'lever-arm']) {
   $(id).addEventListener('input', invalidateMetrics);
   $(id).addEventListener('change', invalidateMetrics);
 }
-$('generate').addEventListener('click', generate);
+$('generate').addEventListener('click', () => {
+  if (state.autoTimer) { window.clearTimeout(state.autoTimer); state.autoTimer = null; }
+  state.pendingAuto = false;
+  generate();
+});
 $('download').addEventListener('click', downloadFigure);
-$('report').addEventListener('click', buildReport);
+$('report').addEventListener('click', () => {
+  if (state.autoTimer) { window.clearTimeout(state.autoTimer); state.autoTimer = null; }
+  state.pendingAuto = false;
+  buildReport();
+});
 $('report-download').addEventListener('click', downloadReport);
 $('import-file').addEventListener('change', async (event) => {
   const file = event.target.files?.[0];
@@ -1112,4 +1166,18 @@ $('theory-file').addEventListener('change', async (event) => {
     setStatusText(err.message || String(err), true);
   }
 });
+const AUTO_IDS = [
+  'type', 'format', 'dpi', 'width', 'height', 'title', 'legend', 'grid', 'background',
+  'lever-arm', 'unit', 'ta-log', 'ta-ymin', 'ta-ymax', 'curve-actual', 'curve-theory',
+  'accel-unit', 'acc-min', 'acc-max', 'gyro-min', 'gyro-max', 'elev', 'azim',
+  'xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax', 'show-start', 'show-end',
+  'start', 'end', 'origin',
+];
+for (const id of AUTO_IDS) {
+  const node = $(id);
+  if (!node) continue;
+  const refresh = () => scheduleAutoGenerate();
+  node.addEventListener('input', refresh);
+  node.addEventListener('change', refresh);
+}
 boot();

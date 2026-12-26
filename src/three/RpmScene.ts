@@ -6,13 +6,15 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import {
   computeDwellStats,
   indexAtTime,
+  residualVectorAtTime,
   type DwellStats,
   type SimulationData,
 } from '../physics/simulation'
 import { clamp, physicalToThree } from '../physics/math'
-import type { LayerState, SphereBackground, ViewPreset } from '../types'
+import type { LayerState, SphereBackground, SphereFill, ViewPreset } from '../types'
 
 const SPHERE_RADIUS = 1.58
+const AXIS_BOX_HALF = SPHERE_RADIUS * 1.2
 const MAX_STEPS_PER_UPDATE = 8192
 const TEXTURE_INTERVAL_MS = 32
 const STATS_INTERVAL_MS = 160
@@ -166,7 +168,7 @@ function createLatLongGrid(): THREE.LineSegments {
 
 function createEquator() {
   const points: THREE.Vector3[] = []
-  const radius = SPHERE_RADIUS * 1.01
+  const radius = SPHERE_RADIUS * 1.006
   for (let i = 0; i <= 160; i += 1) {
     const phi = (i / 160) * Math.PI * 2
     const [x, y, z] = physicalToThree([Math.cos(phi), Math.sin(phi), 0])
@@ -176,12 +178,99 @@ function createEquator() {
   return new THREE.LineLoop(
     geometry,
     new THREE.LineBasicMaterial({
-      color: 0xf59e0b,
+      color: 0x8e8e93,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.36,
       depthWrite: false,
     }),
   )
+}
+
+function createAxisBox(): THREE.Group {
+  const group = new THREE.Group()
+  const half = AXIS_BOX_HALF
+  const span = half * 2
+  const divisions = 4
+  const paneMaterial = new THREE.MeshBasicMaterial({
+    color: 0xf5f5f7,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const paneGeometry = new THREE.PlaneGeometry(span, span)
+  const xPane = new THREE.Mesh(paneGeometry, paneMaterial)
+  xPane.rotation.y = Math.PI / 2
+  xPane.position.set(-half, 0, 0)
+  const yPane = new THREE.Mesh(paneGeometry, paneMaterial)
+  yPane.rotation.x = Math.PI / 2
+  yPane.position.set(0, -half, 0)
+  const zPane = new THREE.Mesh(paneGeometry, paneMaterial)
+  zPane.position.set(0, 0, -half)
+  group.add(xPane, yPane, zPane)
+
+  const gridPositions: number[] = []
+  const step = span / divisions
+  for (let i = 0; i <= divisions; i += 1) {
+    const coord = -half + i * step
+    gridPositions.push(-half, coord, -half, -half, coord, half)
+    gridPositions.push(-half, -half, coord, -half, half, coord)
+    gridPositions.push(-half, coord, -half, half, coord, -half)
+    gridPositions.push(coord, -half, -half, coord, -half, half)
+    gridPositions.push(coord, -half, -half, coord, half, -half)
+    gridPositions.push(-half, -half, coord, half, -half, coord)
+  }
+  const gridGeometry = new THREE.BufferGeometry()
+  gridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(gridPositions, 3))
+  group.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({
+    color: 0xc7c7cc,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+  })))
+
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(span, span, span)),
+    new THREE.LineBasicMaterial({ color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false }),
+  )
+  group.add(edges)
+
+  const addEdgeLabel = (
+    text: string,
+    position: THREE.Vector3,
+    textDirection: THREE.Vector3,
+    upDirection: THREE.Vector3,
+  ) => {
+    const mesh = makeTextPlane(text, '#66666b')
+    const normal = textDirection.clone().cross(upDirection).normalize()
+    mesh.quaternion.setFromRotationMatrix(
+      new THREE.Matrix4().makeBasis(textDirection, upDirection, normal),
+    )
+    mesh.position.copy(position)
+    group.add(mesh)
+  }
+  // Three connected outer edges of the open-front box: vertical left,
+  // lower-left and lower-right. Labels are planes aligned to those edges.
+  addEdgeLabel(
+    'Z-axis',
+    new THREE.Vector3(-half + 0.012, 0, half - 0.28),
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(0, 0, 1),
+  )
+  addEdgeLabel(
+    'Y-axis',
+    new THREE.Vector3(-0.35, -half + 0.012, half - 0.28),
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 0, -1),
+  )
+  addEdgeLabel(
+    'X-axis',
+    new THREE.Vector3(half - 0.28, -half + 0.012, 0),
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(1, 0, 0),
+  )
+  return group
 }
 
 function makeTextSprite(text: string, color: string): THREE.Sprite {
@@ -206,6 +295,34 @@ function makeTextSprite(text: string, color: string): THREE.Sprite {
   const sprite = new THREE.Sprite(material)
   sprite.scale.set(0.28, 0.28, 1)
   return sprite
+}
+
+function makeTextPlane(text: string, color: string, width = 0.94, height = 0.22): THREE.Mesh {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')!
+  ctx.clearRect(0, 0, 512, 128)
+  ctx.font = '600 62px ui-monospace, SFMono-Regular, Menlo, monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = color
+  ctx.fillText(text, 256, 67)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+    opacity: 0.9,
+  })
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material)
+  mesh.renderOrder = 10
+  return mesh
 }
 
 function makeGlowTexture(color: string): THREE.CanvasTexture {
@@ -278,6 +395,7 @@ function createArrow(accent: number) {
     depthTest: false,
   })
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 1, 8), material)
+  shaft.position.y = 0.5
   const glow = new THREE.Mesh(
     new THREE.CylinderGeometry(0.019, 0.019, 1, 8),
     new THREE.MeshBasicMaterial({
@@ -289,8 +407,10 @@ function createArrow(accent: number) {
       blending: THREE.AdditiveBlending,
     }),
   )
+  const glowMesh = glow
+  glowMesh.position.y = 0.5
   const cone = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 14), material)
-  cone.position.y = 0.5
+  cone.position.y = 0.98
   shaft.renderOrder = 8
   glow.renderOrder = 7
   cone.renderOrder = 8
@@ -347,6 +467,16 @@ export class RpmScene {
   private viewDirection = new THREE.Vector3(...VIEW_DIRECTIONS.oblique).normalize()
   private lastAutoDistance = 0
   private layers: LayerState = { heat: true, path: true, vector: true }
+  private baseMesh!: THREE.Mesh
+  private referenceGridGroup!: THREE.Group
+  private sphereFill: SphereFill = 'white'
+  private referenceGrid = true
+  private showCurrentVector = true
+  private showCumulativeVector = true
+  private currentVector!: ReturnType<typeof createArrow>
+  private cumulativeVector!: ReturnType<typeof createArrow>
+  private currentVectorLabel!: THREE.Sprite
+  private cumulativeVectorLabel!: THREE.Sprite
   private width = 1
   private height = 1
   private disposed = false
@@ -403,11 +533,26 @@ export class RpmScene {
 
     const baseGeometry = createUvSphere(SPHERE_RADIUS)
     this.baseMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff })
-    const base = new THREE.Mesh(baseGeometry, this.baseMaterial)
-    this.sceneGroup.add(base)
-    this.sceneGroup.add(createLatLongGrid())
-    this.sceneGroup.add(createEquator())
-    this.sceneGroup.add(createAxes())
+    this.baseMesh = new THREE.Mesh(baseGeometry, this.baseMaterial)
+    this.sceneGroup.add(this.baseMesh)
+    this.referenceGridGroup = new THREE.Group()
+    this.referenceGridGroup.add(createLatLongGrid())
+    this.referenceGridGroup.add(createEquator())
+    this.sceneGroup.add(this.referenceGridGroup)
+    this.sceneGroup.add(createAxisBox())
+
+    this.currentVector = createArrow(0x0071e3)
+    this.currentVector.group.visible = false
+    this.cumulativeVector = createArrow(0x7c3aed)
+    this.cumulativeVector.group.visible = false
+    this.currentVectorLabel = makeTextSprite('g', '#0071e3')
+    this.cumulativeVectorLabel = makeTextSprite('⟨g⟩', '#7c3aed')
+    for (const sprite of [this.currentVectorLabel, this.cumulativeVectorLabel]) {
+      sprite.scale.set(0.19, 0.19, 1)
+      sprite.visible = false
+      this.sceneGroup.add(sprite)
+    }
+    this.sceneGroup.add(this.currentVector.group, this.cumulativeVector.group)
 
     const heatGeometry = createUvSphere(SPHERE_RADIUS * 1.004)
     this.heatPixels = new Uint8Array(4 * 4)
@@ -583,9 +728,24 @@ export class RpmScene {
 
   setBackground(background: SphereBackground) {
     this.background = background === 'transparent' ? 'transparent' : 'white'
-    this.baseMaterial.colorWrite = this.background === 'white'
-    this.baseMaterial.needsUpdate = true
     this.renderer.setClearColor(0xffffff, this.background === 'white' ? 1 : 0)
+  }
+
+  setSphereFill(fill: SphereFill) {
+    this.sphereFill = fill === 'transparent' ? 'transparent' : 'white'
+    this.baseMesh.visible = this.sphereFill === 'white'
+    this.updateVectors()
+  }
+
+  setReferenceGrid(show: boolean) {
+    this.referenceGrid = Boolean(show)
+    this.referenceGridGroup.visible = this.referenceGrid
+  }
+
+  setVectorOptions(current: boolean, cumulative: boolean) {
+    this.showCurrentVector = Boolean(current)
+    this.showCumulativeVector = Boolean(cumulative)
+    this.updateVectors()
   }
 
   setLayers(layers: LayerState) {
@@ -607,8 +767,9 @@ export class RpmScene {
   private framingDistance(): number {
     const aspect = Math.max(0.25, this.width / Math.max(1, this.height))
     const halfFov = Math.tan((this.camera.fov * Math.PI) / 360)
-    const vertical = SPHERE_RADIUS / (halfFov * 0.82)
-    const horizontal = SPHERE_RADIUS / (halfFov * aspect * 0.8)
+    const framingHalf = AXIS_BOX_HALF * 1.15
+    const vertical = framingHalf / (halfFov * 0.82)
+    const horizontal = framingHalf / (halfFov * aspect * 0.8)
     return clamp(Math.max(vertical, horizontal), 4.6, 15.5)
   }
 
@@ -815,6 +976,7 @@ export class RpmScene {
       this.pathLine.geometry.instanceCount = Math.max(0, visibleVertices - 1)
       this.pathLine.visible = this.layers.path
       this.updateMarker(index, time)
+      this.updateVectors()
     }
     const now = performance.now()
     if (this.heatDirty && (force || now - this.lastTextureAt >= TEXTURE_INTERVAL_MS)) {
@@ -827,6 +989,59 @@ export class RpmScene {
         this.sim.kernel.h,
       )
       this.lastStatsAt = now
+    }
+  }
+
+  private updateVectors() {
+    if (!this.sim) {
+      this.currentVector.group.visible = false
+      this.cumulativeVector.group.visible = false
+      this.currentVectorLabel.visible = false
+      this.cumulativeVectorLabel.visible = false
+      return
+    }
+    const time = this.timeSource()
+    const index = indexAtTime(this.sim, time)
+    const transparent = this.sphereFill === 'transparent'
+    const currentVisible = transparent && this.showCurrentVector
+    const cumulativeVisible = transparent && this.showCumulativeVector
+
+    const off = index * 3
+    const current = physicalToThree([
+      this.sim.positions[off],
+      this.sim.positions[off + 1],
+      this.sim.positions[off + 2],
+    ])
+    const currentDir = new THREE.Vector3(current[0], current[1], current[2])
+    const currentMagnitude = currentDir.length()
+    if (currentMagnitude > 1e-9) {
+      currentDir.divideScalar(currentMagnitude)
+      const currentLength = SPHERE_RADIUS * 1.12
+      this.currentVector.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), currentDir)
+      this.currentVector.group.scale.setScalar(currentLength)
+      this.currentVector.group.visible = currentVisible
+      this.currentVectorLabel.position.copy(currentDir.clone().multiplyScalar(currentLength + 0.14))
+      this.currentVectorLabel.visible = currentVisible
+    } else {
+      this.currentVector.group.visible = false
+      this.currentVectorLabel.visible = false
+    }
+
+    const mean = residualVectorAtTime(this.sim, time)
+    const meanThree = physicalToThree(mean)
+    const meanDir = new THREE.Vector3(meanThree[0], meanThree[1], meanThree[2])
+    const meanMagnitude = meanDir.length()
+    if (meanMagnitude > 1e-9) {
+      meanDir.divideScalar(meanMagnitude)
+      const meanLength = Math.max(0.18, meanMagnitude * SPHERE_RADIUS * 1.18)
+      this.cumulativeVector.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), meanDir)
+      this.cumulativeVector.group.scale.setScalar(meanLength)
+      this.cumulativeVector.group.visible = cumulativeVisible
+      this.cumulativeVectorLabel.position.copy(meanDir.clone().multiplyScalar(meanLength + 0.14))
+      this.cumulativeVectorLabel.visible = cumulativeVisible
+    } else {
+      this.cumulativeVector.group.visible = false
+      this.cumulativeVectorLabel.visible = false
     }
   }
 

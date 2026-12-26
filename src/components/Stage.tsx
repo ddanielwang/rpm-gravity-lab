@@ -6,6 +6,7 @@ import type {
   LayerState,
   LiveStats,
   SphereBackground,
+  SphereFill,
   StageMode,
   ViewPreset,
 } from '../types'
@@ -28,6 +29,14 @@ interface StageProps {
   layers: LayerState
   sphereBackground: SphereBackground
   onSphereBackground: (value: SphereBackground) => void
+  sphereFill: SphereFill
+  onSphereFill: (value: SphereFill) => void
+  referenceGrid: boolean
+  onReferenceGrid: (value: boolean) => void
+  showCurrentVector: boolean
+  onShowCurrentVector: (value: boolean) => void
+  showCumulativeVector: boolean
+  onShowCumulativeVector: (value: boolean) => void
   computing: boolean
   buildMs: number | null
   onPlay: () => void
@@ -54,6 +63,14 @@ export function Stage({
   layers,
   sphereBackground,
   onSphereBackground,
+  sphereFill,
+  onSphereFill,
+  referenceGrid,
+  onReferenceGrid,
+  showCurrentVector,
+  onShowCurrentVector,
+  showCumulativeVector,
+  onShowCumulativeVector,
   computing,
   buildMs,
   onPlay,
@@ -171,21 +188,87 @@ export function Stage({
               {t('stage.viewReset')}
             </button>
           </div>
-          <div className="view-switch sphere-bg-switch" role="group" aria-label={t('stage.background')}>
-            <span className="view-label">{t('stage.background')}</span>
-            {(['white', 'transparent'] as SphereBackground[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`view-chip ${sphereBackground === value ? 'active' : ''}`}
-                onClick={() => onSphereBackground(value)}
-                aria-pressed={sphereBackground === value}
-              >
-                {value === 'white' ? t('stage.white') : t('stage.transparent')}
-              </button>
-            ))}
-          </div>
         </div>
+      </div>
+
+      <div className="sphere-render-bar" role="group" aria-label={t('stage.renderOptions')}>
+        <div className="view-switch sphere-bg-switch" role="group" aria-label={t('stage.background')}>
+          <span className="view-label">{t('stage.background')}</span>
+          {(['white', 'transparent'] as SphereBackground[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`view-chip ${sphereBackground === value ? 'active' : ''}`}
+              onClick={() => onSphereBackground(value)}
+              aria-pressed={sphereBackground === value}
+            >
+              {value === 'white' ? t('stage.white') : t('stage.transparent')}
+            </button>
+          ))}
+        </div>
+        <div className="view-switch" role="group" aria-label={t('stage.sphereFill')}>
+          <span className="view-label">{t('stage.sphereFill')}</span>
+          {(['white', 'transparent'] as SphereFill[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`view-chip ${sphereFill === value ? 'active' : ''}`}
+              onClick={() => onSphereFill(value)}
+              aria-pressed={sphereFill === value}
+            >
+              {value === 'white' ? t('stage.sphereWhite') : t('stage.sphereTransparent')}
+            </button>
+          ))}
+        </div>
+        <div className="view-switch" role="group" aria-label={t('stage.referenceGrid')}>
+          <span className="view-label">{t('stage.referenceGrid')}</span>
+          {[true, false].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              className={`view-chip ${referenceGrid === value ? 'active' : ''}`}
+              onClick={() => onReferenceGrid(value)}
+              aria-pressed={referenceGrid === value}
+            >
+              {value ? t('stage.show') : t('stage.hide')}
+            </button>
+          ))}
+        </div>
+        <div className="layer-toggles sphere-layer-switch" role="group" aria-label={t('stage.layers')}>
+          <span className="layer-label">
+            <Icon name="layers" size={14} />
+            {t('stage.layers')}
+          </span>
+          <ToggleChip
+            label={t('stage.heat')}
+            checked={layers.heat}
+            onChange={(value) => onLayers({ ...layers, heat: value })}
+            accent="amber"
+            icon="spark"
+          />
+          <ToggleChip
+            label={t('stage.path')}
+            checked={layers.path}
+            onChange={(value) => onLayers({ ...layers, path: value })}
+            accent="teal"
+            icon="orbit"
+          />
+        </div>
+        {sphereFill === 'transparent' ? (
+          <div className="view-switch vector-switch">
+            <span className="view-label">{t('stage.vectors')}</span>
+            <label className="vector-check">
+              <input type="checkbox" checked={showCurrentVector} onChange={(event) => onShowCurrentVector(event.target.checked)} />
+              <i className="vector-swatch current" aria-hidden="true" />
+              {t('stage.currentVector')}
+            </label>
+            <label className="vector-check">
+              <input type="checkbox" checked={showCumulativeVector} onChange={(event) => onShowCumulativeVector(event.target.checked)} />
+              <i className="vector-swatch cumulative" aria-hidden="true" />
+              {t('stage.cumulativeVector')}
+            </label>
+          </div>
+        ) : null}
       </div>
 
       <div className={`sphere-grid ${stageMode}`}>
@@ -198,6 +281,10 @@ export function Stage({
             view={view}
             layers={layers}
             background={sphereBackground}
+            sphereFill={sphereFill}
+            referenceGrid={referenceGrid}
+            showCurrentVector={showCurrentVector}
+            showCumulativeVector={showCumulativeVector}
             sceneRef={singleSceneRef}
             hidden={stageMode === 'dual'}
           />
@@ -213,6 +300,10 @@ export function Stage({
             view={view}
             layers={layers}
             background={sphereBackground}
+            sphereFill={sphereFill}
+            referenceGrid={referenceGrid}
+            showCurrentVector={showCurrentVector}
+            showCumulativeVector={showCumulativeVector}
             sceneRef={dualSceneRef}
             hidden={stageMode === 'single'}
           />
@@ -319,26 +410,6 @@ export function Stage({
         </div>
 
         <div className="transport-meta">
-          <div className="layer-toggles">
-            <span className="layer-label">
-              <Icon name="layers" size={14} />
-              {t('stage.layers')}
-            </span>
-            <ToggleChip
-              label={t('stage.heat')}
-              checked={layers.heat}
-              onChange={(value) => onLayers({ ...layers, heat: value })}
-              accent="amber"
-              icon="spark"
-            />
-            <ToggleChip
-              label={t('stage.path')}
-              checked={layers.path}
-              onChange={(value) => onLayers({ ...layers, path: value })}
-              accent="teal"
-              icon="orbit"
-            />
-          </div>
           <div className="sync-note">
             <span className="sync-dot" />
             {t('stage.syncNote')}

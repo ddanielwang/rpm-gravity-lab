@@ -265,6 +265,25 @@ function recordResidual(
   return Math.sqrt(sx * sx + sy * sy + sz * sz) / index
 }
 
+
+export function residualVectorAtTime(
+  sim: SimulationData,
+  t: number,
+): [number, number, number] {
+  const index = indexAtTime(sim, t)
+  const base = index * 3
+  if (index <= 0) {
+    return [sim.positions[base], sim.positions[base + 1], sim.positions[base + 2]]
+  }
+  const sx =
+    (sim.prefix[base] - 0.5 * sim.positions[0] - 0.5 * sim.positions[base]) / index
+  const sy =
+    (sim.prefix[base + 1] - 0.5 * sim.positions[1] - 0.5 * sim.positions[base + 1]) / index
+  const sz =
+    (sim.prefix[base + 2] - 0.5 * sim.positions[2] - 0.5 * sim.positions[base + 2]) / index
+  return [sx, sy, sz]
+}
+
 function finalize(
   mode: AxisMode,
   positions: Float32Array,

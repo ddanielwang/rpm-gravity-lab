@@ -44,9 +44,9 @@ body {
 .brand-chip { color: var(--teal); border-color: #c9defa; background: #eef6ff; }
 .header-eyebrow { color: var(--muted); }
 .engine-status { color: var(--muted); }
-.header-lab-links { display: flex; align-items: center; gap: 18px; margin-left: 4px; font-size: 12px; color: var(--muted); }
-.header-lab-links a { padding: 5px 0; white-space: nowrap; }
-.header-lab-links a:hover { color: var(--accent, #0071e3); }
+.header-lab-links { display: flex; align-items: center; gap: 18px; margin-left: 4px; font-size: 12px; color: #1d1d1f; }
+.header-lab-links a { padding: 5px 0; white-space: nowrap; color: inherit; text-decoration: none; }
+.header-lab-links a:hover { color: #1d1d1f; }
 .header-actions { margin-left: auto; }
 .header-button {
   border-color: var(--line);
@@ -124,8 +124,9 @@ body {
 .sphere-card.single { border-top-color: #f1c27a; }
 .sphere-card.dual { border-top-color: #a5caea; }
 .sphere-tag { color: var(--muted); }
+.sphere-card .sphere-tag, .sphere-card.single .sphere-tag, .sphere-card.dual .sphere-tag { color: #1d1d1f !important; }
 .sphere-heading h3 { color: var(--text); }
-.sphere-heading p { color: var(--muted); }
+.sphere-heading p { color: #1d1d1f; }
 .sphere-now { border-color: var(--line); background: #f7f7f9; color: var(--muted); }
 .sphere-now strong { color: var(--text); }
 .sphere-export { border-color: var(--line); background: #fff; color: var(--text); }
@@ -293,11 +294,11 @@ body {
 .sphere-card[data-background="transparent"] { background: transparent; }
 .sphere-card[data-background="transparent"]::after { opacity: 0; }
 .sphere-card[data-background="transparent"] .sphere-heading h3,
-.sphere-card[data-background="transparent"] .sphere-heading p,
-.sphere-card[data-background="transparent"] .sphere-tag { color: var(--text); }
+.sphere-card[data-background="transparent"] .sphere-heading p { color: var(--text); }
 .sphere-card[data-background="transparent"] .sphere-time-readout,
 .sphere-card[data-background="transparent"] .colorbar { background: rgba(255,255,255,.92); }
 .sphere-bg-switch { margin-top: 2px; }
+.sphere-render-bar { color: var(--muted); }
 .figure-lab-footer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .figure-lab-secondary { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 999px; padding: 8px 13px; font-size: 11.5px; cursor: pointer; }
 .figure-lab-secondary:hover { border-color: #0071e3; color: #0071e3; }

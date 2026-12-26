@@ -111,6 +111,12 @@ const state = {
   language: 'en',
   smg: { sum: [0, 0, 0], count: 0, log: false },
   sphereBackground: loadSphereBackground(),
+  rpmSphereFill: 'white',
+  rpmReferenceGrid: true,
+  rpmShowGvt: true,
+  rpmShowHeatmap: false,
+  rpmShowCurrentVector: true,
+  rpmShowCumulativeVector: true,
   recorder: null,
 };
 
@@ -490,10 +496,55 @@ function applySphereBackground() {
   }
 }
 
+function applyRpmDisplay() {
+  const vectorOptions = document.getElementById('rpm-vector-options');
+  if (vectorOptions) vectorOptions.hidden = state.rpmSphereFill !== 'transparent';
+  for (const button of document.querySelectorAll('[data-rpm-fill]')) {
+    const active = button.dataset.rpmFill === state.rpmSphereFill;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  for (const button of document.querySelectorAll('[data-rpm-grid]')) {
+    const active = (button.dataset.rpmGrid === 'show') === state.rpmReferenceGrid;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  for (const input of document.querySelectorAll('[data-rpm-layer]')) {
+    input.checked = input.dataset.rpmLayer === 'gvt' ? state.rpmShowGvt : state.rpmShowHeatmap;
+  }
+  for (const input of document.querySelectorAll('[data-rpm-vector]')) {
+    input.checked = input.dataset.rpmVector === 'current'
+      ? state.rpmShowCurrentVector
+      : state.rpmShowCumulativeVector;
+  }
+  const legendSet = (id, visible) => {
+    const node = document.getElementById(id);
+    if (node) node.hidden = !visible;
+  };
+  legendSet('legend-rpm-gvt', state.rpmShowGvt);
+  legendSet('legend-rpm-heat', state.rpmShowHeatmap);
+  legendSet('legend-rpm-ring', state.inspection.mode !== '3d');
+  const vectorsVisible = state.rpmSphereFill === 'transparent';
+  legendSet('legend-rpm-current', vectorsVisible && state.rpmShowCurrentVector);
+  legendSet('legend-rpm-cumulative', vectorsVisible && state.rpmShowCumulativeVector);
+  if (scene && scene.ready) {
+    scene.setRpmDisplay({
+      sphereFill: state.rpmSphereFill,
+      referenceGrid: state.rpmReferenceGrid,
+      showGvt: state.rpmShowGvt,
+      showHeatmap: state.rpmShowHeatmap,
+      showCurrent: state.rpmShowCurrentVector,
+      showCumulative: state.rpmShowCumulativeVector,
+      imageBackground: state.sphereBackground,
+    });
+  }
+}
+
 function setSphereBackground(mode) {
   state.sphereBackground = mode === 'transparent' ? 'transparent' : 'white';
   writeStorage('trajviz.rpmBg', state.sphereBackground);
   applySphereBackground();
+  applyRpmDisplay();
 }
 
 function resetCumulativeSmg() {
@@ -1599,6 +1650,7 @@ function setInspection(mode, single = state.inspection.single, dual = state.insp
   if (els['single-axis-row']) els['single-axis-row'].hidden = state.inspection.mode !== 'single';
   if (els['dual-axis-row']) els['dual-axis-row'].hidden = state.inspection.mode !== 'dual';
   if (scene && scene.ready) scene.setInspection(state.inspection.mode, state.inspection.single, state.inspection.dual);
+  applyRpmDisplay();
 }
 
 function setChartWindow(seconds) {
@@ -2386,6 +2438,23 @@ async function runRangeAnalysis() {
   }
 }
 
+function exportRpmImage() {
+  if (!scene || !scene.ready || state.engine !== 'rpm') return;
+  const dataUrl = scene.captureRpmPng(1800);
+  if (!dataUrl) {
+    showToast(t('toast.imageExportFailed'), true);
+    return;
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const anchor = document.createElement('a');
+  anchor.href = dataUrl;
+  anchor.download = `rpm-sphere-${stamp}.png`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  showToast(t('toast.imageExported'));
+}
+
 // ---------------------------------------------------------------------------
 // Event wiring
 // ---------------------------------------------------------------------------
@@ -2405,6 +2474,33 @@ function bindEvents() {
   for (const button of document.querySelectorAll('[data-rpm-bg]')) {
     button.addEventListener('click', () => setSphereBackground(button.dataset.rpmBg));
   }
+  for (const button of document.querySelectorAll('[data-rpm-fill]')) {
+    button.addEventListener('click', () => {
+      state.rpmSphereFill = button.dataset.rpmFill === 'transparent' ? 'transparent' : 'white';
+      applyRpmDisplay();
+    });
+  }
+  for (const button of document.querySelectorAll('[data-rpm-grid]')) {
+    button.addEventListener('click', () => {
+      state.rpmReferenceGrid = button.dataset.rpmGrid === 'show';
+      applyRpmDisplay();
+    });
+  }
+  for (const input of document.querySelectorAll('[data-rpm-layer]')) {
+    input.addEventListener('change', () => {
+      if (input.dataset.rpmLayer === 'gvt') state.rpmShowGvt = input.checked;
+      else state.rpmShowHeatmap = input.checked;
+      applyRpmDisplay();
+    });
+  }
+  for (const input of document.querySelectorAll('[data-rpm-vector]')) {
+    input.addEventListener('change', () => {
+      if (input.dataset.rpmVector === 'current') state.rpmShowCurrentVector = input.checked;
+      else state.rpmShowCumulativeVector = input.checked;
+      applyRpmDisplay();
+    });
+  }
+  document.getElementById('rpm-export')?.addEventListener('click', exportRpmImage);
   els['record-start']?.addEventListener('click', startRecording);
   els['record-stop']?.addEventListener('click', stopRecording);
   els['import-csv']?.addEventListener('change', (event) => {
@@ -2554,6 +2650,7 @@ function initializeScene() {
     scene.setEngine(state.engine);
     scene.setFollow(state.follow);
     scene.setInspection(state.inspection.mode, state.inspection.single, state.inspection.dual);
+    applyRpmDisplay();
   } catch (error) {
     console.error('3D scene initialization failed', error);
     state.sceneFailed = true;
@@ -2574,6 +2671,7 @@ async function boot() {
   updateLanguageButtons();
   updateEngineButtons();
   applySphereBackground();
+  applyRpmDisplay();
   updateSmgButtons();
   updateRecordUi();
   updateSourceButtons();

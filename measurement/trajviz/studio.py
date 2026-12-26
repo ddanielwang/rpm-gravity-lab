@@ -658,9 +658,11 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
                 ax.scatter(pts[-1, 0], pts[-1, 1], pts[-1, 2], color="#ff9500", s=30, depthshade=False, label="end")
             if show_legend and (spec.get("show_start", True) or spec.get("show_end", True)):
                 ax.legend(loc="upper right", fontsize=8)
-        ax.set_xlabel("A_X / |A|")
-        ax.set_ylabel("A_Y / |A|")
-        ax.set_zlabel("A_Z / |A|")
+        ax.set_xlabel("X-axis")
+        ax.set_ylabel("Y-axis")
+        ax.set_zlabel("Z-axis")
+        ax.zaxis.set_label_position("lower")
+        ax.zaxis.labelpad = -14
         ax.set_xlim(_to_float(spec.get("xmin"), -1.05) or -1.05, _to_float(spec.get("xmax"), 1.05) or 1.05)
         ax.set_ylim(_to_float(spec.get("ymin"), -1.05) or -1.05, _to_float(spec.get("ymax"), 1.05) or 1.05)
         ax.set_zlim(_to_float(spec.get("zmin"), -1.05) or -1.05, _to_float(spec.get("zmax"), 1.05) or 1.05)
@@ -671,7 +673,15 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
             ax.set_proj_type("ortho")
         except Exception:
             pass
-        ax.grid(True, color=APPLE["grid"], alpha=0.35)
+        ax.grid(True, color=APPLE["grid"], alpha=0.20, linewidth=0.35)
+        for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+            axis.set_tick_params(
+                labelbottom=False,
+                labeltop=False,
+                labelleft=False,
+                labelright=False,
+                length=0,
+            )
         style_background(fig)
         fig.tight_layout()
         body = _save(fig, fmt, dpi, transparent)

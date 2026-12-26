@@ -155,9 +155,11 @@
           <div id="legend-rpm" class="viewport-overlay legend engine-rpm-only">
             <div class="legend-title" data-i18n="legend.rpm.title">Vector sphere</div>
             <div class="legend-items">
-              <span><i style="--c:#ff3b30"></i><span data-i18n="legend.rpm.trail">Vector trail</span></span>
-              <span><i style="--c:#38bdf8"></i><span data-i18n="legend.rpm.heatmap">Density</span></span>
-              <span><i style="--c:#7dd3fc"></i><span data-i18n="legend.rpm.ring">Guide ring</span></span>
+              <span id="legend-rpm-gvt"><i style="--c:#ff3b30"></i><span data-i18n="legend.rpm.trail">GVT curve</span></span>
+              <span id="legend-rpm-heat" hidden><i style="--c:#38bdf8"></i><span data-i18n="legend.rpm.heatmap">Heatmap</span></span>
+              <span id="legend-rpm-ring" hidden><i style="--c:#7dd3fc"></i><span data-i18n="legend.rpm.ring">Guide ring</span></span>
+              <span id="legend-rpm-current" hidden><i style="--c:#0071e3"></i><span data-i18n="legend.rpm.currentVector">Current gravity</span></span>
+              <span id="legend-rpm-cumulative" hidden><i style="--c:#7c3aed"></i><span data-i18n="legend.rpm.cumulativeVector">Cumulative gravity</span></span>
             </div>
           </div>
 
@@ -419,13 +421,40 @@
             </div>
           </div>
 
-          <div class="control-label" data-i18n="rpm.inspect.background">Sphere background</div>
-          <div class="segmented" role="group" aria-label="Sphere background" data-i18n-aria-label="rpm.inspect.backgroundAria">
+          <div class="control-label" data-i18n="rpm.inspect.background">Image background</div>
+          <div class="segmented" role="group" aria-label="Image background" data-i18n-aria-label="rpm.inspect.backgroundAria">
             <button class="seg-btn is-active" type="button" data-rpm-bg="white" data-i18n="rpm.inspect.white">White</button>
             <button class="seg-btn" type="button" data-rpm-bg="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
           </div>
 
-          <p class="card-note" data-i18n="rpm.inspect.note">Guide rings are reference circles only; the vector trail is never filtered. The sphere is body-fixed and world axes rotate opposite q.</p>
+          <div class="control-label" data-i18n="rpm.inspect.sphere">Sphere</div>
+          <div class="segmented" role="group" aria-label="Sphere" data-i18n-aria-label="rpm.inspect.sphereAria">
+            <button class="seg-btn is-active" type="button" data-rpm-fill="white" data-i18n="rpm.inspect.white">White</button>
+            <button class="seg-btn" type="button" data-rpm-fill="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
+          </div>
+
+          <div class="control-label" data-i18n="rpm.inspect.reference">Reference grid</div>
+          <div class="segmented" role="group" aria-label="Reference grid" data-i18n-aria-label="rpm.inspect.referenceAria">
+            <button class="seg-btn is-active" type="button" data-rpm-grid="show" data-i18n="rpm.inspect.show">Show</button>
+            <button class="seg-btn" type="button" data-rpm-grid="hide" data-i18n="rpm.inspect.hide">Hide</button>
+          </div>
+
+          <div class="control-label" data-i18n="rpm.inspect.layers">Layers</div>
+          <div class="rpm-checks">
+            <label><input type="checkbox" data-rpm-layer="gvt" checked> <span data-i18n="rpm.inspect.gvt">GVT curve</span></label>
+            <label><input type="checkbox" data-rpm-layer="heat"> <span data-i18n="rpm.inspect.heat">Heatmap</span></label>
+          </div>
+
+          <div id="rpm-vector-options" class="rpm-vector-options" hidden>
+            <div class="control-label" data-i18n="rpm.inspect.vectors">Vectors</div>
+            <div class="rpm-checks">
+              <label><input type="checkbox" data-rpm-vector="current" checked> <i class="vector-swatch current"></i><span data-i18n="rpm.inspect.currentVector">Current gravity</span></label>
+              <label><input type="checkbox" data-rpm-vector="cumulative" checked> <i class="vector-swatch cumulative"></i><span data-i18n="rpm.inspect.cumulativeVector">Cumulative gravity</span></label>
+            </div>
+          </div>
+
+          <button id="rpm-export" class="btn btn-ghost btn-wide" type="button" data-i18n="rpm.inspect.export">Export image</button>
+          <p class="card-note" data-i18n="rpm.inspect.note">The sphere and coordinate triad are fixed in the body frame; only the gravity vector and GVT trail move. Heatmap uses the fixed 18×36 RPM grid (neighborhood radius is not used here).</p>
 
           <div class="quat-grid quat-grid--rpm" aria-label="Quaternion">
             <div><span>q<sub>w</sub></span><b id="rpm-q-w">--</b></div>

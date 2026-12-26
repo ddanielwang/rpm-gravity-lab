@@ -1,14 +1,18 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { Line2 } from './vendor/lines/Line2.js';
+import { LineGeometry } from './vendor/lines/LineGeometry.js';
+import { LineMaterial } from './vendor/lines/LineMaterial.js';
 
 const GRAVITY = 9.80665;
 const MAX_SPATIAL_SEGMENTS = 16000;
-const MAX_RPM_SEGMENTS = 14000;
+const MAX_RPM_POINTS = 14000;
 const HEATMAP_CAPACITY = 18 * 36;
 const SPATIAL_OFFSET = new THREE.Vector3(1.15, -1.7, 1.05);
 const SPATIAL_TARGET = new THREE.Vector3(0, 0, 0.12);
 const RPM_OFFSET = new THREE.Vector3(2.35, -3.25, 1.95);
 const RPM_TARGET = new THREE.Vector3(0, 0, 0);
+const RPM_AXIS_HALF = 1.2;
 
 function colorToHex(value) {
   return `#${value.getHexString()}`;
@@ -47,6 +51,181 @@ function makeLabelSprite(text, color, width = 0.15) {
   return sprite;
 }
 
+function makePanelLabel(text, color = '#66666b', width = 0.84, height = 0.2) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 128);
+  ctx.font = '600 62px "SFMono-Regular", Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(text, 256, 67);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+    opacity: 0.9,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+  mesh.renderOrder = 10;
+  return mesh;
+}
+
+function createRpmLatLongGrid() {
+  const group = new THREE.Group();
+  const radius = 1.006;
+  const positions = [];
+  const latSegments = 72;
+  for (const lat of [-60, -30, 0, 30, 60]) {
+    const theta = ((90 - lat) * Math.PI) / 180;
+    const st = Math.sin(theta);
+    const ct = Math.cos(theta);
+    for (let i = 0; i < latSegments; i += 1) {
+      const p1 = (i / latSegments) * Math.PI * 2 - Math.PI;
+      const p2 = ((i + 1) / latSegments) * Math.PI * 2 - Math.PI;
+      for (const phi of [p1, p2]) {
+        positions.push(
+          st * Math.cos(phi) * radius,
+          st * Math.sin(phi) * radius,
+          ct * radius,
+        );
+      }
+    }
+  }
+  const meridians = 12;
+  const merSegments = 48;
+  for (let m = 0; m < meridians; m += 1) {
+    const phi = (m / meridians) * Math.PI * 2 - Math.PI;
+    for (let i = 0; i < merSegments; i += 1) {
+      const t1 = -Math.PI / 2 + (i / merSegments) * Math.PI;
+      const t2 = -Math.PI / 2 + ((i + 1) / merSegments) * Math.PI;
+      for (const theta of [t1, t2]) {
+        positions.push(
+          Math.cos(theta) * Math.cos(phi) * radius,
+          Math.cos(theta) * Math.sin(phi) * radius,
+          Math.sin(theta) * radius,
+        );
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
+    color: 0x8e8e93,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false,
+    toneMapped: false,
+  })));
+
+  const equator = [];
+  for (let i = 0; i <= 160; i += 1) {
+    const phi = (i / 160) * Math.PI * 2;
+    equator.push(Math.cos(phi) * radius, Math.sin(phi) * radius, 0);
+  }
+  const equatorGeometry = new THREE.BufferGeometry();
+  equatorGeometry.setAttribute('position', new THREE.Float32BufferAttribute(equator, 3));
+  group.add(new THREE.LineLoop(equatorGeometry, new THREE.LineBasicMaterial({
+    color: 0x8e8e93,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false,
+    toneMapped: false,
+  })));
+  return group;
+}
+
+function createRpmAxisBox() {
+  const group = new THREE.Group();
+  const half = RPM_AXIS_HALF;
+  const span = half * 2;
+  const divisions = 4;
+  const paneMaterial = new THREE.MeshBasicMaterial({
+    color: 0xf5f5f7,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const paneGeometry = new THREE.PlaneGeometry(span, span);
+  const xPane = new THREE.Mesh(paneGeometry, paneMaterial);
+  xPane.rotation.y = Math.PI / 2;
+  xPane.position.set(-half, 0, 0);
+  const yPane = new THREE.Mesh(paneGeometry, paneMaterial);
+  yPane.rotation.x = Math.PI / 2;
+  yPane.position.set(0, half, 0);
+  const zPane = new THREE.Mesh(paneGeometry, paneMaterial);
+  zPane.position.set(0, 0, -half);
+  group.add(xPane, yPane, zPane);
+
+  const gridPositions = [];
+  const step = span / divisions;
+  for (let i = 0; i <= divisions; i += 1) {
+    const coord = -half + i * step;
+    // Left wall x = -half.
+    gridPositions.push(-half, coord, -half, -half, coord, half);
+    gridPositions.push(-half, -half, coord, -half, half, coord);
+    // Right wall y = +half.
+    gridPositions.push(coord, half, -half, coord, half, half);
+    gridPositions.push(-half, half, coord, half, half, coord);
+    // Floor z = -half.
+    gridPositions.push(coord, -half, -half, coord, half, -half);
+    gridPositions.push(-half, coord, -half, half, coord, -half);
+  }
+  const gridGeometry = new THREE.BufferGeometry();
+  gridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(gridPositions, 3));
+  group.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({
+    color: 0xc7c7cc,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+  })));
+
+  group.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(span, span, span)),
+    new THREE.LineBasicMaterial({ color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false }),
+  ));
+
+  const addEdgeLabel = (text, position, textDirection, upDirection) => {
+    const mesh = makePanelLabel(text);
+    const normal = textDirection.clone().cross(upDirection).normalize();
+    mesh.quaternion.setFromRotationMatrix(
+      new THREE.Matrix4().makeBasis(textDirection, upDirection, normal),
+    );
+    mesh.position.copy(position);
+    group.add(mesh);
+  };
+  addEdgeLabel(
+    'Z-axis',
+    new THREE.Vector3(-half + 0.012, -half + 0.28, 0),
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(0, -1, 0),
+  );
+  addEdgeLabel(
+    'Y-axis',
+    new THREE.Vector3(-0.35, -half + 0.28, -half + 0.012),
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 1, 0),
+  );
+  addEdgeLabel(
+    'X-axis',
+    new THREE.Vector3(half - 0.28, 0, -half + 0.012),
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(-1, 0, 0),
+  );
+  return group;
+}
+
 function makeDotTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
@@ -80,7 +259,17 @@ export class ObservatoryScene {
     this.rpmSegments = 0;
     this.rpmLast = null;
     this.rpmDirty = false;
+    this.rpmPoints = [];
+    this.rpmTrailBuiltAt = 0;
     this.heatmapCount = 0;
+    this.rpmSphereFill = 'white';
+    this.rpmReferenceGrid = true;
+    this.rpmShowGvt = true;
+    this.rpmShowHeatmap = false;
+    this.rpmShowCurrent = true;
+    this.rpmShowCumulative = true;
+    this.rpmImageBackground = 'white';
+    this.rpmResidualVector = [0, 0, 0];
     this.inspection = { mode: '3d', single: 'x', dual: 'xy' };
 
     this.renderer = new THREE.WebGLRenderer({
@@ -136,6 +325,7 @@ export class ObservatoryScene {
     this.scene.add(this.spatialTrail.line);
 
     this.rpm = this.buildRpm();
+    this.rpm.heatmap.visible = false;
     this.scene.add(this.rpm.group);
 
     this.axisGizmo = {
@@ -306,25 +496,23 @@ export class ObservatoryScene {
     group.visible = false;
 
 
-    const wire = new THREE.Mesh(
-      new THREE.SphereGeometry(1.0, 28, 18),
-      new THREE.MeshBasicMaterial({
-        color: 0x8e8e93,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.32,
-        depthWrite: false,
-        toneMapped: false,
-      }),
+    group.add(createRpmAxisBox());
+    const referenceGrid = createRpmLatLongGrid();
+    referenceGrid.renderOrder = 1;
+    group.add(referenceGrid);
+    const surface = new THREE.Mesh(
+      new THREE.SphereGeometry(0.992, 64, 40),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: true, toneMapped: false }),
     );
-    wire.renderOrder = 1;
-    group.add(wire);
-    // Invisible depth-only shell: hides the far hemisphere without bringing
-    // back a visible dark/grey sphere surface.
+    surface.renderOrder = 0;
+    group.add(surface);
+    // Invisible depth-only shell: used only with the transparent wire sphere
+    // when the back hemisphere should be hidden.
     const depthShell = new THREE.Mesh(
       new THREE.SphereGeometry(0.994, 64, 40),
       new THREE.MeshBasicMaterial({ color: 0xffffff, colorWrite: false, depthWrite: true }),
     );
+    depthShell.visible = false;
     group.add(depthShell);
 
     const heatmapGeometry = new THREE.BufferGeometry();
@@ -353,56 +541,24 @@ export class ObservatoryScene {
     heatmap.renderOrder = 2;
     group.add(heatmap);
 
-    const trailPositions = new Float32Array(MAX_RPM_SEGMENTS * 2 * 3);
-    const trailGeometry = new THREE.BufferGeometry();
-    const trailPosAttr = new THREE.BufferAttribute(trailPositions, 3);
-    trailPosAttr.setUsage(THREE.DynamicDrawUsage);
-    trailGeometry.setAttribute('position', trailPosAttr);
-    trailGeometry.setDrawRange(0, 0);
-    const trail = new THREE.LineSegments(
-      trailGeometry,
-      new THREE.LineBasicMaterial({
-        color: 0xff3b30,
-        transparent: true,
-        opacity: 0.95,
-        linewidth: 2.5,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    );
+    const trailMaterial = new LineMaterial({
+      color: 0xff3b30,
+      linewidth: 1.5,
+      transparent: true,
+      opacity: 0.98,
+      depthWrite: false,
+      worldUnits: false,
+    });
+    const trail = new Line2(new LineGeometry(), trailMaterial);
     trail.frustumCulled = false;
     trail.renderOrder = 3;
     group.add(trail);
-
-    // World axes expressed in the sensor body frame.  The entire triad rotates
-    // by q^-1 while the body-fixed sphere stays fixed, making the pure frame
-    // rotation visible without introducing any translation.
-    const worldAxes = new THREE.Group();
-    const worldSpec = [
-      [new THREE.Vector3(1, 0, 0), 0xff3b30, 'Xw', new THREE.Vector3(1.46, 0, 0)],
-      [new THREE.Vector3(0, 1, 0), 0x248a3d, 'Yw', new THREE.Vector3(0, 1.46, 0)],
-      [new THREE.Vector3(0, 0, 1), 0x0071e3, 'Zw', new THREE.Vector3(0, 0, 1.46)],
-    ];
-    for (const [direction, color, label, labelPos] of worldSpec) {
-      const arrow = new THREE.ArrowHelper(direction, new THREE.Vector3(0, 0, 0), 1.35, color, 0.075, 0.034);
-      for (const material of [arrow.line.material, arrow.cone.material]) {
-        material.transparent = true;
-        material.opacity = 0.58;
-        material.depthWrite = false;
-      }
-      arrow.renderOrder = 7;
-      worldAxes.add(arrow);
-      const sprite = makeLabelSprite(label, colorToHex(new THREE.Color(color)), 0.13);
-      sprite.position.copy(labelPos);
-      worldAxes.add(sprite);
-    }
-    group.add(worldAxes);
 
     const currentArrow = new THREE.ArrowHelper(
       new THREE.Vector3(0, 0, 1),
       new THREE.Vector3(0, 0, 0),
       1.23,
-      0xf8fafc,
+      0x0071e3,
       0.1,
       0.055,
     );
@@ -425,7 +581,7 @@ export class ObservatoryScene {
       new THREE.Vector3(0, 0, 1),
       new THREE.Vector3(0, 0, 0),
       0.25,
-      0xc4b5fd,
+      0x7c3aed,
       0.06,
       0.032,
     );
@@ -464,18 +620,18 @@ export class ObservatoryScene {
 
     return {
       group,
-      wire,
+      referenceGrid,
       heatmap,
       heatmapGeometry,
       heatmapPosAttr,
       heatmapColorAttr,
       heatmapPositions,
       heatmapColors,
+      referenceGrid,
+      surface,
+      depthShell,
       trail,
-      trailGeometry,
-      trailPosAttr,
-      trailPositions,
-      worldAxes,
+      trailMaterial,
       currentArrow,
       currentDot,
       residualArrow,
@@ -503,7 +659,6 @@ export class ObservatoryScene {
       this.sensor.position.set(0, 0, 0);
       this.sensor.quaternion.identity();
       this.latestQ = [1, 0, 0, 0];
-      if (this.rpm?.worldAxes) this.rpm.worldAxes.quaternion.identity();
       return;
     }
     const q = frame.q || [1, 0, 0, 0];
@@ -514,9 +669,6 @@ export class ObservatoryScene {
     } else if (Array.isArray(frame.pos)) {
       this.sensor.position.set(frame.pos[0], frame.pos[1], frame.pos[2]);
       this.sensor.quaternion.set(q[1], q[2], q[3], q[0]).normalize();
-    }
-    if (this.rpm?.worldAxes) {
-      this.rpm.worldAxes.quaternion.set(-q[1], -q[2], -q[3], q[0]).normalize();
     }
   }
 
@@ -578,50 +730,54 @@ export class ObservatoryScene {
     const norm = Math.hypot(ax, ay, az);
     if (!Number.isFinite(norm) || norm < 0.1) return;
     const point = { x: ax / norm, y: ay / norm, z: az / norm };
-    const last = this.rpmLast;
+    const last = this.rpmPoints[this.rpmPoints.length - 1];
     if (last) {
       const dx = point.x - last.x;
       const dy = point.y - last.y;
       const dz = point.z - last.z;
-      if (dx * dx + dy * dy + dz * dz > 1e-10) {
-        if (this.rpmSegments >= MAX_RPM_SEGMENTS) this.compactRpmTrail();
-        const base = this.rpmSegments * 6;
-        const p = this.rpm.trailPositions;
-        const r = 1.006;
-        p[base] = last.x * r;
-        p[base + 1] = last.y * r;
-        p[base + 2] = last.z * r;
-        p[base + 3] = point.x * r;
-        p[base + 4] = point.y * r;
-        p[base + 5] = point.z * r;
-        this.rpmSegments += 1;
-        this.rpmDirty = true;
-      }
+      if (dx * dx + dy * dy + dz * dz <= 1e-10) return;
     }
+    this.rpmPoints.push(point);
+    if (this.rpmPoints.length > MAX_RPM_POINTS) this.compactRpmTrail();
+    this.rpmSegments = Math.max(0, this.rpmPoints.length - 1);
+    this.rpmDirty = true;
     this.rpmLast = point;
   }
 
   compactRpmTrail() {
-    const keep = Math.floor(MAX_RPM_SEGMENTS / 2);
-    const startSegment = this.rpmSegments - keep;
-    if (startSegment <= 0) return;
-    const startVertex = startSegment * 2;
-    this.rpm.trailPositions.copyWithin(0, startVertex * 3, this.rpmSegments * 2 * 3);
-    this.rpmSegments = keep;
+    const keep = Math.floor(MAX_RPM_POINTS / 2);
+    if (this.rpmPoints.length <= keep) return;
+    this.rpmPoints = this.rpmPoints.slice(-keep);
+    this.rpmSegments = Math.max(0, this.rpmPoints.length - 1);
     this.rpmDirty = true;
+  }
+
+  rebuildRpmTrail() {
+    if (!this.rpm) return;
+    const points = this.rpmPoints;
+    const positions = new Float32Array(points.length * 3);
+    for (let i = 0; i < points.length; i += 1) {
+      positions[i * 3] = points[i].x * 1.006;
+      positions[i * 3 + 1] = points[i].y * 1.006;
+      positions[i * 3 + 2] = points[i].z * 1.006;
+    }
+    const geometry = new LineGeometry();
+    if (positions.length >= 6) geometry.setPositions(positions);
+    this.rpm.trail.geometry.dispose();
+    this.rpm.trail.geometry = geometry;
+    this.rpm.trail.visible = this.rpmShowGvt && points.length >= 2;
+    this.rpmTrailBuiltAt = performance.now();
+    this.rpmDirty = false;
   }
 
   updateRpmCurrent(frame) {
     if (!this.rpm) return;
     const arrow = this.rpm.currentArrow;
     const dot = this.rpm.currentDot;
-    // The current-vector highlight was removed; only the GVT trail is shown.
-    arrow.visible = false;
     dot.visible = false;
-    return;
-    if (!frame || !Array.isArray(frame.body_A)) {
+    const visible = this.rpmSphereFill === 'transparent' && this.rpmShowCurrent;
+    if (!visible || !frame || !Array.isArray(frame.body_A)) {
       arrow.visible = false;
-      dot.visible = false;
       return;
     }
     const ax = Number(frame.body_A[0]);
@@ -630,15 +786,12 @@ export class ObservatoryScene {
     const norm = Math.hypot(ax, ay, az);
     if (!Number.isFinite(norm) || norm < 0.1) {
       arrow.visible = false;
-      dot.visible = false;
       return;
     }
-    const dir = new THREE.Vector3(ax / norm, ay / norm, az / norm);
-    arrow.setDirection(dir);
-    arrow.position.set(0, 0, 0);
+    const direction = new THREE.Vector3(ax / norm, ay / norm, az / norm);
+    arrow.setDirection(direction);
+    arrow.setLength(1.18, 0.12, 0.06);
     arrow.visible = true;
-    dot.position.copy(dir).multiplyScalar(1.006);
-    dot.visible = true;
   }
 
   setRpmHeatmap(heatmap) {
@@ -690,14 +843,80 @@ export class ObservatoryScene {
     this.rpm.heatmapColorAttr.needsUpdate = true;
     this.rpm.heatmapGeometry.setDrawRange(0, countIndex);
     this.heatmapCount = countIndex;
+    this.rpm.heatmap.visible = this.rpmShowHeatmap;
   }
 
   setRpmResidual(windowMetrics) {
-    // Residual gravity remains numeric in the RPM engine card; the sphere now
-    // shows only the red GVT trail (plus axes and guide rings).
-    if (this.rpm) this.rpm.residualArrow.visible = false;
+    this.rpmResidualVector = Array.isArray(windowMetrics?.residual_g_vector)
+      ? windowMetrics.residual_g_vector
+      : [0, 0, 0];
+    this.updateRpmCumulativeVector();
   }
 
+  updateRpmCumulativeVector() {
+    if (!this.rpm) return;
+    const arrow = this.rpm.residualArrow;
+    const visible = this.rpmSphereFill === 'transparent' && this.rpmShowCumulative;
+    const values = this.rpmResidualVector;
+    const x = Number(values?.[0] || 0);
+    const y = Number(values?.[1] || 0);
+    const z = Number(values?.[2] || 0);
+    const norm = Math.hypot(x, y, z);
+    if (!visible || norm < 1e-9) {
+      arrow.visible = false;
+      return;
+    }
+    arrow.setDirection(new THREE.Vector3(x / norm, y / norm, z / norm));
+    arrow.setLength(Math.max(0.16, norm * 1.25), 0.08, 0.04);
+    arrow.visible = true;
+  }
+
+
+  setRpmDisplay({ sphereFill, referenceGrid, showGvt, showHeatmap, showCurrent, showCumulative, imageBackground }) {
+    if (!this.rpm) return;
+    if (sphereFill !== undefined) this.rpmSphereFill = sphereFill === 'transparent' ? 'transparent' : 'white';
+    if (referenceGrid !== undefined) this.rpmReferenceGrid = Boolean(referenceGrid);
+    if (showGvt !== undefined) this.rpmShowGvt = Boolean(showGvt);
+    if (showHeatmap !== undefined) this.rpmShowHeatmap = Boolean(showHeatmap);
+    if (showCurrent !== undefined) this.rpmShowCurrent = Boolean(showCurrent);
+    if (showCumulative !== undefined) this.rpmShowCumulative = Boolean(showCumulative);
+    if (imageBackground !== undefined) this.rpmImageBackground = imageBackground === 'transparent' ? 'transparent' : 'white';
+    this.rpm.referenceGrid.visible = this.rpmReferenceGrid;
+    this.rpm.surface.visible = this.rpmSphereFill === 'white';
+    this.rpm.depthShell.visible = false;
+    this.rpm.heatmap.visible = this.rpmShowHeatmap;
+    this.rpm.trail.visible = this.rpmShowGvt;
+    this.updateRpmCurrent(this.latestFrame);
+    this.updateRpmCumulativeVector();
+  }
+
+  captureRpmPng(size = 1800) {
+    if (!this.ready || this.engine !== 'rpm') return null;
+    const target = Math.max(256, Math.round(size));
+    const previousSize = this.renderer.getSize(new THREE.Vector2());
+    const previousPixelRatio = this.renderer.getPixelRatio();
+    const previousAspect = this.camera.aspect;
+    const previousClear = new THREE.Color();
+    this.renderer.getClearColor(previousClear);
+    const previousAlpha = this.renderer.getClearAlpha();
+    const previousResolution = this.rpm.trailMaterial.resolution.clone();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(target, target, false);
+    this.camera.aspect = 1;
+    this.camera.updateProjectionMatrix();
+    this.rpm.trailMaterial.resolution.set(target, target);
+    this.renderer.setClearColor(0xffffff, this.rpmImageBackground === 'white' ? 1 : 0);
+    this.renderer.render(this.scene, this.camera);
+    const dataUrl = this.renderer.domElement.toDataURL('image/png');
+    this.renderer.setPixelRatio(previousPixelRatio);
+    this.renderer.setSize(previousSize.x, previousSize.y, true);
+    this.camera.aspect = previousAspect;
+    this.camera.updateProjectionMatrix();
+    this.rpm.trailMaterial.resolution.copy(previousResolution);
+    this.renderer.setClearColor(previousClear, previousAlpha);
+    this.renderer.render(this.scene, this.camera);
+    return dataUrl;
+  }
 
   setInspection(mode, single, dual) {
     this.inspection = { mode, single, dual };
@@ -782,10 +1001,8 @@ export class ObservatoryScene {
       this.spatialTrail.geometry.setDrawRange(0, this.spatialSegments * 2);
       this.spatialDirty = false;
     }
-    if (this.rpmDirty) {
-      this.rpm.trailPosAttr.needsUpdate = true;
-      this.rpm.trailGeometry.setDrawRange(0, this.rpmSegments * 2);
-      this.rpmDirty = false;
+    if (this.rpmDirty && performance.now() - this.rpmTrailBuiltAt >= 45) {
+      this.rebuildRpmTrail();
     }
   }
 
@@ -801,15 +1018,15 @@ export class ObservatoryScene {
 
     this.rpmSegments = 0;
     this.rpmLast = null;
+    this.rpmPoints = [];
     this.rpmDirty = false;
-    this.rpm.trailGeometry.setDrawRange(0, 0);
-    this.rpm.trailPosAttr.needsUpdate = true;
+    this.rpmTrailBuiltAt = 0;
+    this.rebuildRpmTrail();
     this.rpm.heatmapGeometry.setDrawRange(0, 0);
     this.heatmapCount = 0;
     this.rpm.currentArrow.visible = false;
     this.rpm.currentDot.visible = false;
     this.rpm.residualArrow.visible = false;
-    this.rpm.worldAxes.quaternion.identity();
     this.applySensorPose(null);
     this.resetCamera();
   }
@@ -831,6 +1048,7 @@ export class ObservatoryScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.rpm?.trailMaterial) this.rpm.trailMaterial.resolution.set(width, height);
   }
 
   render() {

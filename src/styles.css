@@ -1180,6 +1180,37 @@ button:disabled {
   border-color: var(--line-strong);
 }
 
+.sphere-render-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 14px 8px;
+  border-bottom: 1px solid rgba(148, 175, 190, 0.08);
+}
+.sphere-render-bar .view-switch {
+  justify-content: flex-start;
+  gap: 1px;
+}
+.sphere-render-bar .sphere-layer-switch { flex-wrap: nowrap; gap: 3px; }
+.sphere-render-bar .layer-label { color: var(--faint); font-size: 7.8px; }
+.sphere-render-bar .view-label { font-size: 7.8px; letter-spacing: 0.02em; margin-right: 0; }
+.sphere-render-bar .view-chip { height: 21px; padding: 0 4px; font-size: 8.4px; }
+.sphere-render-bar .toggle-chip { height: 21px; padding: 0 4px; font-size: 7.8px; }
+.vector-switch { gap: 7px; }
+.vector-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  cursor: pointer;
+}
+.vector-check input[type="checkbox"] { width: auto; min-width: 0; padding: 0; }
+.vector-swatch { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
+.vector-swatch.current { background: #0071e3; }
+.vector-swatch.cumulative { background: #7c3aed; }
 .sphere-grid {
   position: relative;
   flex: 1 1 auto;
