@@ -74,6 +74,11 @@
           <label><input id="legend" type="checkbox" checked> <span data-i18n="field.legend">Legend</span></label>
           <label id="grid-check"><input id="grid" type="checkbox" checked> <span data-i18n="field.grid">Grid</span></label>
         </div>
+        <div class="type-controls" data-for="gvt">
+          <div class="field-row">
+            <div class="field"><label for="gvt-sphere" data-i18n="field.sphere">Sphere surface</label><select id="gvt-sphere"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
+          </div>
+        </div>
         <div class="field-row">
           <div class="field"><label for="background" data-i18n="field.background">Background</label><select id="background"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
           <div class="field"><label for="lever-arm" data-i18n="field.lever">Lever arm r (m)</label><input id="lever-arm" type="number" min="0" max="10" step="0.01" value="0.10"></div>
@@ -112,10 +117,6 @@
           </div>
         </div>
         <div class="type-controls" data-for="gvt">
-          <div class="field-row">
-            <div class="field"><label for="gvt-sphere" data-i18n="field.sphere">Sphere surface</label><select id="gvt-sphere"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
-            <div class="field"><label class="check-inline"><input id="gvt-reference-grid" type="checkbox" checked><span data-i18n="field.referenceGrid">Reference grid</span></label></div>
-          </div>
           <div class="field-row">
             <div class="field"><label for="elev" data-i18n="field.elev">Elevation (°)</label><input id="elev" type="number" step="1" value="22"></div>
             <div class="field"><label for="azim" data-i18n="field.azim">Azimuth (°)</label><input id="azim" type="number" step="1" value="62"></div>

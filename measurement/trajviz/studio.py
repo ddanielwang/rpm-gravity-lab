@@ -762,13 +762,13 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
         ax.yaxis.set_label_text("Y-axis")
         ax.zaxis.set_label_text("Z-axis")
         ax.zaxis.labelpad = -14
-        ax.xaxis.labelpad = -16
-        ax.yaxis.labelpad = -16
+        ax.xaxis.labelpad = -14
+        ax.yaxis.labelpad = -14
         for axis, color in ((ax.xaxis, "#e9e9ed"), (ax.yaxis, "#e9e9ed"), (ax.zaxis, "#e9e9ed")):
             axis.pane.set_facecolor(color)
             axis.pane.set_edgecolor("#c7c7cc")
-            axis.pane.set_linewidth(0.45)
-            axis.pane.set_alpha(0.28)
+            axis.pane.set_linewidth(0.35)
+            axis.pane.set_alpha(0.18)
         ax.set_box_aspect([1.0, 1.0, 1.0])
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title or "Gravity vector trajectory (body frame)")
@@ -776,7 +776,7 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
             ax.set_proj_type("ortho")
         except Exception:
             pass
-        ax.grid(True, color=APPLE["grid"], alpha=0.20, linewidth=0.35)
+        ax.grid(True, color=APPLE["grid"], alpha=0.18, linewidth=0.30)
         for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
             axis.set_tick_params(
                 labelbottom=False,

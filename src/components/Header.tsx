@@ -97,21 +97,21 @@ function HeaderBase({
         <div className="lang-switch" role="group" aria-label={t('header.language')}>
           <button
             type="button"
-            className={locale === 'zh' ? 'active' : ''}
-            onClick={() => setLocale('zh')}
-            aria-pressed={locale === 'zh'}
-            aria-label={t('aria.languageZh')}
-          >
-            中文
-          </button>
-          <button
-            type="button"
             className={locale === 'en' ? 'active' : ''}
             onClick={() => setLocale('en')}
             aria-pressed={locale === 'en'}
             aria-label={t('aria.languageEn')}
           >
             EN
+          </button>
+          <button
+            type="button"
+            className={locale === 'zh' ? 'active' : ''}
+            onClick={() => setLocale('zh')}
+            aria-pressed={locale === 'zh'}
+            aria-label={t('aria.languageZh')}
+          >
+            中文
           </button>
         </div>
       </nav>

@@ -364,8 +364,6 @@ function renderTheoryUi() {
 
 function updateTypeVisibility() {
   const type = $('type').value;
-  const gridCheck = $('grid-check');
-  if (gridCheck) gridCheck.hidden = type === 'gvt';
   document.querySelectorAll('.type-controls').forEach((node) => {
     node.classList.toggle('active', node.dataset.for === type);
   });
@@ -649,7 +647,7 @@ function currentSpec(type) {
     spec.gyro_ymax = numberOrNull('gyro-max');
   } else if (type === 'gvt') {
     spec.sphere_fill = $('gvt-sphere').value;
-    spec.reference_grid = $('gvt-reference-grid').checked;
+    spec.reference_grid = $('grid').checked;
     spec.elev = numberOrNull('elev') ?? 22;
     spec.azim = numberOrNull('azim') ?? 62;
     spec.xmin = numberOrNull('xmin');
@@ -1171,7 +1169,7 @@ $('theory-file').addEventListener('change', async (event) => {
   }
 });
 const AUTO_IDS = [
-  'type', 'format', 'dpi', 'width', 'height', 'title', 'legend', 'grid', 'background',
+  'type', 'format', 'dpi', 'width', 'height', 'title', 'legend', 'grid', 'background', 'gvt-sphere',
   'lever-arm', 'unit', 'ta-log', 'ta-ymin', 'ta-ymax', 'curve-actual', 'curve-theory',
   'accel-unit', 'acc-min', 'acc-max', 'gyro-min', 'gyro-max', 'elev', 'azim',
   'xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax', 'show-start', 'show-end',
