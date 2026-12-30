@@ -563,3 +563,24 @@ body {
 /* Source selector blocks lead the right sidebar in their source mode. */
 .sidebar > .source-card { order: -1; }
 #rpm-engine-card .inline-field { width: 190px; max-width: 100%; }
+
+
+/* Quiet the main workspace: status, units, metrics and legends remain. */
+.workspace .eyebrow { display: none !important; }
+#spatial-raw-card > .card-note,
+#spatial-pose-card > .card-note,
+#rpm-engine-card > .card-note,
+#rpm-inspection-card > .card-note,
+#rpm-range-card > .card-copy,
+#rpm-range-card > .card-note:not(.range-status),
+#diagnostics-card > .card-note,
+#live-card > .card-note:not(#live-error),
+#replay-card > .card-note,
+.raw-card > .card-note:not(.raw-device),
+.chart-note,
+.tip-card,
+.disclaimer-card { display: none !important; }
+.lab-links { font-size: 13px; }
+.card { padding: 18px; border-radius: 18px; }
+.card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.btn, .report-btn { border-radius: 999px; min-height: 34px; }

@@ -23,10 +23,10 @@
   --green-soft: rgba(137, 217, 160, 0.12);
   --blue: #7eb8ff;
   --blue-soft: rgba(126, 184, 255, 0.12);
-  --radius: 20px;
+  --radius: 18px;
   --radius-sm: 12px;
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC",
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
 }
@@ -53,6 +53,7 @@ body {
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   background:
     radial-gradient(1100px 780px at 72% -10%, rgba(44, 96, 108, 0.22), transparent 62%),
     radial-gradient(900px 620px at 4% 8%, rgba(120, 78, 32, 0.13), transparent 58%),
