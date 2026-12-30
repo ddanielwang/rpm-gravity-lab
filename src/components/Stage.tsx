@@ -158,7 +158,11 @@ export function Stage({
             <button
               type="button"
               className="view-chip reset"
-              onClick={() => onView('oblique')}
+              onClick={() => {
+                singleSceneRef.current?.setView('oblique')
+                dualSceneRef.current?.setView('oblique')
+                onView('oblique')
+              }}
               title={t('stage.viewReset')}
             >
               <Icon name="replay" size={12} />
