@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { SVGRenderer } from 'three/addons/renderers/SVGRenderer.js'
 import {
   computeDwellStats,
   indexAtTime,
@@ -321,6 +322,8 @@ function makeTextSprite(text: string, color: string): THREE.Sprite {
   })
   const sprite = new THREE.Sprite(material)
   sprite.scale.set(0.28, 0.28, 1)
+  sprite.userData.svgLabel = text
+  sprite.userData.svgLabelColor = color
   return sprite
 }
 
@@ -349,6 +352,10 @@ function makeTextPlane(text: string, color: string, width = 0.94, height = 0.22)
   })
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material)
   mesh.renderOrder = 10
+  mesh.userData.svgLabel = text
+  mesh.userData.svgLabelColor = color
+  mesh.userData.svgLabelWidth = width
+  mesh.userData.svgLabelHeight = height
   return mesh
 }
 
@@ -897,6 +904,198 @@ export class RpmScene {
     this.renderer.setClearColor(previousClear, previousClearAlpha)
     this.renderer.render(this.scene, this.camera)
     return dataUrl
+  }
+
+  captureSvg(size = 2400): string | null {
+    if (this.disposed || !this.sim) return null
+    const target = Math.max(256, Math.round(size))
+    const previousAspect = this.camera.aspect
+    this.updateFromTime(this.timeSource(), true)
+    this.camera.aspect = 1
+    this.camera.updateProjectionMatrix()
+    this.scene.updateMatrixWorld(true)
+    this.camera.updateMatrixWorld(true)
+
+    const ns = 'http://www.w3.org/2000/svg'
+    const renderer = new SVGRenderer()
+    renderer.setSize(target, target)
+    renderer.setQuality('high')
+    renderer.setClearColor(new THREE.Color('#ffffff'), 1)
+
+    const hidden: Array<{ object: THREE.Object3D; visible: boolean }> = []
+    const hide = (object: THREE.Object3D | null | undefined) => {
+      if (!object) return
+      hidden.push({ object, visible: object.visible })
+      object.visible = false
+    }
+    const labels: THREE.Object3D[] = []
+    this.sceneGroup.traverse((object) => {
+      if (object.userData?.svgLabel) labels.push(object)
+      if (object === this.pathLine || object === this.heatMesh || object === this.marker || object === this.markerGlow) {
+        hide(object)
+      }
+    })
+    for (const label of labels) hide(label)
+
+    renderer.render(this.scene, this.camera)
+    const svg = renderer.domElement
+    svg.removeAttribute('style')
+    svg.setAttribute('xmlns', ns)
+    if (this.background === 'white') {
+      const background = document.createElementNS(ns, 'rect')
+      background.setAttribute('x', String(-target / 2))
+      background.setAttribute('y', String(-target / 2))
+      background.setAttribute('width', String(target))
+      background.setAttribute('height', String(target))
+      background.setAttribute('fill', '#ffffff')
+      svg.insertBefore(background, svg.firstChild)
+    }
+
+    const project = (vector: THREE.Vector3) => {
+      const point = vector.clone().project(this.camera)
+      return { x: point.x * target / 2, y: -point.y * target / 2 }
+    }
+    const labelGroup = document.createElementNS(ns, 'g')
+    for (const label of labels) {
+      if (!label.userData?.svgLabel) continue
+      const wasVisible = hidden.find((item) => item.object === label)?.visible
+      if (!wasVisible) continue
+      const center = new THREE.Vector3()
+      label.getWorldPosition(center)
+      const middle = project(center)
+      let angle = 0
+      let heightPx = 16
+      if ((label as THREE.Sprite).isSprite) {
+        const height = (label as THREE.Sprite).scale.y
+        const top = project(center.clone().add(new THREE.Vector3(0, height / 2, 0)))
+        const bottom = project(center.clone().add(new THREE.Vector3(0, -height / 2, 0)))
+        heightPx = Math.hypot(top.x - bottom.x, top.y - bottom.y)
+      } else {
+        const mesh = label as THREE.Mesh
+        const width = label.userData.svgLabelWidth || 0.94
+        const height = label.userData.svgLabelHeight || 0.22
+        const quaternion = new THREE.Quaternion()
+        label.getWorldQuaternion(quaternion)
+        const xDirection = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion).normalize()
+        const yDirection = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion).normalize()
+        const left = project(center.clone().addScaledVector(xDirection, -width / 2))
+        const right = project(center.clone().addScaledVector(xDirection, width / 2))
+        const top = project(center.clone().addScaledVector(yDirection, height / 2))
+        const bottom = project(center.clone().addScaledVector(yDirection, -height / 2))
+        angle = Math.atan2(right.y - left.y, right.x - left.x) * 180 / Math.PI
+        heightPx = Math.hypot(top.x - bottom.x, top.y - bottom.y)
+      }
+      const text = document.createElementNS(ns, 'text')
+      const fontSize = Math.max(6, heightPx * 0.5)
+      text.setAttribute('x', '0')
+      text.setAttribute('y', '0')
+      text.setAttribute('text-anchor', 'middle')
+      text.setAttribute('dominant-baseline', 'central')
+      text.setAttribute('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace')
+      text.setAttribute('font-size', fontSize.toFixed(2))
+      text.setAttribute('font-weight', '600')
+      text.setAttribute('fill', label.userData.svgLabelColor || '#66666b')
+      text.setAttribute('fill-opacity', '0.9')
+      text.setAttribute('transform', `translate(${middle.x.toFixed(2)} ${middle.y.toFixed(2)}) rotate(${angle.toFixed(2)})`)
+      text.textContent = label.userData.svgLabel
+      labelGroup.appendChild(text)
+    }
+
+    // Dwell heat is rendered as projected vector cells so the SVG keeps the
+    // same coloured surface layer as the exported PNG without embedding raster.
+    if (this.layers.heat && this.sim) {
+      const { w, h } = this.sim.kernel
+      const pixels = this.heatPixels
+      const cameraPosition = new THREE.Vector3()
+      this.camera.getWorldPosition(cameraPosition)
+      const defs = document.createElementNS(ns, 'defs')
+      const filter = document.createElementNS(ns, 'filter')
+      filter.setAttribute('id', 'rpm-heat-soft')
+      filter.setAttribute('x', '-15%')
+      filter.setAttribute('y', '-15%')
+      filter.setAttribute('width', '130%')
+      filter.setAttribute('height', '130%')
+      const blur = document.createElementNS(ns, 'feGaussianBlur')
+      blur.setAttribute('stdDeviation', String(target / 420))
+      filter.appendChild(blur)
+      defs.appendChild(filter)
+      svg.appendChild(defs)
+      const heatGroup = document.createElementNS(ns, 'g')
+      heatGroup.setAttribute('filter', 'url(#rpm-heat-soft)')
+      const pointAt = (u: number, v: number) => {
+        const theta = v * Math.PI
+        const phi = u * Math.PI * 2 - Math.PI
+        const [x, y, z] = physicalToThree([
+          Math.sin(theta) * Math.cos(phi),
+          Math.sin(theta) * Math.sin(phi),
+          Math.cos(theta),
+        ])
+        const radius = SPHERE_RADIUS * 1.004
+        return new THREE.Vector3(x * radius, y * radius, z * radius)
+      }
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          const off = (y * w + x) * 4
+          const alpha = pixels[off + 3]
+          if (!alpha) continue
+          const center = pointAt((x + 0.5) / w, (y + 0.5) / h)
+          const normal = center.clone().normalize()
+          if (normal.dot(cameraPosition.clone().sub(center)) <= 0) continue
+          const corners = [
+            pointAt(x / w, y / h),
+            pointAt((x + 1) / w, y / h),
+            pointAt((x + 1) / w, (y + 1) / h),
+            pointAt(x / w, (y + 1) / h),
+          ].map(project)
+          const d = corners.map((corner, index) => `${index ? 'L' : 'M'}${corner.x.toFixed(1)},${corner.y.toFixed(1)}`).join('') + 'Z'
+          const cell = document.createElementNS(ns, 'path')
+          cell.setAttribute('d', d)
+          cell.setAttribute('fill', `rgb(${pixels[off]},${pixels[off + 1]},${pixels[off + 2]})`)
+          cell.setAttribute('fill-opacity', (alpha / 255).toFixed(3))
+          heatGroup.appendChild(cell)
+        }
+      }
+      svg.appendChild(heatGroup)
+    }
+
+    if (this.layers.path && this.sim && this.targetIndex >= 0) {
+      const visibleVertices = Math.min(
+        this.pathVertexCount,
+        Math.floor(this.targetIndex / this.pathStride) + 1,
+      )
+      if (visibleVertices >= 2) {
+        const stride = Math.max(1, Math.ceil(visibleVertices / 6000))
+        const points: string[] = []
+        for (let vertex = 0; vertex < visibleVertices; vertex += stride) {
+          const index = vertex * this.pathStride
+          const off = index * 3
+          const [px, py, pz] = physicalToThree([
+            this.sim.positions[off],
+            this.sim.positions[off + 1],
+            this.sim.positions[off + 2],
+          ])
+          const projected = project(new THREE.Vector3(px * SPHERE_RADIUS * 1.012, py * SPHERE_RADIUS * 1.012, pz * SPHERE_RADIUS * 1.012))
+          points.push(`${points.length ? 'L' : 'M'}${projected.x.toFixed(1)},${projected.y.toFixed(1)}`)
+        }
+        const path = document.createElementNS(ns, 'path')
+        path.setAttribute('d', points.join(''))
+        path.setAttribute('fill', 'none')
+        path.setAttribute('stroke', '#ff3b30')
+        path.setAttribute('stroke-width', String(Math.max(1.2, target / 920)))
+        path.setAttribute('stroke-linecap', 'round')
+        path.setAttribute('stroke-linejoin', 'round')
+        path.setAttribute('stroke-opacity', '0.95')
+        svg.appendChild(path)
+      }
+    }
+
+    svg.appendChild(labelGroup)
+    const serialized = new XMLSerializer().serializeToString(svg)
+    for (const item of hidden) item.object.visible = item.visible
+    this.camera.aspect = previousAspect
+    this.camera.updateProjectionMatrix()
+    this.renderer.render(this.scene, this.camera)
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${serialized}`
   }
 
   private findSnapshot(index: number): { grid: Float32Array; index: number } {

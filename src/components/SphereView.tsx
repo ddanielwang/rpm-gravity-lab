@@ -104,15 +104,22 @@ export function SphereView({
   const exportGvt = () => {
     const scene = sceneRef.current
     if (!scene) return
-    const dataUrl = scene.capturePng(2400)
-    if (!dataUrl) return
+    const png = scene.capturePng(2400)
+    const svg = scene.captureSvg(2400)
+    if (!png || !svg) return
     const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-    const anchor = document.createElement('a')
-    anchor.href = dataUrl
-    anchor.download = `rpm-gvt-${mode}-${stamp}.png`
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
+    const download = (url: string, filename: string) => {
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+    }
+    download(png, `rpm-gvt-${mode}-${stamp}.png`)
+    const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
+    download(svgUrl, `rpm-gvt-${mode}-${stamp}.svg`)
+    window.setTimeout(() => URL.revokeObjectURL(svgUrl), 1000)
   }
 
   const residual = residualAtTime(sim, currentTime)
