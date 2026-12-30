@@ -38,8 +38,8 @@ body {
 :focus-visible { outline-color: rgba(0, 113, 227, 0.7); }
 .app { padding: 12px 20px 10px; }
 .app-header { padding-bottom: 10px; }
-.brand h1 { color: var(--text); }
-.brand p { color: var(--muted); }
+.brand h1 { color: var(--text); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.brand p { color: var(--muted); font-size: 11px; }
 .brand-mark { box-shadow: none; }
 .brand-chip { color: var(--teal); border-color: #c9defa; background: #eef6ff; }
 .header-eyebrow { color: var(--muted); }
@@ -57,9 +57,9 @@ body {
 .header-button.report-button { border-color: #c9defa; background: #eef6ff; color: #0071e3; }
 .header-button.report-button:hover { border-color: #0071e3; background: #e3f0ff; }
 .header-button:disabled { background: #f7f7f9; color: var(--faint); border-color: var(--line); }
-.lang-switch { border-color: var(--line); background: #fff; }
+.lang-switch { padding: 3px; border-color: var(--line); background: #fff; }
 .lang-switch button { color: var(--muted); }
-.lang-switch button.active { color: #fff; background: #0071e3; }
+.lang-switch button.active { color: #fff; background: #1d1d1f; }
 .lang-divider { background: var(--line); }
 .panel {
   border-color: var(--line);

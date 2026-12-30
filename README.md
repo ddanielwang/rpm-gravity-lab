@@ -174,7 +174,7 @@ The Inertia Measurement page selects **Live**, **Replay**, or **Demo** and suppo
 - **Replay** — the progress bar is draggable. Seeking re-prerolls the pipeline to preserve cumulative metrics, but keeps the previous frame/visual and shows the requested target while the server catches up instead of restarting at zero; speed is a free numeric field (0.1–100×) and speed changes keep the current position.
 - **Telemetry window** — the Window control is a custom numeric input, default 60 s (white field, black text), replacing the old 10/30/60 s buttons.
 - **Spatial view** — includes the square world-axis gizmo with a light gray background.
-- **RPM view** — body-fixed sphere with a fixed open-front axis box whose labels follow the three outer edges, Preflight-style grey latitude/longitude grid, a thin default pure red GVT trail, optional heatmap, independent white/transparent sphere and image background, optional reference grid, selectable current/cumulative gravity vectors, image export and the residual-gravity engine. The sphere no longer shows colored heat dots by default; the coordinate system stays fixed while only the gravity vector travels.
+- **RPM view** — body-fixed sphere with a fixed open-front axis box whose nine retained edges belong only to the left/right/floor faces and whose labels follow the three outer edges, Preflight-style grey latitude/longitude grid, Trajectory-only layer control with a thin red GVT trail, independent white/transparent sphere and image background, optional reference grid, selectable current/cumulative gravity vectors, image export and the residual-gravity engine. The sphere no longer shows colored heat dots by default; the coordinate system stays fixed while only the gravity vector travels.
 - **Range analysis** — directly under the Residual gravity engine, select Start/End, use Full session / Last 10 min / Last 10 s, and compute the same RpmEngine metrics for that interval, its final 10 s window and its end instant. Export metrics as CSV or JSON. This is available for local replay/imported sessions.
 - **Recording** — canonical CSV writing through the File System Access API, with download fallback. Import uses real upload bytes and server stages; no fake percentage.
 - **Import CSV** — local-only on Inertia Measurement. Generic column mapping is the intended external-sensor path (see [CSV compatibility](#csv)). Online, Inertia Measurement uses Demo; Figures & Report has its own online CSV import.
@@ -188,7 +188,7 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 - **Replay（回放）** — 进度条可拖动；跳转会预跑流水线以保留累计指标，但会保留上一帧画面并显示目标位置，服务器追上时不会回到开头重新加载；倍速为自由数值输入框（0.1–100×），改变倍速时保留当前位置。
 - **Telemetry 窗口** — Window 改为自定义数值输入框，默认 60 s（白底黑字），取代原来的 10/30/60 s 按钮。
 - **Spatial 视图** — 包含方形、浅灰色底的世界坐标轴方向指示器。
-- **RPM 视图** — 机体系球体与固定开口坐标框，坐标名称贴合三条外侧棱；使用与 Preflight 一致的灰色经纬网格；默认仅显示较细的红色 GVT 轨迹，热力图可选；球面与图像背景可分别选择白色/透明，参考经纬线可开关，当前/累积重力矢量可分别勾选，支持导出图像与残余重力引擎。默认不再显示彩色热力点；坐标系固定，只有重力矢量运动。
+- **RPM 视图** — 机体系球体与固定开口坐标框，仅保留左/右/底三面及其九条棱，坐标名称贴合三条外侧棱；使用与 Preflight 一致的灰色经纬网格；图层仅保留 Trajectory（细红色 GVT 轨迹）；球面与图像背景可分别选择白色/透明，参考经纬线可开关，当前/累积重力矢量可分别勾选，支持导出图像与残余重力引擎。默认不再显示彩色热力点；坐标系固定，只有重力矢量运动。
 - **Range analysis（区间分析）** — 位于残余重力引擎正下方，可选择 Start/End，使用 Full session / Last 10 min / Last 10 s，用同一 RpmEngine 计算该区间、其末尾 10 s 窗口及末端瞬时值；可导出 CSV/JSON。此功能适用于本地回放/导入会话。
 - **Recording（记录）** — 通过 File System Access API 写入规范 CSV，不支持时回退下载。导入使用真实上传字节与服务端阶段，不伪造百分比。
 - **Import CSV（导入）** — Inertia Measurement 仅限本地。通用列映射是外部传感器的主要接入方式（见 [CSV 兼容](#csv)）。线上 Inertia Measurement 使用演示；Figures & Report 提供独立的在线 CSV 导入。
@@ -203,7 +203,7 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 `/figures/` is the offline figure and report workbench.
 
 - Full local mode: select any recorded/imported session, custom Start/End, cumulative origin, units and limits; render cumulative taSMG (linear/log), 3-axis acceleration/gyro, and GVT; overlay a theory CSV; choose Inertia Measurement/Theory/Both; select white/transparent background; toggle GVT start/end markers; export standalone PNG/SVG/PDF images and a ZIP report containing four figures, `summary.csv`, `summary.json`, `range-metrics.csv`, `range-metrics.json`, `report.md` and `report.html`.
-- The GVT figure uses the same visual language as the interactive sphere: no numeric tick labels, lighter/thinner grid, `X-axis` / `Y-axis` / `Z-axis` labels, and the Z label on the left wall edge.
+- The GVT figure is rebuilt to the Preflight sphere language: opaque white sphere, the same five-latitude/twelve-meridian grey grid, anti-aliased thin red trajectory, three back panels with four-cell aligned grids, no numeric tick labels, and `X-axis` / `Y-axis` / `Z-axis` labels on the box edges.
 - The same RpmEngine metrics as Inertia Measurement can be refreshed independently and exported as CSV or JSON. The report package includes the selected-range engine metrics.
 - Changing a configuration field now schedules an automatic preview refresh after a short debounce; the existing job progress bar reports longer local or online renders. The Generate preview button remains available for an explicit refresh.
 - Online mode: the page imports a measurement CSV (and optional theory CSV) in the browser and calls the stateless serverless endpoint for custom figures, range metrics and report packages. Files up to about 4 MB work online; larger logs and Inertia Measurement live/replay functionality stay local. Imported CSVs can be used with custom ranges, all figure types, theory overlays and downloads.
@@ -214,7 +214,7 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 `/figures/` 是离线图像与报告工作台。
 
 - 本地完整模式：选择任意已记录/导入会话、自定义 Start/End、累积起点、单位与范围；渲染累积 taSMG（线性/对数）、三轴加速度/角速度和 GVT；叠加理论 CSV；选择实测/理论/两者；选择白色或透明背景；切换 GVT 起止端点；导出单独 PNG/SVG/PDF 图像和 ZIP 报告包，内含四张图、`summary.csv`、`summary.json`、`range-metrics.csv`、`range-metrics.json`、`report.md` 与 `report.html`。
-- GVT 图像采用与交互球体一致的视觉语言：隐藏数字刻度，网格更淡更细，轴名为 `X-axis` / `Y-axis` / `Z-axis`，Z 轴标注位于左墙边缘。
+- GVT 图像按 Preflight 球体重构：白色不透明球面、相同的五纬线/十二经线灰色网格、平滑抗锯齿的细红线、三个背板及四格对齐网格，不显示数字刻度，`X-axis` / `Y-axis` / `Z-axis` 贴近对应棱线。
 - 与 Inertia Measurement 相同的 RpmEngine 指标可独立刷新，并导出 CSV 或 JSON；报告包包含所选时间段的引擎指标。
 - 修改配置项后会在短暂防抖后自动刷新预览；较慢的本地或在线渲染仍通过现有进度条显示。Generate preview 按钮可手动立即刷新。
 - 线上模式：浏览器导入测量 CSV（及可选理论 CSV），由无状态无服务器接口生成自定义图像、区间指标和报告包。约 4 MB 以内的文件可在线处理；更大的日志与 Inertia Measurement 的实时/回放功能保留在本地。导入的 CSV 支持自定义时间段、所有图像类型、理论叠加与下载。
@@ -230,8 +230,8 @@ Inertia Measurement 页面选择 **Live**、**Replay** 或 **Demo**，并支持 
 The RPM Preflight module is the browser-only SO(3) RPM pre-flight simulator. Its complete source, physics, presets, report, accessibility and Figure Lab documentation is in **[DESIGN.md](DESIGN.md)**. Recent additions and checks relevant to this platform:
 
 - Text-only brand; numeric controls replace sliders; only two sphere-layer toggles (heat and red GVT trajectory), now placed in the same display row as image background, sphere, reference grid and vectors.
-- Home and all three module tabs share one black-square/white-letter **R** favicon. The top navigation uses plain black links without underlines across RPM Preflight, Inertia Measurement and Figures & Report.
-- Image background and sphere fill are independently selectable (white/transparent); reference grid and current/cumulative gravity vectors are options when the sphere is transparent. The coloured X/Y/Z axes and floating labels are replaced by an open-front box with only the left wall, right wall and floor; X-axis, Y-axis and Z-axis labels lie on the three connected outer edges following the box perspective.
+- Home and all three module tabs share one pure-black square favicon with a white Apple-style bold **R** and no outer border. The top navigation uses plain black links without underlines across RPM Preflight, Inertia Measurement and Figures & Report; on Figures & Report it sits directly to the right of the title.
+- Image background and sphere fill are independently selectable (white/transparent); reference grid and current/cumulative gravity vectors are options when the sphere is transparent. The coloured X/Y/Z axes and floating labels are replaced by an open-front box with only the left wall, right wall and floor and their nine edges; X-axis, Y-axis and Z-axis labels lie on the three connected outer edges following the box perspective. View presets were removed in favour of a single Reset view button; layer controls are text chips without icons.
 - Figure Lab exports ideal theory CSV for reuse in Figures & Report.
 - **High-speed GVT sampling**: the live GVT path vertex budget now scales with the rotation turn count (up to the 320k simulation sample cap), instead of always decimating to 9k vertices. Low-speed paths retain the previous 9k-vertex budget, while fast/high-turn protocols no longer collapse into dashed chord artifacts.
 - **Tail-cycle residual mean** under the Live diagnostics METRIC table: averages |ḡ(t)| over the last complete rotation/common period inside the final 10% of the run. If one period exceeds 10% (or a dual schedule has no common period), it shows `Phase-sensitive` instead of a value.
@@ -243,8 +243,8 @@ The RPM Preflight module is the browser-only SO(3) RPM pre-flight simulator. Its
 RPM Preflight 模块是纯浏览器的 SO(3) RPM 实验前预演器。完整源码、物理、预设、报告、可访问性与图像工作台文档见 **[DESIGN.md](DESIGN.md)**。与本平台相关的近期补充与检查：
 
 - 品牌仅保留文字；参数控制台以数值输入替代滑杆；球面仅保留热力与红色 GVT 轨迹两个图层开关，并与图像背景、球面、参考经纬线、矢量放在同一显示行。
-- 首页与三个模块页共用同一个黑底白字 **R** 站点图标；RPM Preflight、Inertia Measurement 与 Figures & Report 顶部导航统一为无下划线的黑色链接。
-- 图像背景与球面可分别选择白色/透明；透明球面上可分别显示当前重力矢量与累积重力矢量，参考经纬线可开关。原有彩色 X/Y/Z 坐标轴与悬空标签改为仅保留左墙、右墙、底面的开口坐标框；X-axis、Y-axis、Z-axis 按透视贴合在首尾相连的三条外侧棱上。
+- 首页与三个模块页共用同一个纯黑方形、白色 Apple 风格粗体 **R** 的站点图标（无白色外框）；RPM Preflight、Inertia Measurement 与 Figures & Report 顶部导航统一为无下划线的黑色链接，Figures 导航位于标题右侧。
+- 图像背景与球面可分别选择白色/透明；透明球面上可分别显示当前重力矢量与累积重力矢量，参考经纬线可开关。原有彩色 X/Y/Z 坐标轴与悬空标签改为仅保留左墙、右墙、底面及其九条棱的开口坐标框；X-axis、Y-axis、Z-axis 按透视贴合在首尾相连的三条外侧棱上。视角预设已移除，只保留 Reset view；Layers 使用无图标文字选项。
 - Figure Lab 可导出理想理论 CSV，供 Figures & Report 复用。
 - **高速 GVT 采样**：实时 GVT 路径的顶点预算现在随旋转圈数自适应（最高可到 320k 仿真样本上限），而不是始终抽稀到 9k 顶点。低速路径保持原有 9k 顶点预算；高速/多圈协议不再变成虚线弦段伪影。
 - **尾段周期残余均值** 位于 Live diagnostics METRIC 表格下方：对总时长最后 10% 内最后一个完整旋转/共同周期的 |ḡ(t)| 求均值。若一个周期超过 10%（或双轴没有共同周期），则显示 `Phase-sensitive` 而不显示数值。

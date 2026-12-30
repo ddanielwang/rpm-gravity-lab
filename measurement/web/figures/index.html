@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Figures & Report · RPM Gravity Laboratory</title>
-  <link rel="icon" href="./favicon-r.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-r2.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./studio.css">
 </head>
 <body>
@@ -17,11 +17,11 @@
       <a href="../" data-i18n="nav.home">Home</a>
       <a href="../design/" data-i18n="nav.preflight">RPM Preflight</a>
       <a href="../measure/" data-i18n="nav.measure">Inertia Measurement</a>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" data-studio-lang="en" class="is-active">EN</button>
-        <button type="button" data-studio-lang="zh">中文</button>
-      </div>
     </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-studio-lang="en" class="is-active">EN</button>
+      <button type="button" data-studio-lang="zh">中文</button>
+    </div>
   </header>
 
   <main class="studio-shell">
@@ -72,7 +72,7 @@
         <div class="field wide"><label for="title" data-i18n="field.title">Title (optional)</label><input id="title" type="text" placeholder="Automatic title" data-i18n-placeholder="placeholder.title"></div>
         <div class="checks">
           <label><input id="legend" type="checkbox" checked> <span data-i18n="field.legend">Legend</span></label>
-          <label><input id="grid" type="checkbox" checked> <span data-i18n="field.grid">Grid</span></label>
+          <label id="grid-check"><input id="grid" type="checkbox" checked> <span data-i18n="field.grid">Grid</span></label>
         </div>
         <div class="field-row">
           <div class="field"><label for="background" data-i18n="field.background">Background</label><select id="background"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
@@ -113,8 +113,12 @@
         </div>
         <div class="type-controls" data-for="gvt">
           <div class="field-row">
+            <div class="field"><label for="gvt-sphere" data-i18n="field.sphere">Sphere surface</label><select id="gvt-sphere"><option value="white" data-i18n="background.white">White</option><option value="transparent" data-i18n="background.transparent">Transparent</option></select></div>
+            <div class="field"><label class="check-inline"><input id="gvt-reference-grid" type="checkbox" checked><span data-i18n="field.referenceGrid">Reference grid</span></label></div>
+          </div>
+          <div class="field-row">
             <div class="field"><label for="elev" data-i18n="field.elev">Elevation (°)</label><input id="elev" type="number" step="1" value="22"></div>
-            <div class="field"><label for="azim" data-i18n="field.azim">Azimuth (°)</label><input id="azim" type="number" step="1" value="-62"></div>
+            <div class="field"><label for="azim" data-i18n="field.azim">Azimuth (°)</label><input id="azim" type="number" step="1" value="62"></div>
           </div>
           <div class="field-row">
             <div class="field"><label for="xmin">X min</label><input id="xmin" type="number" step="0.05" value="-1.05"></div>

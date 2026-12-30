@@ -42,7 +42,7 @@ let chart = null;
 let smgChart = null;
 
 const state = {
-  engine: 'spatial',
+  engine: 'rpm',
   sourceMode: null,
   sourceCode: null,
   eventSource: null,

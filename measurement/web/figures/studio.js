@@ -13,7 +13,7 @@ const STRINGS = {
     'field.figureEyebrow': 'FIGURE', 'field.configuration': 'Configuration', 'field.figure': 'Figure',
     'figure.tasm': 'Cumulative taSMG', 'figure.axes': '3-axis acceleration & gyro', 'figure.gvt': 'GVT sphere',
     'field.format': 'Format', 'field.dpi': 'DPI', 'field.width': 'Width (in)', 'field.height': 'Height (in)',
-    'field.title': 'Title (optional)', 'placeholder.title': 'Automatic title', 'field.legend': 'Legend', 'field.grid': 'Grid',
+    'field.title': 'Title (optional)', 'placeholder.title': 'Automatic title', 'field.legend': 'Legend', 'field.grid': 'Grid', 'field.sphere': 'Sphere surface', 'field.referenceGrid': 'Reference grid',
     'field.background': 'Background', 'background.white': 'White', 'background.transparent': 'Transparent',
     'field.lever': 'Lever arm r (m)',
     'field.unit': 'taSMG unit', 'field.scale': 'Scale', 'field.log': 'Logarithmic',
@@ -76,7 +76,7 @@ const STRINGS = {
     'field.figureEyebrow': '图像', 'field.configuration': '配置', 'field.figure': '图像',
     'figure.tasm': '累积 taSMG', 'figure.axes': '三轴加速度与角速度', 'figure.gvt': 'GVT 球面',
     'field.format': '格式', 'field.dpi': 'DPI', 'field.width': '宽度 (in)', 'field.height': '高度 (in)',
-    'field.title': '标题（可选）', 'placeholder.title': '自动标题', 'field.legend': '图例', 'field.grid': '网格',
+    'field.title': '标题（可选）', 'placeholder.title': '自动标题', 'field.legend': '图例', 'field.grid': '网格', 'field.sphere': '球面', 'field.referenceGrid': '参考经纬线',
     'field.background': '背景', 'background.white': '白色', 'background.transparent': '透明',
     'field.lever': '力臂半径 r (m)',
     'field.unit': 'taSMG 单位', 'field.scale': '坐标', 'field.log': '对数',
@@ -364,6 +364,8 @@ function renderTheoryUi() {
 
 function updateTypeVisibility() {
   const type = $('type').value;
+  const gridCheck = $('grid-check');
+  if (gridCheck) gridCheck.hidden = type === 'gvt';
   document.querySelectorAll('.type-controls').forEach((node) => {
     node.classList.toggle('active', node.dataset.for === type);
   });
@@ -646,8 +648,10 @@ function currentSpec(type) {
     spec.gyro_ymin = numberOrNull('gyro-min');
     spec.gyro_ymax = numberOrNull('gyro-max');
   } else if (type === 'gvt') {
+    spec.sphere_fill = $('gvt-sphere').value;
+    spec.reference_grid = $('gvt-reference-grid').checked;
     spec.elev = numberOrNull('elev') ?? 22;
-    spec.azim = numberOrNull('azim') ?? -62;
+    spec.azim = numberOrNull('azim') ?? 62;
     spec.xmin = numberOrNull('xmin');
     spec.xmax = numberOrNull('xmax');
     spec.ymin = numberOrNull('ymin');

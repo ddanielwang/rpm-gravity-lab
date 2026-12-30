@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Inertia Measurement · RPM Gravity Laboratory</title>
-  <link rel="icon" href="./favicon-r.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-r2.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./light.css">
   <script type="importmap">
@@ -17,12 +17,12 @@
   </script>
 </head>
 <body>
-  <div id="app" class="app-shell" data-engine="spatial">
+  <div id="app" class="app-shell" data-engine="rpm">
     <header class="topbar">
       <div class="brand">
         <div class="brand-copy">
-          <h1><span data-i18n="brand.title">RPM Gravity Laboratory</span> <em data-i18n="brand.module">MEASUREMENT</em></h1>
-          <p>IM600-V3.13 <span class="sep">/</span> BLE <code>935847FC-9ADE-E35D-4409-8D314AD77DFE</code></p>
+          <h1><span data-i18n="brand.title">RPM Gravity Laboratory</span></h1>
+          <p data-i18n="brand.subtitle">Inertia Measurement</p>
         </div>
       </div>
 
@@ -36,11 +36,11 @@
         <div class="selector-group">
           <span class="selector-label" data-i18n="nav.mode">Mode</span>
           <div class="mode-switch" role="tablist" aria-label="Platform mode" data-i18n-aria-label="nav.modeAria">
-            <button id="engine-spatial" class="mode-btn" role="tab" type="button" aria-selected="true" data-i18n-title="mode.spatialTitle">
-              <span data-i18n="mode.spatial">Spatial</span>
-            </button>
-            <button id="engine-rpm" class="mode-btn" role="tab" type="button" aria-selected="false" data-i18n-title="mode.rpmTitle">
+            <button id="engine-rpm" class="mode-btn is-active" role="tab" type="button" aria-selected="true" data-i18n-title="mode.rpmTitle">
               <span data-i18n="mode.rpm">RPM</span>
+            </button>
+            <button id="engine-spatial" class="mode-btn" role="tab" type="button" aria-selected="false" data-i18n-title="mode.spatialTitle">
+              <span data-i18n="mode.spatial">Spatial</span>
             </button>
           </div>
         </div>
@@ -169,6 +169,90 @@
           </div>
         </section>
 
+        <section id="spatial-raw-card" class="card engine-card engine-spatial-only left-engine-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="spatial.eyebrow">SPATIAL MOTION</div>
+              <h2 data-i18n="spatial.raw.title">Raw & derived parameters</h2>
+            </div>
+            <span id="sp-zupt" class="mini-badge">ZUPT idle</span>
+          </div>
+
+          <div class="vector-block">
+            <div class="vector-label"><span data-i18n="spatial.raw.accel">Acceleration (gravity preserved)</span><span class="vector-unit">m/s²</span></div>
+            <div class="xyz-values">
+              <span><i>AX</i><b id="sp-ax">--</b></span>
+              <span><i>AY</i><b id="sp-ay">--</b></span>
+              <span><i>AZ</i><b id="sp-az">--</b></span>
+            </div>
+          </div>
+          <div class="vector-block">
+            <div class="vector-label"><span data-i18n="spatial.raw.gyro">Gyroscope</span><span class="vector-unit">deg/s</span></div>
+            <div class="xyz-values">
+              <span><i>gX</i><b id="sp-gx">--</b></span>
+              <span><i>gY</i><b id="sp-gy">--</b></span>
+              <span><i>gZ</i><b id="sp-gz">--</b></span>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric"><span>|A|</span><strong id="sp-abs-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span>|gyro|</span><strong id="sp-abs-g">--</strong><small>deg/s</small></div>
+            <div class="metric"><span>p95 |A|</span><strong id="sp-p95-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span>p95 |gyro|</span><strong id="sp-p95-g">--</strong><small>deg/s</small></div>
+            <div class="metric"><span data-i18n="spatial.raw.sampling">Sampling</span><strong id="sp-rate">--</strong><small>Hz</small></div>
+            <div class="metric"><span data-i18n="spatial.raw.gaps">Packet gaps</span><strong id="sp-gaps">--</strong><small data-i18n="unit.events">events</small></div>
+          </div>
+
+          <div class="stat-row stat-row--wrap">
+            <span>t_rel <b id="sp-trel">--</b> s</span>
+            <span>dev_ms <b id="sp-devs">--</b></span>
+            <span data-i18n="spatial.raw.expected">Expected</span> <b id="sp-rate-exp">--</b> Hz
+          </div>
+          <p class="card-note" data-i18n="spatial.raw.note">AX/AY/AZ preserve gravity; aX/aY/aZ are gravity-compensated. p95 values use a 10 s window. ZUPT is a stationarity indicator, not a translation fix.</p>
+        </section>
+
+        <section id="rpm-engine-card" class="card engine-card engine-rpm-only left-engine-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" data-i18n="rpm.eyebrow">RPM MODE</div>
+              <h2 data-i18n="rpm.engine.title">Residual gravity engine</h2>
+            </div>
+            <span id="rpm-window-badge" class="mini-badge">10 s window</span>
+          </div>
+
+          <label class="inline-field" for="lever-arm">
+            <span data-i18n="rpm.engine.lever">Lever arm r</span>
+            <span class="input-unit"><input id="lever-arm" type="number" min="0" max="10" step="0.01" value="0.10" inputmode="decimal"><em>m</em></span>
+          </label>
+
+          <div class="metric-grid">
+            <div class="metric"><span data-i18n="rpm.engine.residual">Residual ‖mean(A)‖</span><strong id="rpm-residual">--</strong><small>m/s²</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.residualPct">Residual / g</span><strong id="rpm-residual-pct">--</strong><small>%g</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.instantA">Instant |A|</span><strong id="rpm-instant-a">--</strong><small>m/s²</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.covWindow">Window coverage</span><strong id="rpm-cov-window">--</strong><small>%</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.covSession">Session coverage</span><strong id="rpm-cov-session">--</strong><small>%</small></div>
+            <div class="metric"><span data-i18n="rpm.engine.centrifugal">Centrifugal p95</span><strong id="rpm-centrifugal">--</strong><small>m/s²</small></div>
+          </div>
+
+          <div class="stat-row stat-row--wrap">
+            <span>|gyro| <b id="rpm-gyro-current">--</b> deg/s</span>
+            <span data-i18n="rpm.engine.mean">mean</span> <b id="rpm-gyro-mean">--</b>
+            <span>p95 <b id="rpm-gyro-p95">--</b></span>
+            <span data-i18n="rpm.engine.max">max</span> <b id="rpm-gyro-max">--</b>
+            <span><span data-i18n="rpm.engine.acCurrent">a_c current</span> <b id="rpm-ac-current">--</b> m/s²</span>
+          </div>
+          <div class="stat-row stat-row--wrap">
+            <span data-i18n="rpm.engine.sessionResidual">Session residual</span> <b id="rpm-session-residual">--</b> m/s²
+          </div>
+          <div class="stat-row stat-row--wrap">
+            <span data-i18n="rpm.engine.window">Window</span> <b id="rpm-window-duration">--</b> s
+            <span data-i18n="rpm.engine.samples">Samples</span> <b id="rpm-window-samples">--</b>
+            <span data-i18n="rpm.engine.centrifugalSource">Centrifugal uses p95 |gyro|</span>
+          </div>
+          <p class="card-note" data-i18n="rpm.engine.note">Residual gravity is ‖mean(A_body)‖ over the window; coverage is area-weighted over an 18×36 sphere grid. Centrifugal estimate uses a_c = ω² r with p95 ω. RPM mode never integrates translation.</p>
+        </section>
+
         <section class="chart-panel" aria-label="Time-series telemetry" data-i18n-aria-label="chart.aria">
           <div class="chart-head">
             <div class="chart-title-wrap">
@@ -234,49 +318,6 @@
           <p class="card-note" data-i18n="static.banner">Live BLE, CSV replay and CSV import in Inertia Measurement need the local Python backend. Use the built-in Demo here; Figures &amp; Report can import CSV online.</p>
         </section>
 
-        <section id="spatial-raw-card" class="card engine-card engine-spatial-only">
-          <div class="card-head">
-            <div>
-              <div class="eyebrow" data-i18n="spatial.eyebrow">SPATIAL MOTION</div>
-              <h2 data-i18n="spatial.raw.title">Raw & derived parameters</h2>
-            </div>
-            <span id="sp-zupt" class="mini-badge">ZUPT idle</span>
-          </div>
-
-          <div class="vector-block">
-            <div class="vector-label"><span data-i18n="spatial.raw.accel">Acceleration (gravity preserved)</span><span class="vector-unit">m/s²</span></div>
-            <div class="xyz-values">
-              <span><i>AX</i><b id="sp-ax">--</b></span>
-              <span><i>AY</i><b id="sp-ay">--</b></span>
-              <span><i>AZ</i><b id="sp-az">--</b></span>
-            </div>
-          </div>
-          <div class="vector-block">
-            <div class="vector-label"><span data-i18n="spatial.raw.gyro">Gyroscope</span><span class="vector-unit">deg/s</span></div>
-            <div class="xyz-values">
-              <span><i>gX</i><b id="sp-gx">--</b></span>
-              <span><i>gY</i><b id="sp-gy">--</b></span>
-              <span><i>gZ</i><b id="sp-gz">--</b></span>
-            </div>
-          </div>
-
-          <div class="metric-grid">
-            <div class="metric"><span>|A|</span><strong id="sp-abs-a">--</strong><small>m/s²</small></div>
-            <div class="metric"><span>|gyro|</span><strong id="sp-abs-g">--</strong><small>deg/s</small></div>
-            <div class="metric"><span>p95 |A|</span><strong id="sp-p95-a">--</strong><small>m/s²</small></div>
-            <div class="metric"><span>p95 |gyro|</span><strong id="sp-p95-g">--</strong><small>deg/s</small></div>
-            <div class="metric"><span data-i18n="spatial.raw.sampling">Sampling</span><strong id="sp-rate">--</strong><small>Hz</small></div>
-            <div class="metric"><span data-i18n="spatial.raw.gaps">Packet gaps</span><strong id="sp-gaps">--</strong><small data-i18n="unit.events">events</small></div>
-          </div>
-
-          <div class="stat-row stat-row--wrap">
-            <span>t_rel <b id="sp-trel">--</b> s</span>
-            <span>dev_ms <b id="sp-devs">--</b></span>
-            <span data-i18n="spatial.raw.expected">Expected</span> <b id="sp-rate-exp">--</b> Hz
-          </div>
-          <p class="card-note" data-i18n="spatial.raw.note">AX/AY/AZ preserve gravity; aX/aY/aZ are gravity-compensated. p95 values use a 10 s window. ZUPT is a stationarity indicator, not a translation fix.</p>
-        </section>
-
         <section id="spatial-pose-card" class="card engine-card engine-spatial-only">
           <div class="card-head">
             <div>
@@ -307,52 +348,55 @@
           <p class="card-note" data-i18n="spatial.pose.note">q is normalized and sign-continuous per sample. Coordinates are world-frame dead reckoning relative to the session origin, not surveyed positions.</p>
         </section>
 
-        <section id="rpm-engine-card" class="card engine-card engine-rpm-only">
+        <section id="rpm-inspection-card" class="card engine-card engine-rpm-only">
           <div class="card-head">
             <div>
-              <div class="eyebrow" data-i18n="rpm.eyebrow">RPM MODE</div>
-              <h2 data-i18n="rpm.engine.title">Residual gravity engine</h2>
+              <div class="eyebrow" data-i18n="rpm.inspect.eyebrow">VECTOR SPHERE</div>
+              <h2 data-i18n="rpm.inspect.title">Inspection & attitude</h2>
             </div>
-            <span id="rpm-window-badge" class="mini-badge">10 s window</span>
+            <span class="mini-badge" data-i18n="rpm.inspect.lockShort">Translation locked</span>
           </div>
 
-          <label class="inline-field" for="lever-arm">
-            <span data-i18n="rpm.engine.lever">Lever arm r</span>
-            <span class="input-unit"><input id="lever-arm" type="number" min="0" max="10" step="0.01" value="0.10" inputmode="decimal"><em>m</em></span>
-          </label>
-
-          <div class="metric-grid">
-            <div class="metric"><span data-i18n="rpm.engine.residual">Residual ‖mean(A)‖</span><strong id="rpm-residual">--</strong><small>m/s²</small></div>
-            <div class="metric"><span data-i18n="rpm.engine.residualPct">Residual / g</span><strong id="rpm-residual-pct">--</strong><small>%g</small></div>
-            <div class="metric"><span data-i18n="rpm.engine.instantA">Instant |A|</span><strong id="rpm-instant-a">--</strong><small>m/s²</small></div>
-            <div class="metric"><span data-i18n="rpm.engine.covWindow">Window coverage</span><strong id="rpm-cov-window">--</strong><small>%</small></div>
-            <div class="metric"><span data-i18n="rpm.engine.covSession">Session coverage</span><strong id="rpm-cov-session">--</strong><small>%</small></div>
-            <div class="metric"><span data-i18n="rpm.engine.centrifugal">Centrifugal p95</span><strong id="rpm-centrifugal">--</strong><small>m/s²</small></div>
+          <div class="control-label" data-i18n="rpm.inspect.background">Image background</div>
+          <div class="segmented" role="group" aria-label="Image background" data-i18n-aria-label="rpm.inspect.backgroundAria">
+            <button class="seg-btn is-active" type="button" data-rpm-bg="white" data-i18n="rpm.inspect.white">White</button>
+            <button class="seg-btn" type="button" data-rpm-bg="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
           </div>
 
-          <div class="badge-row">
-            <span class="risk-badge" id="rpm-regime-badge">--</span>
-            <span class="risk-badge" id="rpm-residual-badge">--</span>
-            <span class="risk-badge" id="rpm-coverage-badge">--</span>
-            <span class="risk-badge" id="rpm-centrifugal-badge">--</span>
+          <div class="control-label" data-i18n="rpm.inspect.sphere">Sphere</div>
+          <div class="segmented" role="group" aria-label="Sphere" data-i18n-aria-label="rpm.inspect.sphereAria">
+            <button class="seg-btn is-active" type="button" data-rpm-fill="white" data-i18n="rpm.inspect.white">White</button>
+            <button class="seg-btn" type="button" data-rpm-fill="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
           </div>
 
-          <div class="stat-row stat-row--wrap">
-            <span>|gyro| <b id="rpm-gyro-current">--</b> deg/s</span>
-            <span data-i18n="rpm.engine.mean">mean</span> <b id="rpm-gyro-mean">--</b>
-            <span>p95 <b id="rpm-gyro-p95">--</b></span>
-            <span data-i18n="rpm.engine.max">max</span> <b id="rpm-gyro-max">--</b>
-            <span><span data-i18n="rpm.engine.acCurrent">a_c current</span> <b id="rpm-ac-current">--</b> m/s²</span>
+          <div class="control-label" data-i18n="rpm.inspect.reference">Reference grid</div>
+          <div class="segmented" role="group" aria-label="Reference grid" data-i18n-aria-label="rpm.inspect.referenceAria">
+            <button class="seg-btn is-active" type="button" data-rpm-grid="show" data-i18n="rpm.inspect.show">Show</button>
+            <button class="seg-btn" type="button" data-rpm-grid="hide" data-i18n="rpm.inspect.hide">Hide</button>
           </div>
-          <div class="stat-row stat-row--wrap">
-            <span data-i18n="rpm.engine.sessionResidual">Session residual</span> <b id="rpm-session-residual">--</b> m/s²
+
+          <div class="control-label" data-i18n="rpm.inspect.layers">Layers</div>
+          <div class="rpm-checks">
+            <label><input type="checkbox" data-rpm-layer="gvt" checked> <span data-i18n="rpm.inspect.gvt">Trajectory</span></label>
           </div>
-          <div class="stat-row stat-row--wrap">
-            <span data-i18n="rpm.engine.window">Window</span> <b id="rpm-window-duration">--</b> s
-            <span data-i18n="rpm.engine.samples">Samples</span> <b id="rpm-window-samples">--</b>
-            <span data-i18n="rpm.engine.centrifugalSource">Centrifugal uses p95 |gyro|</span>
+
+          <div id="rpm-vector-options" class="rpm-vector-options" hidden>
+            <div class="control-label" data-i18n="rpm.inspect.vectors">Vectors</div>
+            <div class="rpm-checks">
+              <label><input type="checkbox" data-rpm-vector="current" checked> <i class="vector-swatch current"></i><span data-i18n="rpm.inspect.currentVector">Current gravity</span></label>
+              <label><input type="checkbox" data-rpm-vector="cumulative" checked> <i class="vector-swatch cumulative"></i><span data-i18n="rpm.inspect.cumulativeVector">Cumulative gravity</span></label>
+            </div>
           </div>
-          <p class="card-note" data-i18n="rpm.engine.note">Residual gravity is ‖mean(A_body)‖ over the window; coverage is area-weighted over an 18×36 sphere grid. Centrifugal estimate uses a_c = ω² r with p95 ω. RPM mode never integrates translation.</p>
+
+          <button id="rpm-export" class="btn btn-ghost btn-wide" type="button" data-i18n="rpm.inspect.export">Export image</button>
+          <p class="card-note" data-i18n="rpm.inspect.note">The sphere and coordinate triad are fixed in the body frame; only the gravity vector and GVT trail move. Heatmap uses the fixed 18×36 RPM grid (neighborhood radius is not used here).</p>
+
+          <div class="quat-grid quat-grid--rpm" aria-label="Quaternion">
+            <div><span>q<sub>w</sub></span><b id="rpm-q-w">--</b></div>
+            <div><span>q<sub>x</sub></span><b id="rpm-q-x">--</b></div>
+            <div><span>q<sub>y</sub></span><b id="rpm-q-y">--</b></div>
+            <div><span>q<sub>z</sub></span><b id="rpm-q-z">--</b></div>
+          </div>
         </section>
 
         <section id="rpm-range-card" class="card engine-card engine-rpm-only">
@@ -385,82 +429,6 @@
           <div class="range-actions">
             <button id="range-export-csv" class="btn btn-ghost" type="button" disabled data-i18n="range.exportCsv">Metrics CSV</button>
             <button id="range-export-json" class="btn btn-ghost" type="button" disabled data-i18n="range.exportJson">Metrics JSON</button>
-          </div>
-        </section>
-
-        <section id="rpm-inspection-card" class="card engine-card engine-rpm-only">
-          <div class="card-head">
-            <div>
-              <div class="eyebrow" data-i18n="rpm.inspect.eyebrow">VECTOR SPHERE</div>
-              <h2 data-i18n="rpm.inspect.title">Inspection & attitude</h2>
-            </div>
-            <span class="mini-badge" data-i18n="rpm.inspect.lockShort">Translation locked</span>
-          </div>
-
-          <div class="control-label" data-i18n="rpm.inspect.inspection">Inspection</div>
-          <div class="segmented" role="group" aria-label="Inspection mode" data-i18n-aria-label="rpm.inspect.inspectionAria">
-            <button id="inspect-3d" class="seg-btn is-active" type="button" data-inspect="3d" data-i18n="rpm.inspect.3d">3D</button>
-            <button id="inspect-single" class="seg-btn" type="button" data-inspect="single" data-i18n="rpm.inspect.single">Single-axis</button>
-            <button id="inspect-dual" class="seg-btn" type="button" data-inspect="dual" data-i18n="rpm.inspect.dual">Dual-axis</button>
-          </div>
-
-          <div id="single-axis-row" class="axis-row" hidden>
-            <span class="control-label" data-i18n="rpm.inspect.axis">Guide axis</span>
-            <div class="axis-buttons" role="group" aria-label="Single guide axis" data-i18n-aria-label="rpm.inspect.axisAria">
-              <button class="axis-btn is-active" type="button" data-axis="x">X</button>
-              <button class="axis-btn" type="button" data-axis="y">Y</button>
-              <button class="axis-btn" type="button" data-axis="z">Z</button>
-            </div>
-          </div>
-          <div id="dual-axis-row" class="axis-row" hidden>
-            <span class="control-label" data-i18n="rpm.inspect.pair">Guide plane</span>
-            <div class="axis-buttons" role="group" aria-label="Dual guide axes" data-i18n-aria-label="rpm.inspect.pairAria">
-              <button class="axis-btn is-active" type="button" data-pair="xy">XY</button>
-              <button class="axis-btn" type="button" data-pair="xz">XZ</button>
-              <button class="axis-btn" type="button" data-pair="yz">YZ</button>
-            </div>
-          </div>
-
-          <div class="control-label" data-i18n="rpm.inspect.background">Image background</div>
-          <div class="segmented" role="group" aria-label="Image background" data-i18n-aria-label="rpm.inspect.backgroundAria">
-            <button class="seg-btn is-active" type="button" data-rpm-bg="white" data-i18n="rpm.inspect.white">White</button>
-            <button class="seg-btn" type="button" data-rpm-bg="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
-          </div>
-
-          <div class="control-label" data-i18n="rpm.inspect.sphere">Sphere</div>
-          <div class="segmented" role="group" aria-label="Sphere" data-i18n-aria-label="rpm.inspect.sphereAria">
-            <button class="seg-btn is-active" type="button" data-rpm-fill="white" data-i18n="rpm.inspect.white">White</button>
-            <button class="seg-btn" type="button" data-rpm-fill="transparent" data-i18n="rpm.inspect.transparent">Transparent</button>
-          </div>
-
-          <div class="control-label" data-i18n="rpm.inspect.reference">Reference grid</div>
-          <div class="segmented" role="group" aria-label="Reference grid" data-i18n-aria-label="rpm.inspect.referenceAria">
-            <button class="seg-btn is-active" type="button" data-rpm-grid="show" data-i18n="rpm.inspect.show">Show</button>
-            <button class="seg-btn" type="button" data-rpm-grid="hide" data-i18n="rpm.inspect.hide">Hide</button>
-          </div>
-
-          <div class="control-label" data-i18n="rpm.inspect.layers">Layers</div>
-          <div class="rpm-checks">
-            <label><input type="checkbox" data-rpm-layer="gvt" checked> <span data-i18n="rpm.inspect.gvt">GVT curve</span></label>
-            <label><input type="checkbox" data-rpm-layer="heat"> <span data-i18n="rpm.inspect.heat">Heatmap</span></label>
-          </div>
-
-          <div id="rpm-vector-options" class="rpm-vector-options" hidden>
-            <div class="control-label" data-i18n="rpm.inspect.vectors">Vectors</div>
-            <div class="rpm-checks">
-              <label><input type="checkbox" data-rpm-vector="current" checked> <i class="vector-swatch current"></i><span data-i18n="rpm.inspect.currentVector">Current gravity</span></label>
-              <label><input type="checkbox" data-rpm-vector="cumulative" checked> <i class="vector-swatch cumulative"></i><span data-i18n="rpm.inspect.cumulativeVector">Cumulative gravity</span></label>
-            </div>
-          </div>
-
-          <button id="rpm-export" class="btn btn-ghost btn-wide" type="button" data-i18n="rpm.inspect.export">Export image</button>
-          <p class="card-note" data-i18n="rpm.inspect.note">The sphere and coordinate triad are fixed in the body frame; only the gravity vector and GVT trail move. Heatmap uses the fixed 18×36 RPM grid (neighborhood radius is not used here).</p>
-
-          <div class="quat-grid quat-grid--rpm" aria-label="Quaternion">
-            <div><span>q<sub>w</sub></span><b id="rpm-q-w">--</b></div>
-            <div><span>q<sub>x</sub></span><b id="rpm-q-x">--</b></div>
-            <div><span>q<sub>y</sub></span><b id="rpm-q-y">--</b></div>
-            <div><span>q<sub>z</sub></span><b id="rpm-q-z">--</b></div>
           </div>
         </section>
 
@@ -544,6 +512,7 @@
             </summary>
             <div id="raw-grid" class="raw-grid"></div>
           </details>
+          <p class="card-note raw-device">IM600-V3.13 <span class="sep">/</span> BLE <code>935847FC-9ADE-E35D-4409-8D314AD77DFE</code></p>
           <p class="card-note" data-i18n="raw.note">Every incoming column is retained. Numeric strings are normalized; unknown CSV/JSON columns are preserved. This is the lossless record consumed by the raw frame payload.</p>
         </section>
 

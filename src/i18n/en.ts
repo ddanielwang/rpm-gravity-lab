@@ -2,7 +2,7 @@ import type { Dict } from './zh'
 
 const en: Record<keyof Dict, string> = {
   'app.name': 'RPM Gravity Laboratory',
-  'app.tagline': 'RPM Preflight · Random Positioning Machine pre-flight',
+  'app.tagline': 'RPM Preflight',
   'app.documentTitle': 'RPM Preflight · RPM Gravity Laboratory',
   'app.eyebrow': 'RPM GRAVITY LABORATORY · RPM PREFLIGHT',
   'header.coordinates': 'Guide',

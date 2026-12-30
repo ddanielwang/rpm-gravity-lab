@@ -11,7 +11,7 @@ import type {
   ViewPreset,
 } from '../types'
 import { Icon } from './Icon'
-import { RangeField, Segmented, ToggleChip } from './ui'
+import { RangeField, Segmented } from './ui'
 import { SphereView } from './SphereView'
 
 const ZERO_STATS: LiveStats = { coverage: 0, maxDwell: 0, peakMean: 0 }
@@ -130,14 +130,6 @@ export function Stage({
   const dualTurns = dual ? turnsAtTime(dual, currentTime) : { single: 0, outer: 0, inner: 0 }
   const isLoading = !single || !dual
 
-  const viewOptions: Array<{ value: ViewPreset; label: string }> = [
-    { value: 'oblique', label: t('stage.oblique') },
-    { value: 'front', label: t('stage.front') },
-    { value: 'side', label: t('stage.side') },
-    { value: 'north', label: t('stage.north') },
-    { value: 'south', label: t('stage.south') },
-  ]
-
   return (
     <main className={`stage-panel panel mode-${stageMode}`} aria-label={t('stage.panelTitle')}>
       <div className="stage-head">
@@ -163,21 +155,6 @@ export function Stage({
             ariaLabel={t('stage.panelTitle')}
           />
           <div className="view-switch" role="group" aria-label={t('stage.view')}>
-            <span className="view-label">
-              <Icon name="camera" size={13} />
-              {t('stage.view')}
-            </span>
-            {viewOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`view-chip ${view === option.value ? 'active' : ''}`}
-                onClick={() => onView(option.value)}
-                title={option.label}
-              >
-                {option.label}
-              </button>
-            ))}
             <button
               type="button"
               className="view-chip reset"
@@ -234,25 +211,22 @@ export function Stage({
             </button>
           ))}
         </div>
-        <div className="layer-toggles sphere-layer-switch" role="group" aria-label={t('stage.layers')}>
-          <span className="layer-label">
-            <Icon name="layers" size={14} />
-            {t('stage.layers')}
-          </span>
-          <ToggleChip
-            label={t('stage.heat')}
-            checked={layers.heat}
-            onChange={(value) => onLayers({ ...layers, heat: value })}
-            accent="amber"
-            icon="spark"
-          />
-          <ToggleChip
-            label={t('stage.path')}
-            checked={layers.path}
-            onChange={(value) => onLayers({ ...layers, path: value })}
-            accent="teal"
-            icon="orbit"
-          />
+        <div className="view-switch sphere-layer-switch" role="group" aria-label={t('stage.layers')}>
+          <span className="view-label">{t('stage.layers')}</span>
+          {[
+            { key: 'heat' as const, label: t('stage.heat'), checked: layers.heat },
+            { key: 'path' as const, label: t('stage.path'), checked: layers.path },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`view-chip ${item.checked ? 'active' : ''}`}
+              onClick={() => onLayers({ ...layers, [item.key]: !item.checked })}
+              aria-pressed={item.checked}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
         {sphereFill === 'transparent' ? (
           <div className="view-switch vector-switch">

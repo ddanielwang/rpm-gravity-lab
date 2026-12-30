@@ -144,6 +144,24 @@ function createRpmLatLongGrid() {
   return group;
 }
 
+function rpmBoxEdgePositions(half, frontX, frontY, frontZ) {
+  const positions = [];
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      if (!(a === frontY && b === frontZ)) {
+        positions.push(-half, a * half, b * half, half, a * half, b * half);
+      }
+      if (!(a === frontX && b === frontZ)) {
+        positions.push(a * half, -half, b * half, a * half, half, b * half);
+      }
+      if (!(a === frontX && b === frontY)) {
+        positions.push(a * half, b * half, -half, a * half, b * half, half);
+      }
+    }
+  }
+  return positions;
+}
+
 function createRpmAxisBox() {
   const group = new THREE.Group();
   const half = RPM_AXIS_HALF;
@@ -191,10 +209,14 @@ function createRpmAxisBox() {
     depthWrite: false,
   })));
 
-  group.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(span, span, span)),
-    new THREE.LineBasicMaterial({ color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false }),
-  ));
+  const edgeGeometry = new THREE.BufferGeometry();
+  edgeGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(rpmBoxEdgePositions(half, 1, -1, 1), 3),
+  );
+  group.add(new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({
+    color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false,
+  })));
 
   const addEdgeLabel = (text, position, textDirection, upDirection) => {
     const mesh = makePanelLabel(text);
@@ -867,7 +889,8 @@ export class ObservatoryScene {
       return;
     }
     arrow.setDirection(new THREE.Vector3(x / norm, y / norm, z / norm));
-    arrow.setLength(Math.max(0.16, norm * 1.25), 0.08, 0.04);
+    const magnitudeG = norm / GRAVITY;
+    arrow.setLength(Math.min(1.16, Math.max(0.16, magnitudeG * 1.18)), 0.08, 0.04);
     arrow.visible = true;
   }
 

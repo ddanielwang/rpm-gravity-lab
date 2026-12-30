@@ -639,35 +639,138 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
     if kind == "gvt":
         fig = plt.figure(figsize=(min(width, height), min(width, height)))
         ax = fig.add_subplot(111, projection="3d")
+        ax.computed_zorder = False
         ax.set_facecolor(APPLE["surface"])
-        # Minimal wireframe reference sphere.
         import numpy as np
-        u = np.linspace(0.0, 2.0 * math.pi, 49)
-        v = np.linspace(-math.pi / 2.0, math.pi / 2.0, 25)
-        sx = np.outer(np.cos(u), np.cos(v))
-        sy = np.outer(np.sin(u), np.cos(v))
-        sz = np.outer(np.ones_like(u), np.sin(v))
-        ax.plot_wireframe(sx, sy, sz, color="#c7c7cc", linewidth=0.35, alpha=0.6)
+
+        sphere_fill = str(spec.get("sphere_fill") or "white").lower()
+        show_surface = sphere_fill != "transparent"
+        reference_grid = spec.get("reference_grid", True)
+        if isinstance(reference_grid, str):
+            reference_grid = reference_grid.strip().lower() not in ("0", "false", "off", "hide", "hidden")
+        show_reference_grid = bool(reference_grid)
+
+        # Preflight-style reference sphere: opaque white surface with the same
+        # sparse 5-latitude / 12-meridian grey grid used by the interactive view.
+        if show_surface:
+            u = np.linspace(0.0, 2.0 * math.pi, 97)
+            v = np.linspace(-math.pi / 2.0, math.pi / 2.0, 49)
+            sx = np.outer(np.cos(u), np.cos(v))
+            sy = np.outer(np.sin(u), np.cos(v))
+            sz = np.outer(np.ones_like(u), np.sin(v))
+            ax.plot_surface(
+                sx, sy, sz,
+                color="#ffffff",
+                linewidth=0,
+                antialiased=True,
+                shade=False,
+                rcount=49,
+                ccount=73,
+                zorder=0,
+            )
+        elev = _to_float(spec.get("elev"), 22.0) or 22.0
+        azim = _to_float(spec.get("azim"), 62.0) or 62.0
+        er = math.radians(elev)
+        ar = math.radians(azim)
+        camera = np.array([
+            math.cos(er) * math.cos(ar),
+            math.cos(er) * math.sin(ar),
+            math.sin(er),
+        ])
+        if show_reference_grid:
+            for lat in (-60.0, -30.0, 0.0, 30.0, 60.0):
+                theta = math.radians(90.0 - lat)
+                phis = np.linspace(-math.pi, math.pi, 97)
+                radius = 1.004
+                xs = radius * math.sin(theta) * np.cos(phis)
+                ys = radius * math.sin(theta) * np.sin(phis)
+                zs = radius * math.cos(theta) * np.ones_like(phis)
+                front = np.column_stack((xs, ys, zs)) @ camera > 0
+                visible = front if show_surface else np.ones_like(front, dtype=bool)
+                ax.plot(
+                    np.where(visible, xs, np.nan),
+                    np.where(visible, ys, np.nan),
+                    np.where(visible, zs, np.nan),
+                    color="#8e8e93", linewidth=0.45, alpha=0.36, zorder=2,
+                )
+            for m in range(12):
+                phi = (m / 12.0) * 2.0 * math.pi - math.pi
+                thetas = np.linspace(-math.pi / 2.0, math.pi / 2.0, 65)
+                radius = 1.004
+                xs = radius * np.cos(thetas) * math.cos(phi)
+                ys = radius * np.cos(thetas) * math.sin(phi)
+                zs = radius * np.sin(thetas)
+                front = np.column_stack((xs, ys, zs)) @ camera > 0
+                visible = front if show_surface else np.ones_like(front, dtype=bool)
+                ax.plot(
+                    np.where(visible, xs, np.nan),
+                    np.where(visible, ys, np.nan),
+                    np.where(visible, zs, np.nan),
+                    color="#8e8e93", linewidth=0.45, alpha=0.36, zorder=2,
+                )
+
         dirs = data.get("dirs") or []
         if dirs:
             pts = np.asarray(dirs, dtype=float)
-            ax.plot(pts[:, 0], pts[:, 1], pts[:, 2], color="#ff3b30", linewidth=1.0, alpha=0.96, label="GVT")
+            if len(pts) >= 7:
+                padded = np.pad(pts, ((3, 3), (0, 0)), mode="edge")
+                kernel = np.ones(7) / 7.0
+                smoothed = np.column_stack([
+                    np.convolve(padded[:, axis], kernel, mode="valid")
+                    for axis in range(3)
+                ])
+                norms = np.linalg.norm(smoothed, axis=1, keepdims=True)
+                smoothed = smoothed / np.where(norms > 1e-9, norms, 1.0)
+            else:
+                smoothed = pts
+            if len(smoothed) > 9000:
+                keep = np.linspace(0, len(smoothed) - 1, 9000).astype(int)
+                pts_plot = smoothed[keep]
+            else:
+                pts_plot = smoothed
+            path_front = pts_plot @ camera > 0
+            path_visible = path_front if show_surface else np.ones_like(path_front, dtype=bool)
+            ax.plot(
+                np.where(path_visible, pts_plot[:, 0], np.nan),
+                np.where(path_visible, pts_plot[:, 1], np.nan),
+                np.where(path_visible, pts_plot[:, 2], np.nan),
+                color="#ff3b30", linewidth=1.2, alpha=0.95,
+                antialiased=True, solid_capstyle="round", solid_joinstyle="round",
+                label="GVT", zorder=4,
+            )
             if bool(spec.get("show_start", True)):
-                ax.scatter(pts[0, 0], pts[0, 1], pts[0, 2], color="#248a3d", s=30, depthshade=False, label="start")
+                ax.scatter(pts[0, 0], pts[0, 1], pts[0, 2], color="#248a3d", s=24, depthshade=False, label="start", zorder=5)
             if bool(spec.get("show_end", True)):
-                ax.scatter(pts[-1, 0], pts[-1, 1], pts[-1, 2], color="#ff9500", s=30, depthshade=False, label="end")
+                ax.scatter(pts[-1, 0], pts[-1, 1], pts[-1, 2], color="#ff9500", s=24, depthshade=False, label="end", zorder=5)
             if show_legend and (spec.get("show_start", True) or spec.get("show_end", True)):
                 ax.legend(loc="upper right", fontsize=8)
-        ax.set_xlabel("X-axis")
-        ax.set_ylabel("Y-axis")
-        ax.set_zlabel("Z-axis")
-        ax.zaxis.set_label_position("lower")
+
+        xmin = _to_float(spec.get("xmin"), -1.05) or -1.05
+        xmax = _to_float(spec.get("xmax"), 1.05) or 1.05
+        ymin = _to_float(spec.get("ymin"), -1.05) or -1.05
+        ymax = _to_float(spec.get("ymax"), 1.05) or 1.05
+        zmin = _to_float(spec.get("zmin"), -1.05) or -1.05
+        zmax = _to_float(spec.get("zmax"), 1.05) or 1.05
+        ax.set_xlim(xmin, xmax)
+        ax.set_ylim(ymin, ymax)
+        ax.set_zlim(zmin, zmax)
+        for axis, lo, hi in ((ax.xaxis, xmin, xmax), (ax.yaxis, ymin, ymax), (ax.zaxis, zmin, zmax)):
+            axis.set_ticks(np.linspace(lo, hi, 5))
+            axis.set_ticklabels([])
+            axis.set_label_position("lower" if axis is ax.zaxis else "default")
+        ax.xaxis.set_label_text("X-axis")
+        ax.yaxis.set_label_text("Y-axis")
+        ax.zaxis.set_label_text("Z-axis")
         ax.zaxis.labelpad = -14
-        ax.set_xlim(_to_float(spec.get("xmin"), -1.05) or -1.05, _to_float(spec.get("xmax"), 1.05) or 1.05)
-        ax.set_ylim(_to_float(spec.get("ymin"), -1.05) or -1.05, _to_float(spec.get("ymax"), 1.05) or 1.05)
-        ax.set_zlim(_to_float(spec.get("zmin"), -1.05) or -1.05, _to_float(spec.get("zmax"), 1.05) or 1.05)
+        ax.xaxis.labelpad = -16
+        ax.yaxis.labelpad = -16
+        for axis, color in ((ax.xaxis, "#e9e9ed"), (ax.yaxis, "#e9e9ed"), (ax.zaxis, "#e9e9ed")):
+            axis.pane.set_facecolor(color)
+            axis.pane.set_edgecolor("#c7c7cc")
+            axis.pane.set_linewidth(0.45)
+            axis.pane.set_alpha(0.28)
         ax.set_box_aspect([1.0, 1.0, 1.0])
-        ax.view_init(elev=_to_float(spec.get("elev"), 22.0) or 22.0, azim=_to_float(spec.get("azim"), -62.0) or -62.0)
+        ax.view_init(elev=elev, azim=azim)
         ax.set_title(title or "Gravity vector trajectory (body frame)")
         try:
             ax.set_proj_type("ortho")
@@ -682,6 +785,8 @@ def render_figure(data: dict[str, Any], spec: dict[str, Any]) -> tuple[bytes, st
                 labelright=False,
                 length=0,
             )
+            axis._axinfo["tick"]["inward_factor"] = 0.0
+            axis._axinfo["tick"]["outward_factor"] = 0.0
         style_background(fig)
         fig.tight_layout()
         body = _save(fig, fmt, dpi, transparent)

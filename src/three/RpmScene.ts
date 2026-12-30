@@ -186,6 +186,29 @@ function createEquator() {
   )
 }
 
+function openBoxEdgePositions(
+  half: number,
+  frontX: number,
+  frontY: number,
+  frontZ: number,
+): number[] {
+  const positions: number[] = []
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      if (!(a === frontY && b === frontZ)) {
+        positions.push(-half, a * half, b * half, half, a * half, b * half)
+      }
+      if (!(a === frontX && b === frontZ)) {
+        positions.push(a * half, -half, b * half, a * half, half, b * half)
+      }
+      if (!(a === frontX && b === frontY)) {
+        positions.push(a * half, b * half, -half, a * half, b * half, half)
+      }
+    }
+  }
+  return positions
+}
+
 function createAxisBox(): THREE.Group {
   const group = new THREE.Group()
   const half = AXIS_BOX_HALF
@@ -230,10 +253,14 @@ function createAxisBox(): THREE.Group {
     depthWrite: false,
   })))
 
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(span, span, span)),
-    new THREE.LineBasicMaterial({ color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false }),
+  const edgeGeometry = new THREE.BufferGeometry()
+  edgeGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(openBoxEdgePositions(half, 1, 1, 1), 3),
   )
+  const edges = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({
+    color: 0xb8b8bd, transparent: true, opacity: 0.5, depthWrite: false,
+  }))
   group.add(edges)
 
   const addEdgeLabel = (

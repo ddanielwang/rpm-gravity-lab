@@ -40,7 +40,6 @@ function HeaderBase({
         <div className="brand-copy">
           <div className="brand-line">
             <h1>{t('app.name')}</h1>
-            <span className="brand-chip">SO(3)</span>
           </div>
           <p>{t('app.tagline')}</p>
         </div>
@@ -96,7 +95,6 @@ function HeaderBase({
           <span>{t('header.experimentReport')}</span>
         </button>
         <div className="lang-switch" role="group" aria-label={t('header.language')}>
-          <Icon name="globe" size={15} />
           <button
             type="button"
             className={locale === 'zh' ? 'active' : ''}
@@ -106,7 +104,6 @@ function HeaderBase({
           >
             中文
           </button>
-          <span className="lang-divider" />
           <button
             type="button"
             className={locale === 'en' ? 'active' : ''}

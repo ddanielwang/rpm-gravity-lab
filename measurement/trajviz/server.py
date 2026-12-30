@@ -306,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/favicon.ico":
                 self.send_response(302)
-                self.send_header("Location", "/favicon-r.svg")
+                self.send_header("Location", "/favicon-r2.svg")
                 self.send_header("Cache-Control", "no-cache")
                 self.send_header("Content-Length", "0")
                 self.end_headers()

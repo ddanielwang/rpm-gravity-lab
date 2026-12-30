@@ -1,6 +1,6 @@
 const zh = {
   'app.name': 'RPM 重力实验平台',
-  'app.tagline': 'RPM 实验前预演 · 随机定位机',
+  'app.tagline': 'RPM 实验前预演',
   'app.documentTitle': 'RPM 实验前预演 · RPM 重力实验平台',
   'app.eyebrow': 'RPM 重力实验平台 · RPM 实验前预演',
   'header.coordinates': '原理与说明',
