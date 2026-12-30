@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from datetime import timezone
+from email.utils import formatdate, parsedate_to_datetime
 import errno
 import json
 import logging
@@ -204,15 +206,48 @@ class Handler(BaseHTTPRequestHandler):
         if not target.is_file():
             self._error_json(404, "not found")
             return
+        stat = target.stat()
+        etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+        last_modified = formatdate(stat.st_mtime, usegmt=True)
+        if rel.startswith("vendor/") or rel.startswith("design/assets/"):
+            cache_control = "public, max-age=31536000, immutable"
+        else:
+            cache_control = "no-cache"
+
+        if_none_match = self.headers.get("If-None-Match")
+        if if_none_match is not None:
+            candidates = {item.strip() for item in if_none_match.split(",")}
+            if "*" in candidates or etag in candidates:
+                self.send_response(304)
+                self.send_header("Cache-Control", cache_control)
+                self.send_header("ETag", etag)
+                self.send_header("Last-Modified", last_modified)
+                self.end_headers()
+                return
+        if_modified_since = self.headers.get("If-Modified-Since")
+        if if_modified_since:
+            try:
+                since = parsedate_to_datetime(if_modified_since)
+                if since.tzinfo is None:
+                    since = since.replace(tzinfo=timezone.utc)
+                if int(stat.st_mtime) <= int(since.timestamp()):
+                    self.send_response(304)
+                    self.send_header("Cache-Control", cache_control)
+                    self.send_header("ETag", etag)
+                    self.send_header("Last-Modified", last_modified)
+                    self.end_headers()
+                    return
+            except (TypeError, ValueError, OverflowError):
+                pass
+
         body = target.read_bytes()
         mime = MIME_TYPES.get(target.suffix.lower()) or mimetypes.guess_type(str(target))[0] or "application/octet-stream"
         self.send_response(200)
         self.send_header("Content-Type", f"{mime}; charset=utf-8" if mime.startswith("text/") or mime in ("application/javascript", "image/svg+xml") else mime)
         self.send_header("Content-Length", str(len(body)))
-        if rel.startswith("vendor/"):
-            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
-        else:
-            self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", cache_control)
+        self.send_header("ETag", etag)
+        self.send_header("Last-Modified", last_modified)
         self.end_headers()
         self.wfile.write(body)
 
@@ -270,7 +305,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(self.context.report_rows(segment_s))
                 return
             if path == "/favicon.ico":
-                self._serve_static("/favicon.svg")
+                self.send_response(302)
+                self.send_header("Location", "/favicon-r.svg")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
                 return
             if path.startswith("/api/"):
                 self._error_json(404, "unknown API endpoint")
