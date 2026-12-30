@@ -2440,18 +2440,20 @@ async function runRangeAnalysis() {
 
 function exportRpmImage() {
   if (!scene || !scene.ready || state.engine !== 'rpm') return;
-  const dataUrl = scene.captureRpmPng(1800);
-  if (!dataUrl) {
+  const png = scene.captureRpmPng(1800);
+  const svg = scene.captureRpmSvg(1800);
+  if (!png || !svg) {
     showToast(t('toast.imageExportFailed'), true);
     return;
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const anchor = document.createElement('a');
-  anchor.href = dataUrl;
+  anchor.href = png;
   anchor.download = `rpm-sphere-${stamp}.png`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
+  downloadFile(`rpm-sphere-${stamp}.svg`, 'image/svg+xml;charset=utf-8', svg);
   showToast(t('toast.imageExported'));
 }
 

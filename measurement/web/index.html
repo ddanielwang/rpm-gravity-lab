@@ -50,17 +50,15 @@
     .lang { display: inline-flex; padding: 3px; border: 1px solid var(--line); background: #fff; border-radius: 999px; }
     .lang button { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; }
     .lang button.on { background: #1d1d1f; color: #fff; }
-    .hero { padding: 56px 0 0; max-width: 980px; }
+    .hero { padding: 72px 0 0; max-width: 980px; }
     
-    h1 { font-size: clamp(52px, 7.4vw, 88px); line-height: 1.02; letter-spacing: -.06em; margin: 0; font-weight: 700; }
-    .lead { display: none !important; }
-    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 30px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; min-height: 230px; transition: transform .16s ease, box-shadow .16s ease; }
+    h1 { font-size: clamp(48px, 6.4vw, 76px); line-height: 1.03; letter-spacing: -.055em; margin: 0; font-weight: 700; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; min-height: 214px; transition: transform .16s ease, box-shadow .16s ease; }
     .card:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(0,0,0,.08); }
-    .card h2 { font-size: 31px; letter-spacing: -.04em; margin: 0 0 12px; }
+    .card h2 { font-size: 28px; letter-spacing: -.035em; margin: 0 0 10px; }
     .card p { color: var(--muted); line-height: 1.5; margin: 0 0 22px; font-size: 15px; }
     .open { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: auto; color: var(--accent); font-size: 15px; font-weight: 600; }
-    .foot { display: flex; justify-content: flex-end; gap: 18px; flex-wrap: wrap; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
     @media (max-width: 760px) {
       .wrap { padding: 0 18px 40px; }
@@ -85,31 +83,27 @@
     <main>
       <section class="hero">
         <h1 data-i18n="title">Design the motion.<br>Measure what gravity does.</h1>
-        <p class="lead" data-i18n="lead">A single workspace for ideal RPM trajectory design and real BLE/CSV inertial measurement. Plan the protocol, then inspect the measured gravity vector, taSMG, and sensor channels with publication-ready figures.</p>
       </section>
 
       <section class="cards">
         <a class="card" href="./design/">
           <h2 data-i18n="designTitle">RPM Preflight</h2>
-          <p data-i18n="designBody">Simulate single- and dual-axis RPM protocols before occupying the instrument.</p>
+          <p data-i18n="designBody">Design and preview single- and dual-axis RPM protocols.</p>
           <span class="open" data-i18n="openDesign">Open RPM Preflight →</span>
         </a>
         <a class="card" href="./measure/">
           <h2 data-i18n="measureTitle">Inertia Measurement</h2>
-          <p data-i18n="measureBody">Capture, replay and analyse real im600 sensor sessions with the RPM vector sphere and instrument diagnostics.</p>
+          <p data-i18n="measureBody">Capture, replay and analyse im600 sessions.</p>
           <span class="open" data-i18n="openMeasure">Open Inertia Measurement →</span>
         </a>
         <a class="card" href="./figures/">
           <h2 data-i18n="figuresTitle">Figures &amp; Report</h2>
-          <p data-i18n="figuresBody">Import CSV or recorded sessions, choose a time range, and export publication figures and report packages.</p>
+          <p data-i18n="figuresBody">Export figures, metrics and report packages.</p>
           <span class="open" data-i18n="openFigures">Open Figures &amp; Report →</span>
         </a>
       </section>
     </main>
 
-    <footer class="foot">
-      <span data-i18n="footRight">Local-first · No accounts · No telemetry</span>
-    </footer>
   </div>
 
   <script>
@@ -119,54 +113,50 @@
         brandSub: 'Kinematic design & inertial measurement',
         eyebrow: 'Random Positioning Machines',
         title: 'Design the motion.<br>Measure what gravity does.',
-        lead: 'A single workspace for ideal RPM trajectory design and real BLE/CSV inertial measurement. Plan the protocol, then inspect the measured gravity vector, taSMG, and sensor channels with publication-ready figures.',
         designTag: '01 · Design', designTitle: 'RPM Preflight',
-        designBody: 'Simulate single- and dual-axis RPM protocols before occupying the instrument.',
+        designBody: 'Design and preview single- and dual-axis RPM protocols.',
         design1: 'SO(3) gravity-vector trajectory and dwell heat',
         design2: 'Cumulative taSMG, coverage and centrifugal risk',
         design3: 'High-resolution GVT export and experiment report',
         openDesign: 'Open RPM Preflight →',
         measureTag: '02 · Inertia Measurement', measureTitle: 'Inertia Measurement',
-        measureBody: 'Capture, replay and analyse real im600 sensor sessions with the RPM vector sphere and instrument diagnostics.',
+        measureBody: 'Capture, replay and analyse im600 sessions.',
         measure1: 'Live BLE, CSV replay and recording',
         measure2: 'Cumulative taSMG, 3-axis acceleration and gyro',
         measure3: 'RPM vector sphere, range metrics and recording',
         openMeasure: 'Open Inertia Measurement →',
         figuresTag: '03 · Figures & Report', figuresTitle: 'Figures & Report',
-        figuresBody: 'Import CSV or recorded sessions, choose a time range, and export publication figures and report packages.',
+        figuresBody: 'Export figures, metrics and report packages.',
         figures1: 'Cumulative taSMG, 3-axis channels and GVT sphere',
         figures2: 'Custom ranges, theory overlays and interval metrics',
         figures3: 'PNG / SVG / PDF and complete ZIP reports',
         openFigures: 'Open Figures & Report →',
         note: '',
-        footLeft: 'RPM Gravity Laboratory', footRight: 'Local-first · No accounts · No telemetry'
       },
       zh: {
         brand: 'RPM 重力实验平台',
         brandSub: '运动学设计与惯性测量',
         eyebrow: '随机定位机',
         title: '设计运动。<br>测量重力的真实响应。',
-        lead: '将理想 RPM 轨迹设计与真实 BLE / CSV 惯性测量放在同一个工作区。先规划协议，再用可发表的图表检查实测重力矢量、taSMG 与三轴传感器通道。',
         designTag: '01 · 设计', designTitle: 'RPM 实验前预演',
-        designBody: '在占用设备之前，模拟单轴与双轴 RPM 协议。',
+        designBody: '设计与预演单轴、双轴 RPM 协议。',
         design1: 'SO(3) 重力矢量轨迹与停留热力',
         design2: '累积 taSMG、覆盖率与离心风险',
         design3: '高分辨率 GVT 导出与实验评估报告',
         openDesign: '打开 RPM 实验前预演 →',
         measureTag: '02 · 惯性测量', measureTitle: '惯性测量',
-        measureBody: '连接、回放并分析真实 im600 传感器数据，包含 RPM 矢量球与仪器诊断。',
+        measureBody: '采集、回放并分析 im600 会话。',
         measure1: '实时 BLE、CSV 回放与记录',
         measure2: '累积 taSMG、三轴加速度与角速度',
         measure3: 'RPM 矢量球、区间指标与记录',
         openMeasure: '打开惯性测量 →',
         figuresTag: '03 · 图表与报告', figuresTitle: '图表与报告',
-        figuresBody: '导入 CSV 或已记录会话，选择时间段，导出发表图像与报告包。',
+        figuresBody: '导出图像、指标与报告包。',
         figures1: '累积 taSMG、三轴通道与 GVT 球面',
         figures2: '自定义时间段、理论叠加与区间指标',
         figures3: 'PNG / SVG / PDF 与完整 ZIP 报告',
         openFigures: '打开图表与报告 →',
         note: '',
-        footLeft: 'RPM 重力实验平台', footRight: '本地优先 · 无账户 · 无遥测'
       }
     };
     let lang = localStorage.getItem('rpm-lab-lang') || 'en';

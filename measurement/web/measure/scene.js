@@ -3,6 +3,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { Line2 } from './vendor/lines/Line2.js';
 import { LineGeometry } from './vendor/lines/LineGeometry.js';
 import { LineMaterial } from './vendor/lines/LineMaterial.js';
+import { SVGRenderer } from './vendor/SVGRenderer.js';
 
 const GRAVITY = 9.80665;
 const MAX_SPATIAL_SEGMENTS = 16000;
@@ -77,6 +78,10 @@ function makePanelLabel(text, color = '#66666b', width = 0.84, height = 0.2) {
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
   mesh.renderOrder = 10;
+  mesh.userData.inspectorLabel = text;
+  mesh.userData.inspectorLabelColor = color;
+  mesh.userData.inspectorLabelWidth = width;
+  mesh.userData.inspectorLabelHeight = height;
   return mesh;
 }
 
@@ -939,6 +944,134 @@ export class ObservatoryScene {
     this.renderer.setClearColor(previousClear, previousAlpha);
     this.renderer.render(this.scene, this.camera);
     return dataUrl;
+  }
+
+  captureRpmSvg(size = 1800) {
+    if (!this.ready || this.engine !== 'rpm' || !this.rpm) return null;
+    const target = Math.max(256, Math.round(size));
+    const previousAspect = this.camera.aspect;
+    const renderer = this.svgRenderer || (this.svgRenderer = new SVGRenderer());
+    const ns = 'http://www.w3.org/2000/svg';
+    renderer.setSize(target, target);
+    renderer.setQuality('high');
+    renderer.setClearColor('#ffffff');
+    this.camera.aspect = 1;
+    this.camera.updateProjectionMatrix();
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld(true);
+
+    const hidden = [];
+    const hide = (object) => {
+      if (!object) return;
+      hidden.push({ object, visible: object.visible });
+      object.visible = false;
+    };
+    const labels = [];
+    hide(this.rpm.trail);
+    hide(this.rpm.heatmap);
+    this.rpm.group.traverse((object) => {
+      if (object.isMesh && object.material?.map && object.userData?.inspectorLabel) {
+        labels.push(object);
+        hide(object);
+      }
+    });
+
+    let temporaryTrail = null;
+    if (this.rpmShowGvt && this.rpmPoints.length >= 2) {
+      const stride = Math.max(1, Math.ceil(this.rpmPoints.length / 3000));
+      const points = [];
+      for (let index = 0; index < this.rpmPoints.length; index += stride) points.push(this.rpmPoints[index]);
+      const last = this.rpmPoints[this.rpmPoints.length - 1];
+      if (points[points.length - 1] !== last) points.push(last);
+      const positions = new Float32Array(points.length * 3);
+      for (let index = 0; index < points.length; index += 1) {
+        positions[index * 3] = points[index].x * 1.006;
+        positions[index * 3 + 1] = points[index].y * 1.006;
+        positions[index * 3 + 2] = points[index].z * 1.006;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      temporaryTrail = new THREE.Line(geometry, new THREE.LineBasicMaterial({
+        color: 0xff3b30,
+        linewidth: 2,
+        transparent: true,
+        opacity: 0.98,
+        depthWrite: false,
+        toneMapped: false,
+      }));
+      temporaryTrail.frustumCulled = false;
+      temporaryTrail.renderOrder = 3;
+      this.rpm.group.add(temporaryTrail);
+    }
+
+    renderer.render(this.scene, this.camera);
+    const svg = renderer.domElement;
+    svg.removeAttribute('style');
+    svg.setAttribute('xmlns', ns);
+    if (this.rpmImageBackground === 'white') {
+      const background = document.createElementNS(ns, 'rect');
+      background.setAttribute('x', String(-target / 2));
+      background.setAttribute('y', String(-target / 2));
+      background.setAttribute('width', String(target));
+      background.setAttribute('height', String(target));
+      background.setAttribute('fill', '#ffffff');
+      svg.insertBefore(background, svg.firstChild);
+    }
+
+    const labelGroup = document.createElementNS(ns, 'g');
+    const center = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const xDirection = new THREE.Vector3();
+    const yDirection = new THREE.Vector3();
+    const point = new THREE.Vector3();
+    const project = (vector) => {
+      point.copy(vector).project(this.camera);
+      return { x: point.x * target / 2, y: -point.y * target / 2 };
+    };
+    for (const label of labels) {
+      const width = label.userData.inspectorLabelWidth || 0.84;
+      const height = label.userData.inspectorLabelHeight || 0.2;
+      label.getWorldPosition(center);
+      label.getWorldQuaternion(quaternion);
+      xDirection.set(1, 0, 0).applyQuaternion(quaternion).normalize();
+      yDirection.set(0, 1, 0).applyQuaternion(quaternion).normalize();
+      const middle = project(center);
+      const left = project(point.copy(center).addScaledVector(xDirection, -width / 2));
+      const right = project(point.copy(center).addScaledVector(xDirection, width / 2));
+      const bottom = project(point.copy(center).addScaledVector(yDirection, -height / 2));
+      const top = project(point.copy(center).addScaledVector(yDirection, height / 2));
+      const dx = right.x - left.x;
+      const dy = right.y - left.y;
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      const heightPx = Math.hypot(top.x - bottom.x, top.y - bottom.y);
+      const fontSize = Math.max(6, heightPx * 0.5);
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', '0');
+      text.setAttribute('y', '0');
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('dominant-baseline', 'central');
+      text.setAttribute('font-family', 'SFMono-Regular, Menlo, Consolas, monospace');
+      text.setAttribute('font-size', fontSize.toFixed(2));
+      text.setAttribute('font-weight', '600');
+      text.setAttribute('fill', label.userData.inspectorLabelColor || '#66666b');
+      text.setAttribute('fill-opacity', '0.9');
+      text.setAttribute('transform', `translate(${middle.x.toFixed(2)} ${middle.y.toFixed(2)}) rotate(${angle.toFixed(2)})`);
+      text.textContent = label.userData.inspectorLabel;
+      labelGroup.appendChild(text);
+    }
+    svg.appendChild(labelGroup);
+    const serialized = new XMLSerializer().serializeToString(svg);
+
+    if (temporaryTrail) {
+      this.rpm.group.remove(temporaryTrail);
+      temporaryTrail.geometry.dispose();
+      temporaryTrail.material.dispose();
+    }
+    for (const item of hidden) item.object.visible = item.visible;
+    this.camera.aspect = previousAspect;
+    this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera);
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${serialized}`;
   }
 
   setInspection(mode, single, dual) {

@@ -231,8 +231,6 @@ const zh = {
   'analysis.tailHelp': '对总时长最后 10% 窗口内最后一个完整旋转周期（单轴）或共同周期（双轴）内的 |ḡ(t)| 求均值。这样可避免把整周期边界上的瞬时抵消直接显示为 0；若一个周期超过 10% 或双轴没有共同周期，则不给数值并标记为相位敏感。精确整数圈边界上累计残余重力可因抵消降至约 1e-17 g，这不是截断、越界或除零造成的。',
   'analysis.chartShowSingle': '单轴',
   'analysis.chartShowDual': '双轴',
-  'analysis.chartExportPng': '导出 PNG',
-  'analysis.chartExportSvg': '导出 SVG',
   'analysis.chartTitle': '时间平均残余重力收敛',
   'analysis.chartSub': '有限时间窗口的矢量平均 · 高亮至当前播放头',
   'analysis.chartX': '时间 / s',

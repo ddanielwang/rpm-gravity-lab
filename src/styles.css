@@ -3973,14 +3973,3 @@ button:disabled {
   cursor: pointer;
 }
 .chart-toggle input[type="checkbox"] { width: auto; min-width: 0; padding: 0; }
-.chart-export { display: inline-flex; gap: 5px; margin-left: auto; }
-.chart-export button {
-  min-height: 25px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-soft);
-  font-size: 8.6px;
-}
-.chart-export button:hover { border-color: var(--line-strong); color: var(--text); }

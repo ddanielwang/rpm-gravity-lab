@@ -233,8 +233,6 @@ const en: Record<keyof Dict, string> = {
   'analysis.tailHelp': 'Mean of |ḡ(t)| over the final complete rotation (single) or common period (dual) inside the last 10% of the run. It avoids reporting the exact full-turn cancellation endpoint as 0; if one period exceeds 10% or a dual schedule has no common period, the value is withheld as phase-sensitive. At an exact integer-turn boundary the instantaneous cumulative residual can cancel to ~1e-17 g; that is not a truncation, divide-by-zero or out-of-range artifact.',
   'analysis.chartShowSingle': 'Single-axis',
   'analysis.chartShowDual': 'Dual-axis',
-  'analysis.chartExportPng': 'Export PNG',
-  'analysis.chartExportSvg': 'Export SVG',
   'analysis.chartTitle': 'Residual gravity convergence',
   'analysis.chartSub': 'Finite-window vector mean · highlighted to the playhead',
   'analysis.chartX': 'Time / s',
