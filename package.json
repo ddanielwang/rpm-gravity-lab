@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "RPM Gravity Laboratory \u2014 Design: bilingual 3D Random Positioning Machine pre-flight simulator",
+  "description": "RPM Gravity Laboratory — a bilingual, local-first workspace for RPM preflight simulation, BLE/CSV inertial measurement, and publication-ready figures and reports.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -29,12 +29,24 @@
     "type": "git",
     "url": "git+https://github.com/ddanielwang/rpm-gravity-lab.git"
   },
-  "homepage": "https://github.com/ddanielwang/rpm-gravity-lab#readme",
+  "homepage": "https://rpm-gravity-lab.vercel.app/",
   "bugs": {
     "url": "https://github.com/ddanielwang/rpm-gravity-lab/issues"
   },
   "author": "Duaner Daniel Wang / ddanielwang",
   "engines": {
     "node": ">=20.19"
-  }
+  },
+  "keywords": [
+    "random-positioning-machine",
+    "rpm",
+    "gravity",
+    "inertial-measurement",
+    "imu",
+    "ble",
+    "simulation",
+    "threejs",
+    "matplotlib",
+    "scientific-visualization"
+  ]
 }

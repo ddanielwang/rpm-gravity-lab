@@ -1,17 +1,25 @@
 # RPM Gravity Laboratory
 
-**English:** RPM Gravity Laboratory is a bilingual, local-first platform for Random Positioning Machine (RPM) protocol design and inertial measurement. It contains four connected surfaces: a **Home** launcher, the **RPM Preflight** simulator, **Inertia Measurement** (live BLE / CSV replay / built-in Demo), and **Figures & Report**. In the online Vercel deployment, Inertia Measurement runs a built-in recorded Demo while Figures & Report keeps a real CSV import path through a serverless Python endpoint; the complete live-BLE and Inertia Measurement CSV-replay/import pipeline runs locally with the included Python backend.
+**Design the motion. Measure what gravity does. Publish the evidence.**
 
-**中文：** RPM 重力实验平台是面向随机定位机（RPM）协议设计与惯性测量的中英双语本地优先平台。它包含四个相互连接的页面：**Home** 启动页、**RPM Preflight** 实验前预演、**Inertia Measurement**（实时 BLE / CSV 回放 / 内置演示）以及 **Figures & Report**。Vercel 线上部署中，Inertia Measurement 提供内置录制演示，Figures & Report 通过无服务器 Python 接口保留真实的 CSV 导入能力；完整的实时 BLE 与 Inertia Measurement 的 CSV 回放/导入流程使用随附的 Python 后端在本地运行。
+RPM Gravity Laboratory is a local-first, bilingual workspace for Random Positioning Machine (RPM) experiments. It closes the loop from single- and dual-axis protocol design in [RPM Preflight](https://rpm-gravity-lab.vercel.app/design/) to BLE/CSV measurement and diagnostics in [Inertia Measurement](https://rpm-gravity-lab.vercel.app/measure/) to publication-ready figures and report packages in [Figures & Report](https://rpm-gravity-lab.vercel.app/figures/).
+
+<!-- DEMO_GIF_HERE -->
+<!-- ONLINE_DEMO_URL: https://rpm-gravity-lab.vercel.app/ -->
+**Live demo:** [Open the online app](https://rpm-gravity-lab.vercel.app/) · [Inertia Measurement](https://rpm-gravity-lab.vercel.app/measure/) starts in Demo without a sensor.
+
+**中文：** RPM 重力实验平台是面向随机定位机（RPM）实验的本地优先双语工作区。它提供从单轴/双轴协议设计（[RPM 实验前预演](https://rpm-gravity-lab.vercel.app/design/)）、BLE / CSV 测量与诊断（[惯性测量](https://rpm-gravity-lab.vercel.app/measure/)）到可发表图像与报告包（[图表与报告](https://rpm-gravity-lab.vercel.app/figures/)）的完整闭环。
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-online-0071e3?logo=vercel&logoColor=white)](https://rpm-gravity-lab.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Repository:** [https://github.com/ddanielwang/rpm-gravity-lab](https://github.com/ddanielwang/rpm-gravity-lab)  
 **Clone:** `git clone https://github.com/ddanielwang/rpm-gravity-lab.git`  
+**Cite:** [CITATION.cff](CITATION.cff)  
 **Runtime:** static SPA + a serverless Python endpoint for online Figures & Report on Vercel; Python 3.11+ + BLE local backend for live acquisition and full Inertia Measurement replay/import  
 **License:** MIT © 2026 Duaner Daniel Wang / ddanielwang
 
@@ -54,23 +62,23 @@
 
 | Route | Module | What it does |
 | --- | --- | --- |
-| `/` | Home | Unified entry point; links to RPM Preflight, Inertia Measurement and Figures & Report |
+| `/` | Home | Launcher for the three modules below |
 | `/design/` | RPM Preflight | SO(3) single/dual-axis RPM simulation, dwell heat, residual convergence and tail-cycle mean, strategy report, Figure Lab and theory CSV export |
 | `/measure/` | Inertia Measurement | Live BLE for the compatible im600, CSV replay, built-in Demo, cumulative taSMG, GVT sphere, spatial view, residual-gravity engine and selectable-range metrics |
 | `/figures/` | Figures & Report | Custom-range taSMG, 3-axis, GVT, theory overlays and report packages; online CSV import uses the serverless endpoint |
 
-Home presents three cards: RPM Preflight, Inertia Measurement, and Figures & Report. All four surfaces use the same light, text-first visual language. The RPM Preflight source is a React/Three.js SPA. Inertia Measurement and Figures & Report use vanilla browser code; locally they use a Python stdlib + BLE server, while Vercel runs a stateless Python function for online Figures & Report. No npm/CDN dependency is required by those pages.
+The table has four routes: Home plus the three modules. Home links to all three modules, and the four routes share one light, text-first interface. The RPM Preflight source is a React/Three.js SPA. Inertia Measurement and Figures & Report use vanilla browser code; locally they use a Python stdlib + BLE server, while Vercel runs a stateless Python function for online Figures & Report. No npm/CDN dependency is required by those pages.
 
 **中文**
 
 | 路径 | 模块 | 功能 |
 | --- | --- | --- |
-| `/` | Home | 统一入口，链接 RPM Preflight、Inertia Measurement 与 Figures & Report |
+| `/` | Home | 下方三个模块的启动入口 |
 | `/design/` | RPM Preflight（预演） | SO(3) 单轴/双轴 RPM 仿真、停留热力、残余重力收敛、风险提示、策略报告、图像工作台与理论 CSV 导出 |
 | `/measure/` | Inertia Measurement | 兼容 im600 的实时 BLE、CSV 回放、内置演示、累积 taSMG、GVT 球体、空间视图、残余重力引擎与可选时间段指标 |
 | `/figures/` | Figures & Report | 自定义时间段 taSMG、三轴、GVT、理论叠加、区间指标、单独导出与报告包 |
 
-Home 提供三个入口卡片：RPM Preflight、Inertia Measurement 与 Figures & Report。四个页面使用统一的浅色、文字优先视觉语言。RPM Preflight 是 React/Three.js 单页应用；Inertia Measurement 与 Figures & Report 使用原生浏览器代码；本地运行时使用 Python 标准库 + BLE 服务器，Vercel 上 Figures & Report 使用无状态 Python 函数。这两个页面不依赖 npm/CDN。
+路由表共四项：Home 加三个模块。Home 链接全部三个模块，四个路由使用统一的浅色、文字优先视觉语言。RPM Preflight 是 React/Three.js 单页应用；Inertia Measurement 与 Figures & Report 使用原生浏览器代码；本地运行时使用 Python 标准库 + BLE 服务器，Vercel 上 Figures & Report 使用无状态 Python 函数。这两个页面不依赖 npm/CDN。
 
 ---
 
@@ -102,6 +110,9 @@ The static site detects the absence of `/api/health` and switches Inertia Measur
 
 **English**
 
+> [!IMPORTANT]
+> **No accounts. No telemetry. Local by default.** The bundled Python server has no authentication; run it on `127.0.0.1` or a trusted LAN only. Use `--no-ble` to run offline replay, CSV import, Demo and figures without a sensor. The hosted Demo runs in the browser without the local backend.
+
 Prerequisites: Node.js 22 (Vite 8), npm, Python 3.11+, and optionally the compatible im600 BLE sensor.
 
 **Local full app**
@@ -131,6 +142,9 @@ npx serve dist-site
 The output is `dist-site/`: `index.html` (Home), `design/`, `measure/`, `figures/` and a redirect at `measure/studio.html`. On Vercel, Inertia Measurement is the built-in Demo and Figures & Report calls the Python serverless function configured in `vercel.json`; Inertia Measurement live/replay remains local.
 
 **中文**
+
+> [!IMPORTANT]
+> **无账户、无遥测、本地优先。** 随附的 Python 服务没有认证，请仅运行在 `127.0.0.1` 或可信局域网。使用 `--no-ble` 可离线进行回放、CSV 导入、演示和出图。线上 Demo 完全在浏览器中运行，不需要本地后端。
 
 运行环境：Node.js 22（Vite 8）、npm、Python 3.11+，以及可选的兼容 im600 BLE 传感器。
 
@@ -441,7 +455,7 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 - Live BLE supports only the compatible im600-V3.13 hardware/firmware. Other sensors must use Inertia Measurement CSV locally or the online Figures & Report CSV path. The browser does not claim generic BLE interoperability.
 - Online Figures & Report runs Matplotlib in a stateless serverless function. Vercel Functions request-body/compute limits mean a file of hundreds of MB (for example 512 MB) cannot be processed through the online endpoint; use the local server for such logs.
 - No external positioning; inertial trajectories are relative. Yaw/vertical error accumulates without a magnetometer or barometer.
-- The built-in demo uses real recorded data, not live hardware. It is not a calibration reference.
+- The built-in Demo uses a recorded synthetic sample, not live hardware. It is not a calibration reference.
 - RPM Preflight is a pre-flight approximation for gravity-direction distribution; it is not a metrology calibration or a safety controller.
 
 **中文**
@@ -450,7 +464,7 @@ Do not add SPA rewrites for `/api/*`; the Demo auto-detection relies on `/api/he
 - Live BLE 仅支持兼容的 im600-V3.13 硬件/固件。其他传感器可使用本地 Inertia Measurement CSV 或在线 Figures & Report CSV；浏览器不宣称通用 BLE 互操作。
 - 线上 Figures & Report 在无状态无服务器函数中运行 Matplotlib。受 Vercel Functions 请求体与执行限制影响，数百 MB 的文件（例如 512 MB）无法通过在线接口处理；请使用本地服务器。
 - 无外部定位；惯性轨迹为相对轨迹。没有磁力计或气压计时，偏航与垂直误差会累积。
-- 内置演示使用真实录制数据而非实时硬件，不是标定基准。
+- 内置演示使用录制好的合成样例，而非实时硬件，不是标定基准。
 - RPM Preflight 是重力方向分布的实验前近似，不是计量校准或安全控制器。
 
 ---
@@ -465,6 +479,12 @@ MIT © 2026 Duaner Daniel Wang / ddanielwang. See [LICENSE](LICENSE). Inertia Me
 **中文**
 
 MIT © 2026 Duaner Daniel Wang / ddanielwang，详见 [LICENSE](LICENSE)。Inertia Measurement 使用随仓库附带的 Three.js（MIT，见 `measurement/web/measure/vendor/LICENSE-three.txt`）；RPM Preflight 使用 React、React DOM 与 Three.js，遵循各自许可。本地站点不使用分析脚本、账号或外部 API。
+
+### Citation / 引用
+
+**English:** If you use RPM Gravity Laboratory in research or teaching, cite it using the machine-readable metadata in [CITATION.cff](CITATION.cff).
+
+**中文：** 如在研究或教学中使用 RPM 重力实验平台，请通过 [CITATION.cff](CITATION.cff) 中的机器可读元数据引用。
 
 ---
 
