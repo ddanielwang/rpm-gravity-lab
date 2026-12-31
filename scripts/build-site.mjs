@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +25,15 @@ cpSync(join(root, 'measurement', 'web', 'figures'), join(site, 'figures'), { rec
 cpSync(join(root, 'measurement', 'web', 'robots.txt'), join(site, 'robots.txt'))
 cpSync(join(root, 'measurement', 'web', 'sitemap.xml'), join(site, 'sitemap.xml'))
 
-const required = ['index.html', 'design/index.html', 'measure/index.html', 'figures/index.html', 'measure/demo-data.js', 'robots.txt', 'sitemap.xml']
+// Vite copies public/ into the design SPA, but files such as Google Search
+// Console verification must also be served from the site root.
+for (const entry of readdirSync(join(root, 'public'), { withFileTypes: true })) {
+  cpSync(join(root, 'public', entry.name), join(site, entry.name), { recursive: entry.isDirectory() })
+}
+
+const publicHtml = readdirSync(join(root, 'public')).filter((entry) => entry.endsWith('.html'))
+
+const required = ['index.html', 'design/index.html', 'measure/index.html', 'figures/index.html', 'measure/demo-data.js', 'robots.txt', 'sitemap.xml', ...publicHtml]
 const missing = required.filter((entry) => !existsSync(join(site, entry)))
 if (missing.length) {
   console.error(`Static site is missing: ${missing.join(', ')}`)
