@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>RPM Gravity Laboratory</title>
-    <meta name="description" content="RPM Gravity Laboratory — a local-first workspace for RPM protocol design, BLE/CSV inertial measurement, and publication-ready figures and reports.">
+    <meta name="description" content="Local-first workspace for Random Positioning Machine (RPM) experiments and clinostat-style microgravity simulation, BLE/CSV IMU measurement, taSMG, GVT and report export.">
+    <meta name="keywords" content="Random Positioning Machine, RPM, microgravity simulation, clinostat, taSMG, residual gravity, IMU, BLE, GVT, 随机定位机, 微重力模拟, 残余重力, 惯性测量, 轨迹预演">
     <meta name="author" content="Duaner Daniel Wang">
     <link rel="canonical" href="https://rpm-gravity-lab.vercel.app/">
     <meta property="og:site_name" content="RPM Gravity Laboratory">
     <meta property="og:type" content="website">
     <meta property="og:title" content="RPM Gravity Laboratory">
-    <meta property="og:description" content="RPM Gravity Laboratory — a local-first workspace for RPM protocol design, BLE/CSV inertial measurement, and publication-ready figures and reports.">
+    <meta property="og:description" content="Local-first workspace for Random Positioning Machine (RPM) experiments and clinostat-style microgravity simulation, BLE/CSV IMU measurement, taSMG, GVT and report export.">
     <meta property="og:url" content="https://rpm-gravity-lab.vercel.app/">
     <meta property="og:image" content="https://raw.githubusercontent.com/ddanielwang/rpm-gravity-lab/main/docs/measurement/screenshot-home-light.png">
     <meta property="og:image:width" content="1440">
@@ -21,7 +22,7 @@
     <meta property="og:locale:alternate" content="zh_CN">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="RPM Gravity Laboratory">
-    <meta name="twitter:description" content="RPM Gravity Laboratory — a local-first workspace for RPM protocol design, BLE/CSV inertial measurement, and publication-ready figures and reports.">
+    <meta name="twitter:description" content="Local-first workspace for Random Positioning Machine (RPM) experiments and clinostat-style microgravity simulation, BLE/CSV IMU measurement, taSMG, GVT and report export.">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/ddanielwang/rpm-gravity-lab/main/docs/measurement/screenshot-home-light.png">
   <link rel="icon" href="./favicon-r2.svg" type="image/svg+xml">
   <style>
@@ -85,6 +86,106 @@
       .card { min-height: 0; }
     }
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://rpm-gravity-lab.vercel.app/#website",
+      "url": "https://rpm-gravity-lab.vercel.app/",
+      "name": "RPM Gravity Laboratory",
+      "alternateName": "RPM 重力实验平台",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://rpm-gravity-lab.vercel.app/#software",
+      "name": "RPM Gravity Laboratory",
+      "alternateName": "RPM 重力实验平台",
+      "url": "https://rpm-gravity-lab.vercel.app/",
+      "description": "A local-first, bilingual web workspace for Random Positioning Machine (RPM) preflight simulation, BLE/CSV IMU measurement, taSMG and residual-gravity analysis, GVT visualization, and report export.",
+      "applicationCategory": "ScientificApplication",
+      "applicationSubCategory": "RPM preflight simulation, IMU measurement and scientific reporting",
+      "operatingSystem": "Web browser; Python 3.11+ local backend for BLE and CSV features",
+      "softwareRequirements": "Modern browser; Node.js 20.19+ for local builds; Python 3.11+ for the local BLE/CSV backend",
+      "softwareVersion": "1.0.0",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "license": "https://github.com/ddanielwang/rpm-gravity-lab/blob/main/LICENSE",
+      "codeRepository": "https://github.com/ddanielwang/rpm-gravity-lab",
+      "sameAs": [
+        "https://github.com/ddanielwang/rpm-gravity-lab"
+      ],
+      "image": "https://raw.githubusercontent.com/ddanielwang/rpm-gravity-lab/main/docs/measurement/screenshot-home-light.png",
+      "screenshot": "https://raw.githubusercontent.com/ddanielwang/rpm-gravity-lab/main/docs/measurement/screenshot-home-light.png",
+      "author": {
+        "@type": "Person",
+        "name": "Duaner Daniel Wang",
+        "url": "https://github.com/ddanielwang"
+      },
+      "featureList": [
+        "Random Positioning Machine (RPM) protocol preflight simulation",
+        "SO(3) gravity-vector trajectories, dwell heat and residual-gravity convergence",
+        "Local BLE capture and CSV replay for im600 IMU sessions",
+        "Offline CSV import and replay without a sensor",
+        "Cumulative taSMG, GVT sphere and range diagnostics",
+        "Publication-ready PNG/SVG/PDF figures and ZIP report packages including GVT, CSV/JSON metrics, HTML and Markdown"
+      ],
+      "keywords": [
+        "Random Positioning Machine",
+        "RPM",
+        "microgravity simulation",
+        "clinostat",
+        "taSMG",
+        "residual gravity",
+        "IMU",
+        "BLE",
+        "GVT",
+        "随机定位机",
+        "微重力模拟",
+        "残余重力",
+        "惯性测量",
+        "轨迹预演"
+      ],
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://rpm-gravity-lab.vercel.app/#webpage",
+      "url": "https://rpm-gravity-lab.vercel.app/",
+      "name": "RPM Gravity Laboratory",
+      "description": "Local-first workspace for Random Positioning Machine (RPM) experiments and clinostat-style microgravity simulation, BLE/CSV IMU measurement, taSMG, GVT and report export.",
+      "isPartOf": {
+        "@id": "https://rpm-gravity-lab.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://rpm-gravity-lab.vercel.app/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://raw.githubusercontent.com/ddanielwang/rpm-gravity-lab/main/docs/measurement/screenshot-home-light.png"
+      },
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <div class="wrap">

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use RPM Gravity Laboratory in research or teaching, please cite this software."
 type: software
 title: "RPM Gravity Laboratory"
-abstract: "A bilingual, local-first workspace for Random Positioning Machine (RPM) protocol design, BLE/CSV inertial measurement, and publication-ready figures and reports."
+abstract: "A bilingual, local-first workspace for Random Positioning Machine (RPM) protocol design, clinostat-style microgravity simulation, BLE/CSV inertial measurement, and publication-ready figures and reports."
 authors:
   - family-names: Wang
     given-names: Duaner Daniel
@@ -16,8 +16,13 @@ keywords:
   - Random Positioning Machine
   - RPM
   - gravity
+  - microgravity simulation
+  - clinostat
   - inertial measurement
   - IMU
   - BLE
+  - taSMG
+  - GVT
+  - residual gravity
   - scientific visualization
   - Three.js

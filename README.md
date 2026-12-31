@@ -2,13 +2,13 @@
 
 **Design the motion. Measure what gravity does. Publish the evidence.**
 
-RPM Gravity Laboratory is a local-first, bilingual workspace for Random Positioning Machine (RPM) experiments. It closes the loop from single- and dual-axis protocol design in [RPM Preflight](https://rpm-gravity-lab.vercel.app/design/) to BLE/CSV measurement and diagnostics in [Inertia Measurement](https://rpm-gravity-lab.vercel.app/measure/) to publication-ready figures and report packages in [Figures & Report](https://rpm-gravity-lab.vercel.app/figures/).
+RPM Gravity Laboratory is a local-first, bilingual workspace for Random Positioning Machine (RPM) experiments and clinostat-style microgravity simulation. It closes the loop from single- and dual-axis protocol design in [RPM Preflight](https://rpm-gravity-lab.vercel.app/design/) to BLE/CSV measurement and diagnostics in [Inertia Measurement](https://rpm-gravity-lab.vercel.app/measure/) to publication-ready figures and report packages in [Figures & Report](https://rpm-gravity-lab.vercel.app/figures/).
 
 <!-- DEMO_GIF_HERE -->
 <!-- ONLINE_DEMO_URL: https://rpm-gravity-lab.vercel.app/ -->
 **Live demo:** [Open the online app](https://rpm-gravity-lab.vercel.app/) · [Inertia Measurement](https://rpm-gravity-lab.vercel.app/measure/) starts in Demo without a sensor.
 
-**中文：** RPM 重力实验平台是面向随机定位机（RPM）实验的本地优先双语工作区。它提供从单轴/双轴协议设计（[RPM 实验前预演](https://rpm-gravity-lab.vercel.app/design/)）、BLE / CSV 测量与诊断（[惯性测量](https://rpm-gravity-lab.vercel.app/measure/)）到可发表图像与报告包（[图表与报告](https://rpm-gravity-lab.vercel.app/figures/)）的完整闭环。
+**中文：** RPM 重力实验平台是面向随机定位机（RPM）与回转器式微重力模拟实验的本地优先双语工作区。它提供从单轴/双轴协议设计（[RPM 实验前预演](https://rpm-gravity-lab.vercel.app/design/)）、BLE / CSV 测量与诊断（[惯性测量](https://rpm-gravity-lab.vercel.app/measure/)）到可发表图像与报告包（[图表与报告](https://rpm-gravity-lab.vercel.app/figures/)）的完整闭环。
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)

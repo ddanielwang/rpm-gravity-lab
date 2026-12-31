@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Keep the online Figures endpoint out of search results; the public routes are HTML pages.
+Sitemap: https://rpm-gravity-lab.vercel.app/sitemap.xml

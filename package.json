@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "RPM Gravity Laboratory — a bilingual, local-first workspace for RPM preflight simulation, BLE/CSV inertial measurement, and publication-ready figures and reports.",
+  "description": "RPM Gravity Laboratory — a bilingual, local-first workspace for RPM microgravity simulation, BLE/CSV inertial measurement, and publication-ready figures and reports.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -47,6 +47,12 @@
     "simulation",
     "threejs",
     "matplotlib",
-    "scientific-visualization"
+    "scientific-visualization",
+    "microgravity-simulation",
+    "clinostat",
+    "tasm",
+    "gvt",
+    "residual-gravity",
+    "offline"
   ]
 }
